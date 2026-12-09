@@ -1,0 +1,9 @@
+# Nhật ký sử dụng AI (để kê khai trong hồ sơ dự thi – Thể lệ mục II.2.e)
+
+Mỗi lần dùng AI ghi một dòng. Học sinh tự dùng AI cũng ghi vào đây.
+
+| Ngày | Công cụ | Mục đích | Phạm vi (file, nội dung) | Người kiểm tra lại |
+|---|---|---|---|---|
+| 08/12/2026 | Claude (Anthropic) | Gợi ý ý tưởng, nghiên cứu thể lệ, tìm nguồn 3D/2D | Danh mục nguồn `docs/tai-nguyen/`, đánh giá khả thi | Thầy Bằng |
+| 09/12/2026 | Claude (Anthropic) | Thiết kế hệ thống, viết khung mã nguồn v0.1 | `index.html`, `css/`, `js/`, `pi/`, `docs/` | Thầy Bằng, HS4 |
+| 09/12/2026 | Claude (Anthropic) | Soạn 3 thẻ nội dung MẪU để chạy thử | `data/tran.json` (sẽ được HS viết lại, GV Lịch sử duyệt) | GV Lịch sử |

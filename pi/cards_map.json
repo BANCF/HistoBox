@@ -1,0 +1,6 @@
+{
+  "_huong_dan": "Mỗi dòng: UID của chip (chạy reader_service.py --register để xem) : mã thẻ trong gói thẻ. Xóa 3 dòng mẫu bên dưới và điền UID thật.",
+  "88:04:A2:8F": "TRAN-NV01",
+  "88:04:B7:3E": "TRAN-SK01",
+  "88:04:C9:1D": "TRAN-DT01"
+}

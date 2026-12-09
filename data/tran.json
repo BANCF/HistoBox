@@ -1,0 +1,103 @@
+{
+  "pack": "TRAN",
+  "title": "Đại Việt thời Trần",
+  "curriculum": "Lịch sử và Địa lí 7 (CT GDPT 2018)",
+  "version": "0.1.0",
+  "sample": true,
+  "note": "NỘI DUNG MẪU để chạy thử hệ thống. Học sinh viết lại lời thuyết minh, câu hỏi; giáo viên Lịch sử duyệt trước khi dùng.",
+  "reviewed_by": "",
+  "cards": [
+    {
+      "card_id": "TRAN-NV01",
+      "type": "NV",
+      "title": "Trần Hưng Đạo",
+      "subtitle": "Nhân vật · Đại Việt thời Trần",
+      "years": "? – 1300",
+      "year_sort": 1288,
+      "placeholder": "sword",
+      "model": "",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "",
+      "narration": [
+        "Trần Hưng Đạo tên thật là Trần Quốc Tuấn, một danh tướng của nhà Trần.",
+        "Ông được giao làm Quốc công Tiết chế, chỉ huy quân đội Đại Việt trong các cuộc kháng chiến chống quân Nguyên Mông.",
+        "Trước cuộc kháng chiến lần thứ hai, ông viết Hịch tướng sĩ để khích lệ tinh thần các tướng lĩnh.",
+        "Năm 1288, ông chỉ huy trận Bạch Đằng, đánh tan đoàn thuyền chiến của quân Nguyên.",
+        "Nhân dân tôn kính gọi ông là Đức Thánh Trần."
+      ],
+      "hotspots": [
+        { "label": "Hịch tướng sĩ", "at": 2 },
+        { "label": "Chiến thắng Bạch Đằng 1288", "at": 3 }
+      ],
+      "quiz": [
+        { "q": "Trần Hưng Đạo viết tác phẩm nào để khích lệ tướng sĩ?", "options": ["Bình Ngô đại cáo", "Hịch tướng sĩ", "Nam quốc sơn hà"], "answer": 1 },
+        { "q": "Tên thật của Trần Hưng Đạo là gì?", "options": ["Trần Quốc Tuấn", "Trần Quang Khải", "Trần Thủ Độ"], "answer": 0 }
+      ],
+      "related": ["TRAN-SK01", "TRAN-DT01"],
+      "sources": ["SGK Lịch sử và Địa lí 7 – bài về kháng chiến chống quân Mông – Nguyên (GV điền số bài)"]
+    },
+    {
+      "card_id": "TRAN-SK01",
+      "type": "SK",
+      "title": "Chiến thắng Bạch Đằng",
+      "subtitle": "Sự kiện · năm 1288",
+      "years": "1288",
+      "year_sort": 1288,
+      "placeholder": "stakes",
+      "model": "",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "",
+      "narration": [
+        "Năm 1288, quân dân nhà Trần đánh trận quyết chiến trên sông Bạch Đằng.",
+        "Trần Hưng Đạo cho đóng những hàng cọc gỗ lớn, đầu vót nhọn, xuống lòng sông.",
+        "Quân ta nhử đoàn thuyền chiến của địch vào bãi cọc lúc nước triều lên.",
+        "Khi thủy triều rút, thuyền địch mắc cọc, vỡ đắm và bị tiêu diệt.",
+        "Tướng giặc Ô Mã Nhi bị bắt sống."
+      ],
+      "hotspots": [
+        { "label": "Bãi cọc ngầm", "at": 1 },
+        { "label": "Thủy triều lên xuống", "at": 3 }
+      ],
+      "quiz": [
+        { "q": "Yếu tố tự nhiên nào được tận dụng trong trận Bạch Đằng năm 1288?", "options": ["Gió mùa Đông Bắc", "Thủy triều lên xuống", "Sương mù dày đặc"], "answer": 1 },
+        { "q": "Tướng giặc nào bị bắt sống trong trận Bạch Đằng năm 1288?", "options": ["Ô Mã Nhi", "Liễu Thăng", "Lưu Hoằng Tháo"], "answer": 0 }
+      ],
+      "related": ["TRAN-NV01", "TRAN-DT01"],
+      "sources": ["SGK Lịch sử và Địa lí 7 (GV điền số bài)"]
+    },
+    {
+      "card_id": "TRAN-DT01",
+      "type": "DT",
+      "title": "Đền Kiếp Bạc",
+      "subtitle": "Di tích · Côn Sơn – Kiếp Bạc",
+      "years": "",
+      "year_sort": 1300,
+      "placeholder": "temple",
+      "model": "",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "",
+      "narration": [
+        "Đền Kiếp Bạc là nơi thờ Hưng Đạo Đại Vương Trần Quốc Tuấn.",
+        "Vùng Vạn Kiếp xưa là nơi ông đóng quân, luyện binh, chuẩn bị cho các trận đánh chống quân Nguyên Mông.",
+        "Đền nằm trong Khu di tích quốc gia đặc biệt Côn Sơn – Kiếp Bạc.",
+        "Hằng năm, lễ hội đền Kiếp Bạc diễn ra vào tháng Tám âm lịch để tưởng nhớ ông."
+      ],
+      "hotspots": [
+        { "label": "Căn cứ Vạn Kiếp", "at": 1 },
+        { "label": "Lễ hội tháng Tám âm lịch", "at": 3 }
+      ],
+      "quiz": [
+        { "q": "Đền Kiếp Bạc thờ ai?", "options": ["Trần Nhân Tông", "Hưng Đạo Đại Vương Trần Quốc Tuấn", "Lý Thường Kiệt"], "answer": 1 },
+        { "q": "Lễ hội đền Kiếp Bạc diễn ra vào tháng nào âm lịch?", "options": ["Tháng Giêng", "Tháng Tám", "Tháng Mười Hai"], "answer": 1 }
+      ],
+      "related": ["TRAN-NV01", "TRAN-SK01"],
+      "sources": ["GV điền nguồn"]
+    }
+  ],
+  "combos": [
+    { "id": "C1", "name": "Bạch Đằng bất tử", "cards": ["TRAN-NV01", "TRAN-SK01", "TRAN-DT01"], "bonus": 30 }
+  ]
+}

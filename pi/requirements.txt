@@ -1,0 +1,4 @@
+websockets>=10
+mfrc522>=0.0.7
+RPi.GPIO>=0.7
+spidev>=3.5

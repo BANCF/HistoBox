@@ -1,0 +1,266 @@
+<title>Kho mô hình Sử Việt</title>
+<meta name="claude:search" content="Danh mục nguồn mô hình 3D và tư liệu 2D về lịch sử, kiến trúc, hiện vật và văn hóa Việt Nam có thể tải miễn phí, kèm giấy phép từng nguồn. Lọc theo thời kỳ, loại, giấy phép và tìm theo tên. Mỗi ô vuông ở đầu trang là một nguồn, xếp theo thời kỳ. Giống một sổ đăng ký hiện vật bảo tàng hay một catalogue tài nguyên mở.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference register a teacher and students filter and reuse
+   IDEA a museum accession register: every model is one numbered unit, grouped by era
+   PICTURE one square per source, rows by historical period, coloured by what the licence allows
+   COLOUR white ground, near-black ink, bronze-patina green leads, lacquer red marks gaps, amber for non-commercial
+   TYPE Be Vietnam Pro 800 + Be Vietnam Pro
+   LAYOUT title + finding over the full-width era grid; filters then the register table; phone stacks rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#141a18,#e8eeeb);--mute:light-dark(#56615d,#9aa8a3);--line:light-dark(#dfe5e2,#26322e);--panel:light-dark(#f3f7f5,#15201c);--ok:light-dark(#1f6f5c,#4fc2a4);--nc:light-dark(#c98a12,#e8b44a);--no:light-dark(#b9c3bf,#3b4a45);--red:light-dark(#b3261e,#ff6b5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+h2{font-weight:800;font-size:24px;letter-spacing:-.01em;margin:0 0 12px}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.lead b{color:var(--ok)}
+.lead em{font-style:normal;color:var(--red);font-weight:600}
+.era{margin-top:24px;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 52px;gap:14px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;color:inherit;font:inherit}
+.row:hover,.row.on{background:var(--panel)}
+.row .nm{font-weight:600;font-size:15px}
+.row .ct{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:18px}
+.sq{display:flex;flex-wrap:wrap;gap:4px}
+.sq i{width:16px;height:16px;border-radius:3px;display:block}
+.sq i.star{outline:2px solid var(--red);outline-offset:1px}
+.t1{background:var(--ok)}.t2{background:var(--nc)}.t3{background:var(--no)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.filters input[type=search]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);flex:1 1 240px}
+.chip{font:inherit;font-size:14px;padding:8px 12px;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meta{font-size:14px;color:var(--mute);margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td a{color:var(--ink);font-weight:600;text-decoration-color:var(--ok);text-underline-offset:3px}
+td .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.lic{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.lic.t1{color:#fff}.lic.t2{color:#1a1200}.lic.t3{color:var(--ink)}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.heavy{color:var(--red);font-size:12px;display:block}
+.star{color:var(--red);font-weight:800}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:16px}
+.rule{background:var(--panel);border-radius:10px;padding:16px}
+.rule h3{margin:0 0 6px;font-size:17px}
+.rule p{margin:0;font-size:15px}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 44px}.row .sq{grid-column:1/-1;grid-row:2}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:no-preference){.row{transition:background .15s}}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Kho mô hình Sử Việt</h1>
+<p class="lead" id="lead">Danh mục nguồn 3D và 2D về lịch sử, kiến trúc, hiện vật và văn hóa Việt Nam, kèm giấy phép từng nguồn.</p>
+<div class="era" id="era" role="list"></div>
+<div class="key"><span><i class="t1"></i>Dùng được cả thương mại (CC0, CC BY, CC BY-SA, PD, Standard)</span><span><i class="t2"></i>Chỉ phi thương mại (NC): được dùng để thi, dạy học</span><span><i class="t3"></i>Chỉ xem / giấy phép chưa rõ</span><span><i class="t1" style="outline:2px solid var(--red);outline-offset:1px"></i>Liên quan gói thẻ thời Trần</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="filters">
+<input type="search" id="q" placeholder="Tìm: trống đồng, Huế, rồng, Chăm…" aria-label="Tìm theo tên">
+<button class="chip" id="fdl" aria-pressed="true">Chỉ nguồn tải được</button>
+<button class="chip" id="fcom" aria-pressed="false">Chỉ loại dùng thương mại</button>
+<button class="chip" id="fstar" aria-pressed="false">Gói thời Trần</button>
+<button class="chip" id="freset" aria-pressed="false">Bỏ lọc</button>
+</div>
+<div class="filters" id="cats"></div>
+<p class="meta" id="meta"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Mô hình / tư liệu</th><th>Thời kỳ</th><th>Giấy phép</th><th>Số mặt</th><th>Ghi chú</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--panel)"><div class="wrap">
+<h2>Dùng thế nào cho đúng</h2>
+<div class="rules">
+<div class="rule"><h3>Ghi công bắt buộc</h3><p>CC BY: ghi theo mẫu <code>"Trống đồng" – Atlantic Truong, Sketchfab, CC BY 4.0</code> trong ứng dụng và trong thuyết minh. CC BY-SA: nếu sửa mô hình rồi phát hành thì bản sửa cũng phải để CC BY-SA.</p></div>
+<div class="rule"><h3>NC chỉ để thi và dạy học</h3><p>Mô hình phi thương mại được trình diễn ở cuộc thi, trên lớp. Khi HistoBox bán ra phải thay bằng mô hình CC0, CC BY hoặc tự làm.</p></div>
+<div class="rule"><h3>Giảm số mặt trước khi dùng</h3><p>Nhiều bản quét trên 1 triệu mặt, quá nặng cho điện thoại. Giảm còn dưới 50 nghìn mặt bằng Blender (Decimate) hoặc <code>gltf-transform</code>, mục tiêu dưới 2 MB.</p></div>
+<div class="rule"><h3>Kiểm tra nguồn gốc</h3><p>Giấy phép trên Sketchfab do người đăng tự chọn. Bản đăng lại của người khác, mô hình không rõ là quét thật hay AI tạo: giáo viên Lịch sử xem trước, ghi nhãn độ tin cậy.</p></div>
+</div>
+<p class="meta" style="margin-top:16px">Tải từ Sketchfab cần tài khoản miễn phí. Danh mục tra cứu ngày 09/12/2026; giấy phép có thể đổi, hãy kiểm tra lại trên trang gốc trước khi dùng.</p>
+</div></section>
+
+<script>
+{
+const SF='https://sketchfab.com/3d-models/';
+const P=['Tiền sử – Đông Sơn','Bắc thuộc – Cổ Loa','Lý – Trần – Hồ','Lê – Mạc','Nguyễn','Chăm Pa','Cận – hiện đại','Đời sống, không gắn thời kỳ','Chưa xác định / nhiều thời kỳ'];
+const CAT=['Kiến trúc – di tích','Hiện vật – điêu khắc','Nhân vật – trang phục','Quân sự – trận đánh','Văn hóa – đời sống','Bản đồ – tư liệu 2D'];
+const T={'CC0':1,'PD':1,'CC BY':1,'CC BY-SA':1,'Free Standard':1,'CC BY-NC':2,'CC BY-NC-SA':2,'Gallica: NC':2,'Chỉ xem':3,'Chưa rõ':3,'Nhiều loại':1};
+// [tên, loại, thời kỳ, giấy phép, tác giả, url hoặc uid, số mặt, ghi chú, gói Trần, tải được]
+const D=[
+['Khuê Văn Các (Văn Miếu)',0,4,'CC BY','Heli Ton','bd978368dc0444058c6c61336ed8f2d0',281122,'Dựng năm 1805. Hợp gói "Thăng Long – Hà Nội"',0,1],
+['Hưng Tổ Miếu – Huế',0,4,'CC BY','Heli Ton','5da6944de82a4b76a9f4e639d44514f8',736448,'',0,1],
+['Thế Tổ Miếu – Huế',0,4,'CC BY','Heli Ton','5b0d5e369c2b47068049ea907da73a8f',1734614,'',0,1],
+['Hoàng thành Huế (toàn cảnh)',0,4,'CC BY','Heli Ton','d43c0429146e4d7fa0751caab3adbdfd',9461244,'Rất nặng, chỉ dùng cho máy tính',0,1],
+['Hiển Lâm Các – Huế',0,4,'CC BY','Heli Ton','7fc35c233e1844e4b28d7f5d007e5134',391136,'',0,1],
+['Lăng Lê Văn Duyệt',0,4,'CC BY','Heli Ton','3e1c0b3be1384d3a986ea458e4cfa2e4',86865,'Nhẹ, dùng ngay được',0,1],
+['Đình kiểu Nam Bộ (mẫu)',0,7,'CC BY','Heli Ton','3f14d01abae74d76bc08ad8b177b05cc',120406,'',0,1],
+['Lăng Tự Đức (quét ảnh)',0,4,'CC BY','matousekfoto','77728a86ad1d4964824b63844d50bfe7',699805,'',0,1],
+['Lăng Tự Đức – Nhà bia',0,4,'Chưa rõ','vashar','b5d78ecd5e62483192d7ccd193bc063b',1918731,'Ghi CC BY nhưng dựng từ dữ liệu CyArk (gốc là NC). Coi như phi thương mại',0,1],
+['Lăng Tự Đức',0,4,'CC BY-NC-SA','Miguel Bandera','c8c6304d8ff846f89f972164b2eda9ac',209678,'',0,1],
+['Lăng Tự Đức',0,4,'CC BY-NC-SA','Agisoft','978f8e7afd9a4aebb738339c9f0087a0',1404641,'',0,1],
+['Cung An Định – Huế',0,4,'CC BY-NC-SA','Miguel Bandera','dca05e147d79420eb3696eefcf8e1f19',286383,'Tác giả cấm dùng cho AI tạo sinh',0,1],
+['Cung An Định – dữ liệu quét laser gốc',0,4,'CC BY-NC-SA','CyArk / OpenHeritage3D','https://openheritage3d.org/project/4z5b-vz23',0,'Đăng ký email để nhận link tải',0,1],
+['Kinh thành Huế (low-poly)',0,4,'CC BY','honhat2506','034c9c8f0bf742539143eea3cb11cd69',3678,'Rất nhẹ, kiểu mô hình game',0,1],
+['Chùa Một Cột',0,2,'CC BY','stephenk232','8475a13cd0ce41ffacd977eea63ac245',12924,'Khởi dựng 1049; công trình hiện nay dựng lại năm 1955',0,1],
+['Chùa Một Cột',0,2,'CC BY','pmquang87','163964f2b42543e098118939029af406',57632,'',0,1],
+['Chùa Một Cột',0,2,'CC BY-NC-SA','huynhngocthaianh','337337ba48d440e685465b15385272d1',289589,'',0,1],
+['Chùa Bút Tháp',0,3,'CC BY-NC','hanucetech','b0c000a8a951433f9f13b060faf35afc',167082,'',0,1],
+['Tháp Bà Po Nagar (phục dựng)',0,5,'CC BY','pmquang87','64b482702fea4b2395203147cd043425',145237,'Dựng theo tài liệu nghiên cứu, hiện trạng sau trùng tu',0,1],
+['Tháp Chăm Pa',0,5,'CC BY','nguyenvanmanh.d16k','2df6b370e9c34f6e9a8c1d26c28513a9',127202,'',0,1],
+['Phế tích Mỹ Sơn',0,5,'CC BY','NeoTec','833564ab7c2540b9be6ecefb8bfc2a8a',249999,'',0,1],
+['Cổng đền thế kỷ 16',0,3,'CC BY','ptdtch','4fad9643769f4ff5b71ea66d7f42b8c5',489582,'',0,1],
+['Tháp Rùa – hồ Hoàn Kiếm',0,6,'CC BY','minhduc26119931','a22adcd051914e2e911debf0730cab28',59400,'Xây năm 1886',0,1],
+['Đền Ngọc Sơn (quét)',0,4,'CC BY','adam.cigler','cb5b4f68f93b41cf94a6d8e0d2c896a4',0,'Bản quét thô',0,1],
+['Dinh Độc Lập',0,6,'CC BY','danghoanghuy69','2c4905c6a1fd4fb18981886a77ba4fa9',148496,'',0,1],
+['Dinh Độc Lập',0,6,'Free Standard','huynhkhoe','4d210abe5f814debb681cdeadebc1336',64006,'Được dùng thương mại, không được bán lại mô hình',0,1],
+['Nhà cổ Hội An',0,8,'CC BY','nguyennghiakk','2f2c7d59ede94b42bfc0d451c208ea8d',355424,'',0,1],
+['Nhà cổ Hội An',0,8,'CC BY','Le.Manh.Cuong','5507a8fbaeb449d5a91e83f0e202ba1c',19912,'',0,1],
+['Phố cổ Việt Nam',0,8,'CC BY','nguyennghiakk','c1251dd5edfb4f73ab6ac98ca3e3a188',2206797,'',0,1],
+['Cổng đình làng Kim Thao – Bắc Ninh',0,8,'CC BY','Tesuco Việt Nam','4a20f11475a041bab7acfa4419dbd199',0,'',0,1],
+['Giếng cổ làng Mông Phụ (Đường Lâm)',0,8,'CC BY','Atlantic Truong','cb2c127361334d2283a0385ffa088f09',1064029,'',0,1],
+['Làng Việt (quét bằng drone)',0,7,'CC BY','Sircher','4110b8ec5b474b41950f362a37681cf6',600000,'',0,1],
+['Nhà ống Hà Nội (low-poly)',0,7,'CC BY','rimichama','a7b3525f0a9a439a994bcbfd8caaacaf',1238,'Kiểu game, rất nhẹ',0,1],
+['Nhà sàn, cổng đá – Cần Thơ',0,7,'CC BY','WandShD','73b917a1b8564feaad1583dfe263c40b',6600,'Low-poly cho VR',0,1],
+['Lá đề trang trí – Hoàng thành Thăng Long',1,2,'CC BY','vudn54','0ea555240bb14186a5b8f50d9b91aa01',420998,'Chi tiết kiến trúc thời Lý – Trần',1,1],
+['Cọc Bạch Đằng năm 1288',3,2,'CC BY','Atlantic Truong','34ee2df0a5b34be1ad9ccdadf3e42dc6',1432002,'Mô hình tái hiện, cần giảm mặt. Trúng thẻ "Bạch Đằng 1288"',1,1],
+['Gạch thời Trần',1,2,'CC BY','Atlantic Truong','03e22562dd1745e0beb8a18bc30a9d74',322420,'Dùng cho thẻ di tích thời Trần',1,1],
+['Trận Bạch Đằng 1288 (SketchUp)',3,2,'Chưa rõ','hongquan C. – 3D Warehouse','https://embed-3dwarehouse-classic.sketchup.com/model/f1e354de-9fe1-4a3d-bac0-a8e15a714010/Battle-of-B%E1%BA%A1ch-%C4%90%E1%BA%B1ng-in-1288-AD-Vietnam',0,'Đọc điều khoản 3D Warehouse trước khi dùng',1,1],
+['Tháp gốm hoa nâu thời Trần (bảo vật quốc gia)',1,2,'Chỉ xem','Atlantic Truong','cad38f4d7ea8412db37b3e59c73f07cb',2112188,'Không tải được. Có thể xin phép tác giả',1,0],
+['Đôi rồng đá chùa Phổ Minh',1,2,'Chỉ xem','Atlantic Truong','b8bf740812c24da3ba7902fd62ba9cc3',2583592,'Không tải được. Xin phép tác giả',1,0],
+['Rồng không đầu – Thành nhà Hồ',1,2,'Chỉ xem','Atlantic Truong','abe4dd57bbc24f799f78c6fb0125c58a',1811718,'Không tải được',0,0],
+['Trần Hưng Đạo',2,2,'CC BY','WaitingPony750','fd66a9b3221f4711bd9e3d4120250af4',1499204,'Không rõ quét tượng thật hay AI tạo. GV Sử xem trước',1,1],
+['Trần Hưng Đạo',2,2,'CC BY','kayden4967','fbaf837e82fe4967bdd7e1b05f9e9ce2',49996,'Không có mô tả nguồn gốc. Kiểm tra trước khi dùng',1,1],
+['Trống đồng Tam Chúc (Đông Sơn)',1,0,'CC BY','Atlantic Truong','2d969ba1ae734ab28019ab0e48244188',205339,'Phát hiện năm 1978 ở lòng hồ Tam Chúc',0,1],
+['Trống đồng Đông Sơn',1,0,'CC BY','ndnguyen3d','21e418a517a74b49a17ebbad94ba26c0',9892,'Nhẹ, dùng ngay được',0,1],
+['Trống đồng Đông Sơn',1,0,'CC BY','Aaannnn','c91e55f6db8742f09ad2d5815ca6b749',50816,'',0,1],
+['Thuyền chiến Đông Sơn',3,0,'CC BY','ptdtch','031422e44b6f4496b274c993323064e5',175544,'',0,1],
+['Kiếm Đông Sơn',3,0,'CC BY','daudinh8888','6249e3a80fa8442997522d3a780d4be0',241308,'',0,1],
+['Phủ Việt (bảo vật quốc gia)',1,0,'Chỉ xem','Atlantic Truong','3aceb897ef3b4268b030bdd921f87448',5639713,'Không tải được',0,0],
+['Thiếu nữ Đông Sơn',2,0,'CC BY','quyennghiem2610','10a1b350a2074603859e5ed9ea525d3c',231293,'Tạo hình nghệ thuật, không phải phục dựng',0,1],
+['Rìu Sơn Tinh',4,0,'CC BY','huytieuhuy','0a1b4e05f31a4a22abce788bc08e054f',3934,'Đồ vật truyền thuyết, tạo hình tự do',0,1],
+['Bộ sưu tập gốm Đông Hán',1,1,'CC BY','Atlantic Truong','5d5ff11f7cab4266a20f1358945cd37b',36101,'',0,1],
+['Rồng bậc thềm Đền Thượng – Cổ Loa',1,8,'CC BY','Atlantic Truong','69d0753e91d942a4b77dde8b2ed2e23c',6641334,'Niên đại cần tra; rất nặng',0,1],
+['Rồng đá đền thờ An Dương Vương',1,8,'CC BY','Atlantic Truong','74ca54b4846c4ae2a980eccf884a2335',9068890,'Niên đại cần tra; rất nặng',0,1],
+['Rồng đá bậc thềm chùa Chuông',1,8,'CC BY','Atlantic Truong','6452a79a567e453b8f057e4abea9a480',329583,'',0,1],
+['Bia đá chùa Hiến',1,8,'CC BY','Atlantic Truong','fba48a9a4dcc41698c306f62e0c13269',185963,'Có thêm bản chi tiết hơn cùng tác giả',0,1],
+['Tượng gỗ sơn thếp thời Lê',1,3,'CC BY','Atlantic Truong','38e10db168e74ef5a2d9dfaebc09c934',514800,'',0,1],
+['Tượng Nguyễn Bỉnh Khiêm',2,3,'Chỉ xem','Atlantic Truong','913c1bcc4f464390b199e87be13ff83e',2346014,'Không tải được',0,0],
+['Khánh đá',1,8,'CC BY','Atlantic Truong','19e0c733f0e44526a8fada024e84faa0',2270270,'',0,1],
+['Chó đá',1,8,'CC BY','Atlantic Truong','bec1ccc9489549168773d17724a5bc73',920114,'',0,1],
+['Sấu đá',1,8,'CC BY','Atlantic Truong','d618a9bcf08f435ea978c9ac07c8722c',5854560,'Rất nặng',0,1],
+['Đầu chim phượng',1,8,'CC BY','Atlantic Truong','6e1404e13bd541d591679d2e1af767d6',556046,'',0,1],
+['Ván nong chạm rồng',1,8,'CC BY','Atlantic Truong','b2c6928c9a98439f989a86260cf66d80',3397741,'',0,1],
+['Mộc bản',1,8,'CC BY','Atlantic Truong','9343a60077df482a866791dcdc937617',1428354,'',0,1],
+['Mộ cổ',1,8,'CC BY','Atlantic Truong','6990b18d84da4f7b8b2a7441548fd9fb',405038,'',0,1],
+['Hũ tiền đồng',1,8,'CC BY','Atlantic Truong','c57e1b8957bd44fd904ec3c129bb3922',2802032,'',0,1],
+['Mũi giáo',3,8,'CC BY','Atlantic Truong','6cbee18a51cc46338056d3dfa9e02fdf',509865,'',0,1],
+['Nghê – Hoàng thành Huế',1,4,'CC BY','Atlantic Truong','391d289bad2f48238c8f436d49dc60bb',2956832,'',0,1],
+['Nghê đền Vua Đinh',1,8,'CC BY','Atlantic Truong','7792d0e81a274cda99d9fac37c6708af',1548296,'',0,1],
+['Cửu Đỉnh (triều Nguyễn)',1,4,'CC BY','Bảo tàng Di sản Huế','93fb431a40bf45ea8b33f1af7632ccbf',2964375,'Nguồn từ bảo tàng',0,1],
+['Khánh đá đình làng Thủ Lễ',1,8,'CC BY','Bảo tàng Di sản Huế','deb8e60ab382487589cfff8f371617b0',2106392,'Nguồn từ bảo tàng',0,1],
+['Bia đá đình làng Thủ Lễ',1,8,'CC BY','Bảo tàng Di sản Huế','7c6356dd4fab4348be53c6056d562fc1',369576,'Nguồn từ bảo tàng',0,1],
+['Cao Đỉnh',1,4,'CC BY','vudn54','a3357b6bbb384ea8bf185f3c2e1a9d30',99887,'Một trong Cửu Đỉnh',0,1],
+['Thần công (khẩu hạ)',3,4,'CC BY','vudn54','37be2c7b0c134e0f8a474ca961532f6a',285803,'',0,1],
+['Phù điêu rồng – đình Hữu Từ',1,8,'CC BY','KTS Lê Đình Trinh','219253166a88413da1de99fe72788962',783824,'Đình ở Thanh Trì, Hà Nội',0,1],
+['Bia di tích – đình Phú Diễn',1,8,'CC BY','KTS Lê Đình Trinh','d109c23826154dbd8a032dcfa675e816',8256,'Low-poly, ở Hà Nội',0,1],
+['Rồng thời Nguyễn (điêu khắc)',1,4,'CC BY','NganaNguyenex','519a3824826f425ab1eb72612c222528',2070358,'',0,1],
+['Bình gốm thế kỷ 15',1,3,'CC0','Minneapolis Institute of Art','49dc9488d3cd465ebc92f6b2d1bc1dc7',64000,'Bảo tàng công bố, tự do hoàn toàn',0,1],
+['Tượng vua Chăm thần hóa, cuối thế kỷ 10',1,5,'CC0','Minneapolis Institute of Art','13bccb9ba9b6471891f01c78145906f5',63369,'Bảo tàng công bố, tự do hoàn toàn',0,1],
+['Bộ tiền xu lịch sử Việt Nam',1,8,'CC BY-NC-SA','www.nhattan','caf649034c134b63ab975a065701ff76',872628,'',0,1],
+['Tượng gỗ Nguyễn Đình Chiểu',2,4,'CC BY','maitruclam','2fac9fa146d0489ba2f342227d525db7',41240,'',0,1],
+['Lính triều Nguyễn',2,4,'CC BY','ghostnoface','0d9fab3830c3440a8eabed90b7ef5a12',18277,'Trang phục, nhẹ',0,1],
+['Áo Nhật Bình',2,4,'CC BY','ghostnoface','78d702a91dc84d66805050488d415d0e',6086,'',0,1],
+['Người phụ nữ Việt (có khung xương)',2,7,'CC BY-SA','www.nhattan','289804ce403a40e7b3fec90fa9f51d21',935684,'Dựng được chuyển động, mặc trang phục khác',0,1],
+['Người đàn ông Việt (có khung xương)',2,7,'CC BY-SA','www.nhattan','7dffbc85e8044a2f9198e626ef95aa92',356700,'Dựng được chuyển động',0,1],
+['Áo dài hoa văn',2,7,'CC BY','Dung.Anh.Trieu','f292f0c690544f77af145ca74f9ca2b4',360260,'',0,1],
+['Hồ Chí Minh',2,6,'CC BY','bill_nguyen','b4a72f6fad5045dc99151835d92a374d',428614,'',0,1],
+['Tượng Bác Hồ',2,6,'CC BY','vanchonxxx13','08d6a987c39b4bc0849f3be7e274dc97',110688,'',0,1],
+['Tượng Chủ tịch Hồ Chí Minh',2,6,'CC BY-NC-SA','mr.mushi','12577a979a2c4828ab065fc87a1e2e48',99999,'',0,1],
+['MiG-21PF (phù hiệu Không quân Nhân dân VN)',3,6,'CC BY-SA','htqclassic','dcf072d0c94d4813898c6a049efbfe0a',42852,'',0,1],
+['MiG-19PF',3,6,'CC BY','42manako','e8d8750d69984b0a8030c20aea395699',175084,'',0,1],
+['Xe tăng T-54/55',3,6,'CC BY','SGA Studios','6bde9f748c3e472e878d333998b506f9',109064,'Không có phù hiệu VN, cần tự vẽ',0,1],
+['Công sự, hầm',3,6,'CC BY','Abel099','3f4587241865479a9a8fdbf34657b938',52282,'',0,1],
+['Tác phẩm điêu khắc – Bảo tàng Phòng không – Không quân',1,6,'CC BY','HoangHiepVu','4bb8251bd77c4dfb9a07e2a0067c73e6',519698,'',0,1],
+['Nón lá',4,7,'CC BY','NNgan','abd86436d03344b9a40c82e127fb6252',1512,'',0,1],
+['Đàn bầu',4,7,'CC BY','TingONha','93607097be3a474cba22f9df374a52fb',8740,'',0,1],
+['Đèn lồng (quét)',4,7,'CC BY','db4','90517b64386c4022a826602814b342e0',55447,'',0,1],
+['Bàn thờ gia tiên',4,7,'CC BY','ngdkh','5d65b1d0919c4394808727f461773c11',1881,'',0,1],
+['Võng truyền thống',4,7,'CC BY','ngdkh','35282e45dd3842f1911666afa3135426',1458,'',0,1],
+['Thuyền Việt',4,7,'CC BY','jojo_kyduyen','0c84f61608354ea6bf5606b4490aa057',3594,'',0,1],
+['Chiếu cói',4,7,'CC BY','blizzard25012006','d04ec45ba88a4fecbeeba486907eb3da',1004,'',0,1],
+['Rồng Việt Nam (cách điệu)',4,7,'CC BY','vuongnguyen2208','36453bd547214b43ae7b02cb986d1547',10000,'',0,1],
+['Bộ dựng cảnh Việt Nam (modular)',4,7,'CC BY','ngdkh','40c57d9e7d944ee5a0524f0677349c04',24179,'Tác giả có nhiều đồ vật đời sống khác',0,1],
+['Tượng Phật nằm – chùa Som Rong (Sóc Trăng)',4,6,'CC BY','nklong','250d5e8a583e474680b6aa7770c0e143',50000,'',0,1],
+['Atlas of Vietnam – bản đồ lịch sử',5,8,'Nhiều loại','Wikimedia Commons','https://commons.wikimedia.org/wiki/Atlas_of_Vietnam',0,'Có Âu Lạc, Bắc thuộc, Ngô, Lý, Lê, Mạc, Trịnh – Nguyễn, Điện Biên Phủ. Chưa có bản đồ thời Trần',0,1],
+['Bản đồ nhà Lý',5,2,'Nhiều loại','Wikimedia Commons','https://commons.wikimedia.org/wiki/File:Map_of_the_L%C3%BD_dynasty.png',0,'Xem giấy phép trên trang file',0,1],
+['An Nam đại quốc họa đồ (Taberd, 1838)',5,4,'PD','Wikimedia Commons','https://commons.wikimedia.org/wiki/File:An_Nam_Dai_Quoc_Hoa_Do_by_Jean_Louis_Taberd_1838.jpg',0,'Bản đồ cổ, hết thời hạn bảo hộ',0,1],
+['Bản đồ hành chính nhà Nguyễn 1838 (SVG)',5,4,'Nhiều loại','Wikimedia Commons','https://commons.wikimedia.org/wiki/File:Nguyen_Dynasty,_administrative_divisions_map_(1838).svg',0,'Dạng vector, sửa được',0,1],
+['Thư mục ảnh và tư liệu thời Trần',5,2,'Nhiều loại','Wikimedia Commons','https://commons.wikimedia.org/wiki/Category:Tr%E1%BA%A7n_dynasty',0,'Giấy phép từng file khác nhau',1,1],
+['Kỹ thuật của người An Nam – Henri Oger (1908–1909)',5,6,'PD','EFEO','https://publications.efeo.fr/en/livre-pdf/782_technique-du-peuple-annamite',0,'Hơn 4.000 tranh khắc gỗ đời sống, nghề thủ công',0,1],
+['Patrimoines partagés France – Vietnam (BnF, Gallica)',5,8,'Gallica: NC','Thư viện Quốc gia Pháp','https://heritage.bnf.fr/france-vietnam/',0,'Bản đồ, tranh ảnh cổ. Dùng phi thương mại miễn phí; thương mại phải xin phép',0,1],
+['Bảo vật quốc gia 3D – Bảo tàng Lịch sử Quốc gia',1,8,'Chỉ xem','Bảo tàng Lịch sử Quốc gia','https://baovatquocgia.baotangso.com',0,'20 bảo vật, có trống đồng Ngọc Lũ, ấn vàng thời Trần. Chỉ đặt đường dẫn',1,0],
+['Lăng Tự Đức – Google Arts & Culture',0,4,'Chỉ xem','CyArk','https://artsandculture.google.com/story/twUBSDNH8yJsJQ',0,'Chỉ đặt đường dẫn',0,0]
+];
+const R=D.map(d=>({n:d[0],c:d[1],p:d[2],l:d[3],a:d[4],u:d[5].startsWith('http')?d[5]:SF+d[5],f:d[6],note:d[7],s:!!d[8],dl:!!d[9],t:T[d[3]]||3}));
+const st={q:'',dl:true,com:false,star:false,cat:-1,per:-1};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fm=n=>!n?'—':n>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr':Math.round(n/1e3).toLocaleString('vi-VN')+' k';
+const tier={1:'Thương mại được',2:'Phi thương mại',3:'Xem / chưa rõ'};
+
+const dlAll=R.filter(r=>r.dl),com=dlAll.filter(r=>r.t===1),tran=R.filter(r=>r.p===2&&r.dl);
+document.getElementById('lead').innerHTML=`<b>${dlAll.length} nguồn tải miễn phí</b>, trong đó ${com.length} dùng được cả cho sản phẩm bán ra. Thời Nguyễn và hiện vật dân gian có nhiều nhất; <em>thời Lý – Trần – Hồ chỉ có ${tran.length} nguồn tải được</em>, đây là khoảng trống đội có thể tự lấp.`;
+
+function pass(r,ignorePer){
+  if(st.dl&&!r.dl)return false;
+  if(st.com&&r.t!==1)return false;
+  if(st.star&&!r.s)return false;
+  if(st.cat>=0&&r.c!==st.cat)return false;
+  if(!ignorePer&&st.per>=0&&r.p!==st.per)return false;
+  if(st.q){const k=st.q.toLowerCase();if(!(r.n+' '+r.a+' '+r.note).toLowerCase().includes(k))return false}
+  return true;
+}
+function drawEra(){
+  const el=document.getElementById('era');
+  el.innerHTML=P.map((p,i)=>{
+    const items=R.filter(r=>r.p===i&&pass(r,true)).sort((a,b)=>a.t-b.t);
+    return `<button class="row${st.per===i?' on':''}" data-p="${i}" aria-pressed="${st.per===i}"><span class="nm">${esc(p)}</span><span class="sq">${items.map(r=>`<i class="t${r.t}${r.s?' star':''}" title="${esc(r.n)}"></i>`).join('')}</span><span class="ct">${items.length}</span></button>`;
+  }).join('');
+}
+function drawCats(){
+  document.getElementById('cats').innerHTML=CAT.map((c,i)=>`<button class="chip" data-c="${i}" aria-pressed="${st.cat===i}">${esc(c)}</button>`).join('');
+}
+function drawTable(){
+  const rows=R.filter(r=>pass(r,false));
+  document.getElementById('meta').textContent=`${rows.length} mục`+(st.per>=0?` · ${P[st.per]}`:'')+(st.cat>=0?` · ${CAT[st.cat]}`:'');
+  document.getElementById('tb').innerHTML=rows.length?rows.map(r=>`<tr>
+<td data-l="Mô hình"><a href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.n)}</a>${r.s?' <span class="star" title="Gói thời Trần">★</span>':''}<span class="sub">${esc(r.a)} · ${esc(CAT[r.c])}${r.dl?'':' · không tải được'}</span></td>
+<td data-l="Thời kỳ">${esc(P[r.p])}</td>
+<td data-l="Giấy phép"><span class="lic t${r.t}" style="background:var(${r.t===1?'--ok':r.t===2?'--nc':'--no'})">${esc(r.l)}</span></td>
+<td data-l="Số mặt" class="num">${fm(r.f)}${r.f>500000?'<span class="heavy">cần giảm mặt</span>':''}</td>
+<td data-l="Ghi chú">${esc(r.note||'')}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">Không có mục nào khớp bộ lọc.</td></tr>`;
+}
+function all(){drawEra();drawCats();drawTable();
+  document.getElementById('fdl').setAttribute('aria-pressed',st.dl);
+  document.getElementById('fcom').setAttribute('aria-pressed',st.com);
+  document.getElementById('fstar').setAttribute('aria-pressed',st.star);}
+document.getElementById('era').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=+b.dataset.p;st.per=st.per===p?-1:p;all()});
+document.getElementById('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=+b.dataset.c;st.cat=st.cat===c?-1:c;all()});
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim();all()});
+document.getElementById('fdl').onclick=()=>{st.dl=!st.dl;all()};
+document.getElementById('fcom').onclick=()=>{st.com=!st.com;all()};
+document.getElementById('fstar').onclick=()=>{st.star=!st.star;all()};
+document.getElementById('freset').onclick=()=>{Object.assign(st,{q:'',dl:true,com:false,star:false,cat:-1,per:-1});document.getElementById('q').value='';all()};
+all();
+}
+</script>

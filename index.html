@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>HistoBox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body data-mode="screen">
+
+<header class="top">
+  <div class="brand">HistoBox <span id="packTitle" class="pack"></span></div>
+  <div id="scores" class="scores"></div>
+  <div id="conn" class="conn">Chế độ giả lập</div>
+</header>
+
+<main class="main">
+  <section class="viewer">
+    <canvas id="stage"></canvas>
+    <div id="idle" class="idle">
+      <div class="slot"></div>
+      <p id="idleText">Cắm thẻ vào khe để bắt đầu</p>
+      <small id="idleHint"></small>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div id="info" class="info" hidden>
+      <div id="type" class="type"></div>
+      <h1 id="title"></h1>
+      <p id="sub" class="sub"></p>
+      <div id="trust" class="trust"></div>
+      <ul id="hotspots" class="hotspots"></ul>
+      <div class="ctrl">
+        <button id="btnReplay" type="button">Nghe lại</button>
+        <button id="btnSkip" type="button">Bỏ qua, sang câu hỏi</button>
+      </div>
+      <p id="voice" class="voice"></p>
+      <p id="credit" class="credit"></p>
+    </div>
+
+    <div id="quiz" class="quiz" hidden>
+      <p class="qlabel">Câu hỏi</p>
+      <h2 id="qText"></h2>
+      <div id="qOpts" class="opts"></div>
+      <p id="qResult" class="qresult"></p>
+    </div>
+
+    <div id="phoneActions" class="phone-actions" hidden>
+      <button id="btnStart" class="primary" type="button">Nghe thuyết minh</button>
+      <button id="btnHolo" type="button">Xem hologram</button>
+      <button id="btnNfc" type="button" hidden>Chạm thẻ khác (NFC)</button>
+    </div>
+  </aside>
+</main>
+
+<div id="subs" class="subs" aria-live="polite"></div>
+
+<div id="combo" class="combo" hidden>
+  <b>BỘ BA LỊCH SỬ!</b>
+  <span id="comboName"></span>
+  <span id="comboPts"></span>
+</div>
+
+<div id="holo" class="holo" hidden>
+  <canvas id="holoCanvas"></canvas>
+  <div id="holoFlash" class="holo-flash"></div>
+  <button id="holoExit" class="holo-exit" type="button" aria-label="Thoát hologram">×</button>
+  <div id="holoHint" class="holo-hint">Đặt máy nằm ngửa, tăng độ sáng tối đa, úp kim tự tháp mica vào giữa màn hình</div>
+  <div id="holoStatus" class="holo-status"></div>
+</div>
+
+<div id="start" class="start" hidden>
+  <button id="btnUnlock" class="primary" type="button">Bấm để bắt đầu</button>
+  <p>Trình duyệt cần một lần bấm để cho phép phát âm thanh.</p>
+</div>
+
+<section id="sim" class="sim" hidden>
+  <h3>Giả lập trạm</h3>
+  <div id="simCards" class="sim-row"></div>
+  <div class="sim-row">
+    <button id="simRemove" type="button">Rút thẻ</button>
+    <button data-ans="0" type="button">A</button>
+    <button data-ans="1" type="button">B</button>
+    <button data-ans="2" type="button">C</button>
+  </div>
+  <div class="sim-row">
+    <label>Số đội
+      <select id="teamCount"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+    </label>
+    <button id="nextTurn" type="button">Lượt tiếp</button>
+  </div>
+  <div class="sim-row">
+    <button id="btnCsv" type="button">Xuất số liệu CSV</button>
+    <button id="btnClearLog" type="button">Xóa số liệu</button>
+  </div>
+  <div class="sim-row">
+    <a href="?mode=holo" target="_blank" rel="noopener">Mở cửa sổ hologram</a>
+    <a id="phoneLink" href="?id=TRAN-NV01" target="_blank" rel="noopener">Mở trang điện thoại</a>
+  </div>
+  <p class="sim-note">Phím tắt: 1 2 3 trả lời · Space bỏ qua · R nghe lại · S ẩn/hiện bảng này</p>
+</section>
+<button id="simToggle" class="sim-toggle" type="button">Giả lập</button>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
