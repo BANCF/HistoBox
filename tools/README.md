@@ -41,8 +41,33 @@ Công cụ chạy trực tiếp trên trình duyệt **không cần mạng**, kh
 4. Bấm **Bắt đầu** rồi nghe giọng đọc; mỗi khi sang câu mới bấm phím **Space** (mặc định câu 1 nhận sẵn `t = 0`, có thể bỏ tích nếu muốn tự bấm cho câu 1). Bấm sai thì nhấn **Backspace** để lùi một câu và bấm lại, hoặc bấm **Làm lại từ đầu**.
 5. Sửa lại số giây bằng tay trong bảng nếu cần, kiểm tra thông báo hợp lệ (đủ câu và `t` tăng dần), rồi bấm **Chép JSON** để dán thay trường `"narration"` trong file gói thẻ (`data/*.json`).
 
+## Tối ưu mô hình 3D (`tools/optimize-model.sh` & `tools/optimize-model.ps1` – T04)
+
+Giảm dung lượng và số tam giác của file `.glb` (hoặc `.gltf`) tải về từ Sketchfab hoặc do học sinh tự quét để chạy mượt trên Raspberry Pi 4 và điện thoại. Cần có sẵn Node.js (`node`, `npx`); công cụ gọi `@gltf-transform/cli@4.5.1` theo 6 bước: `dedup` → `weld` → `simplify` (mặc định `<= 45.000` tam giác) → `resize` (ảnh bề mặt `<= 1024 px`, có thể hạ xuống `512` qua tham số thứ 4 nếu file vẫn `>= 2 MB`) → `webp --quality 80` (nén ảnh bề mặt sang WebP) → `meshopt --level high` (nén **Meshopt**, không dùng Draco; Web App giải nén không mạng bằng `vendor/three/addons/libs/meshopt_decoder.module.js`).
+
+### Cách chạy
+
+```bash
+# Git Bash trên Windows hoặc bash trên Linux / Raspberry Pi
+bash tools/optimize-model.sh <vao.glb> <ra.glb> [so_tam_giac_toi_da] [canh_anh_toi_da]
+
+# Ví dụ tối ưu Cọc Bạch Đằng (mặc định <= 45000 tam giác, ảnh <= 1024 px)
+bash tools/optimize-model.sh assets/models/nguon/coc-bach-dang-1288-goc.glb assets/models/TRAN-SK01.glb
+
+# Nếu file ra vẫn >= 2 MB, hạ cạnh ảnh tối đa xuống 512 px (hoặc giảm thêm số tam giác)
+bash tools/optimize-model.sh assets/models/nguon/coc-bach-dang-1288-goc.glb assets/models/TRAN-SK01.glb 45000 512
+```
+
+Trên Windows PowerShell có bản tương đương:
+
+```powershell
+.\tools\optimize-model.ps1 <vao.glb> <ra.glb> [so_tam_giac_toi_da] [canh_anh_toi_da]
+```
+
+Sau khi chạy, công cụ in số tam giác và dung lượng trước/sau, đồng thời cảnh báo nếu file ra `>= 2 MB` hoặc `>= 50.000` tam giác.
+
 ## Thống kê số liệu thử nghiệm (`tools/stats.html` – T07)
 
 Mở trực tiếp bằng trình duyệt (`file://`, không cần máy chủ hay mạng). Chọn một hoặc nhiều file CSV do HistoBox xuất ra để lọc theo `ma_buoi` và `nhom`, xem tỉ lệ trả lời đúng theo thẻ / theo đội / theo nhóm, thời gian trả lời trung bình (giây), số lượt trả lời (`su_kien = tra_loi`), và xuất bảng tổng hợp ra file CSV mở được bằng Excel.
 
-Công cụ sẽ thêm theo backlog: `optimize-model.sh` (T04), `qr.html` (T08).
+Công cụ sẽ thêm theo backlog: `qr.html` (T08).

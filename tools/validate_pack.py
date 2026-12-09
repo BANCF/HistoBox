@@ -13,6 +13,7 @@ Nếu có lỗi: liệt kê từng lỗi bằng tiếng Việt (kèm số dòng 
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -274,6 +275,15 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
     # 4. Kiểm tra đường dẫn file audio và model (nếu có khai báo)
     kiem_tra_duong_dan_tep(card, "audio", "file âm thanh (audio)", khoa_the, van_ban, dong_the, nhan_the, loi)
     kiem_tra_duong_dan_tep(card, "model", "file mô hình 3D (model)", khoa_the, van_ban, dong_the, nhan_the, loi)
+
+    # 4b. Kiểm tra tỉ lệ hiển thị tùy chọn (holo_scale): nếu có phải là số > 0
+    if "holo_scale" in card:
+        hs_scale = card["holo_scale"]
+        if not la_so(hs_scale) or not math.isfinite(hs_scale) or hs_scale <= 0:
+            loi.append(
+                f"Dòng {dong_cua('holo_scale')} [{nhan_the}]: Trường 'holo_scale' có giá trị {hs_scale!r} "
+                f"không hợp lệ (phải là số > 0)"
+            )
 
     # 5. Kiểm tra lời thuyết minh (narration)
     so_cau = None

@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .DS_Store
 histobox-so-lieu-*.csv
+
+# File mô hình gốc tải về (nặng), chỉ đưa file đã tối ưu lên git
+assets/models/nguon/*.glb
+assets/models/nguon/*.gltf
+assets/models/nguon/*.zip
+assets/models/nguon/_*

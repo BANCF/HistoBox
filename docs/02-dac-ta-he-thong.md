@@ -96,6 +96,7 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
     "type": "NV", "title": "...", "subtitle": "...", "years": "? – 1300", "year_sort": 1288,
     "placeholder": "sword",              // sword | stakes | temple – mô hình tạm khi chưa có .glb
     "model": "assets/models/TRAN-NV01.glb",
+    "holo_scale": 1,                     // tùy chọn: tỉ lệ phóng to/thu nhỏ mô hình (số > 0, mặc định 1)
     "audio": "assets/audio/TRAN-NV01.mp3",
     "trust": "phuc_dung",                // quet_that | phuc_dung | minh_hoa
     "credit": "Tên mô hình – Tác giả, Sketchfab, CC BY 4.0",
@@ -107,7 +108,7 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
   "combos": [{"id": "C1", "name": "...", "cards": ["TRAN-NV01", "TRAN-SK01", "TRAN-DT01"], "bonus": 30}]
 }
 ```
-Mô hình `.glb`: dưới 2 MB, dưới 50 nghìn tam giác. Kích thước được tự co về cao 2 đơn vị, chân đặt ở gốc tọa độ.
+Mô hình `.glb`: dưới 2 MB, dưới 50 nghìn tam giác, ảnh bề mặt tối đa 1024 px, nén bằng **Meshopt** (không dùng Draco) qua `tools/optimize-model.sh` hoặc `tools/optimize-model.ps1`. Bộ giải nén `vendor/three/addons/libs/meshopt_decoder.module.js` (giấy phép MIT, chạy không mạng) được bật sẵn trong `GLTFLoader` (`js/scene.js`). Kích thước được tự co về cao 2 đơn vị, chân đặt ở gốc tọa độ; nếu thẻ khai báo `holo_scale` (số > 0, mặc định 1) thì mô hình được nhân thêm tỉ lệ này sau khi đo bán kính chuẩn của camera hologram để phóng to/thu nhỏ thực sự.
 
 ## 5. Dịch vụ trên Pi (`pi/reader_service.py`)
 - Đọc RC522 mỗi 0,15 giây: đánh thức thẻ (WUPA), chống va chạm, chọn thẻ, cho nghỉ (HALT). Mất thẻ 3 vòng liên tiếp → `remove`.

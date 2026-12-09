@@ -60,7 +60,8 @@ Mở `data/tran.json`, mỗi thẻ là một khối:
 | `audio` | đường dẫn file thu âm, ví dụ `assets/audio/TRAN-NV01.mp3`. Để trống thì dùng giọng máy hoặc chỉ chạy phụ đề |
 | `hotspots` | điểm nhấn; `at` là câu thứ mấy (đếm từ 0) thì điểm nhấn sáng lên |
 | `quiz` | danh sách câu hỏi; `answer` là vị trí đáp án đúng (0 = A, 1 = B, 2 = C). Mỗi lần cắm thẻ hỏi câu tiếp theo |
-| `model` | file `assets/models/<mã>.glb` (dưới 2 MB, dưới 50 nghìn mặt). Để trống thì dùng mô hình tạm |
+| `model` | file `assets/models/<mã>.glb` (dưới 2 MB, dưới 50 nghìn tam giác, nén Meshopt qua `tools/optimize-model.sh`). Để trống thì dùng mô hình tạm |
+| `holo_scale` | (tùy chọn) tỉ lệ phóng to/thu nhỏ mô hình so với cỡ chuẩn, số > 0 (mặc định `1`) |
 | `trust` | `quet_that` · `phuc_dung` · `minh_hoa` – nhãn độ tin cậy hiện trên màn hình |
 | `credit` | ghi công tác giả mô hình (bắt buộc với giấy phép CC BY) |
 | `sources` | nguồn trích dẫn để GV Lịch sử duyệt |
@@ -108,5 +109,6 @@ Mở `data/tran.json`, mỗi thẻ là một khối:
 ## Ghi công và kê khai AI
 
 - Three.js © three.js authors, giấy phép MIT (`vendor/three/LICENSE.txt`).
+- meshoptimizer (`meshopt_decoder.module.js`) © 2016–2022 Arseny Kapoulkine, giấy phép MIT (`vendor/three/addons/libs/MESHOPT-LICENSE.txt`).
 - Phông chữ Be Vietnam Pro © 2021 The Be Vietnam Pro Project Authors (Lâm Bảo, Tony Le, ViệtAnh Nguyễn), giấy phép SIL Open Font License 1.1 (`vendor/fonts/OFL.txt`).
 - Khung mã nguồn v0.1 và 3 thẻ nội dung mẫu được soạn với sự hỗ trợ của Claude (Anthropic) ngày 09/12/2026. Ghi vào bảng kê khai sử dụng AI của hồ sơ dự thi (Thể lệ, mục II.2.e).

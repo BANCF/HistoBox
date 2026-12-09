@@ -35,7 +35,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Dùng quy trình `/them-the`. Nội dung để `TODO-HS`, giữ nguyên 3 thẻ mẫu tới khi học sinh thay.
 - Xong khi: `validate_pack.py --allow-todo` OK; bảng giả lập hiện đủ 9 thẻ; mô hình tạm hợp với loại thẻ.
 
-**T04 · Quy trình mô hình 3D** · Chưa làm
+**T04 · Quy trình mô hình 3D** · Chờ duyệt (đã có Cọc Bạch Đằng cho TRAN-SK01; còn đo FPS trên Pi thật)
 - `tools/optimize-model.sh <vào.glb> <ra.glb>`: dùng `gltf-transform` (npx) để giảm tam giác, nén Meshopt hoặc Draco, thu nhỏ ảnh bề mặt về 1024 px. Nếu dùng Draco hoặc Meshopt thì chép bộ giải nén vào `vendor/` và bật trong `GLTFLoader`.
 - Thêm trường tùy chọn `holo_scale` (mặc định 1) cho từng thẻ.
 - Thử với mô hình "Cọc Bạch Đằng năm 1288" (CC BY, xem `docs/tai-nguyen/nguon-3d-2d.csv`), ghi `credit`.
