@@ -50,7 +50,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Viết phương án dự phòng vào `README.md`: Pi chạy `?mode=holo`, laptop chạy `?mode=screen&ws=ws://<IP Pi>:8765`.
 - Xong khi: bật nguồn, sau ≤ 60 giây hai màn hình đúng chế độ, có tiếng, cắm thẻ hai màn cùng đổi.
 
-**T07 · Số liệu cho thử nghiệm lớp 7** · Chưa làm
+**T07 · Số liệu cho thử nghiệm lớp 7** · Chờ duyệt
 - Logger: thêm mã buổi và nhóm thử nghiệm (nhập ở bảng giả lập); CSV mở bằng Excel đúng tiếng Việt.
 - Trang `?mode=stats` (hoặc `tools/stats.html` đọc CSV): tỉ lệ đúng theo thẻ, theo đội, thời gian trả lời trung bình.
 - Xong khi: chơi giả lập 10 lượt, xuất CSV, trang thống kê ra đúng số.

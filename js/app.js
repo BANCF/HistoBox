@@ -281,6 +281,16 @@ function bindUI() {
   document.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => answer(Number(b.dataset.ans))));
   $('teamCount').addEventListener('change', e => setTeams(Number(e.target.value)));
   $('nextTurn').addEventListener('click', nextTurn);
+  // Mã buổi và nhóm thử nghiệm (lưu localStorage trong Logger, gắn vào mọi dòng ghi sau đó)
+  const meta = log.getMeta();
+  const inSession = $('logSession'), inGroup = $('logGroup');
+  if (inSession && inGroup) {
+    inSession.value = meta.ma_buoi;
+    inGroup.value = meta.nhom;
+    const syncMeta = () => log.setMeta({ ma_buoi: inSession.value, nhom: inGroup.value });
+    inSession.addEventListener('input', syncMeta);
+    inGroup.addEventListener('input', syncMeta);
+  }
   $('btnCsv').addEventListener('click', () => log.download());
   $('btnClearLog').addEventListener('click', () => { log.clear(); toast('Đã xóa số liệu đã ghi'); });
   $('simToggle').addEventListener('click', () => { $('sim').hidden = !$('sim').hidden; });

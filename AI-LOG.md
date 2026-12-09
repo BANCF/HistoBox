@@ -7,3 +7,4 @@ Mỗi lần dùng AI ghi một dòng. Học sinh tự dùng AI cũng ghi vào đ
 | 08/12/2026 | Claude (Anthropic) | Gợi ý ý tưởng, nghiên cứu thể lệ, tìm nguồn 3D/2D | Danh mục nguồn `docs/tai-nguyen/`, đánh giá khả thi | Thầy Bằng |
 | 09/12/2026 | Claude (Anthropic) | Thiết kế hệ thống, viết khung mã nguồn v0.1 | `index.html`, `css/`, `js/`, `pi/`, `docs/` | Thầy Bằng, HS4 |
 | 09/12/2026 | Claude (Anthropic) | Soạn 3 thẻ nội dung MẪU để chạy thử | `data/tran.json` (sẽ được HS viết lại, GV Lịch sử duyệt) | GV Lịch sử |
+| 09/12/2026 | Antigravity (Google) | Triển khai T07: thêm cột mã buổi/nhóm vào logger CSV và tạo trang thống kê không cần mạng | `js/logger.js`, `js/app.js`, `index.html`, `css/app.css`, `tools/stats.html`, `tools/README.md`, `docs/02-dac-ta-he-thong.md` | Thầy Bằng, HS4, HS5 |
