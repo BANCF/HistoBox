@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const TARGET_Y = 0.95;      // độ cao tâm nhìn
 const MODEL_HEIGHT = 2.0;   // mọi mô hình được co về cao khoảng 2 đơn vị
@@ -51,6 +52,7 @@ export class Stage {
     this.holoCams = [0, 1, 2, 3].map(() => new THREE.PerspectiveCamera(30, 1, 0.05, 100));
 
     this.loader = new GLTFLoader();
+    this.loader.setMeshoptDecoder(MeshoptDecoder);
     this.clock = new THREE.Clock();
     this._resize = this._resize.bind(this);
     this._loop = this._loop.bind(this);
@@ -84,10 +86,21 @@ export class Stage {
     if (token !== this._token) return;           // đã đổi thẻ khác trong lúc tải
     if (!obj) obj = normalize(buildPlaceholder(card));
     obj.traverse(o => { if (o.isMesh) { [].concat(o.material).forEach(m => { m.side = THREE.DoubleSide; }); } });
+    // Đo bán kính chuẩn trước khi nhân holo_scale để khoảng cách camera hologram giữ mốc chuẩn,
+    // giúp holo_scale phóng to / thu nhỏ mô hình thực sự thay vì bị camera tự lùi theo triệt tiêu.
+    const baseSphere = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
+    const holoScale = (typeof card.holo_scale === 'number' && Number.isFinite(card.holo_scale) && card.holo_scale > 0)
+      ? card.holo_scale
+      : 1;
+    if (holoScale !== 1) obj.scale.multiplyScalar(holoScale);
     this.pivot.add(obj);
     // đo kích thước để camera hologram lùi đủ xa: mô hình rộng (bãi cọc) không lấn sang ô bên cạnh
-    const sphere = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
-    this.fit = { r: sphere.radius, cy: sphere.center.y };
+    const scaledCenter = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3());
+    this.fit = { r: baseSphere.radius, cy: scaledCenter.y };
+    if (this.controls) {
+      this.controls.target.set(0, TARGET_Y * holoScale, 0);
+      this.controls.update();
+    }
   }
 
   _loop() {
