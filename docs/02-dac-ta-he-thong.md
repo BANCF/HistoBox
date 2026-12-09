@@ -59,6 +59,13 @@ Phím tắt màn chiếu: `1 2 3` / `A B C` trả lời · `Space` bỏ qua thuy
 - `autoClear = false`, chỉ xóa độ sâu từng ô để 4 ô không xóa nhau. Khoảng cách camera = max(5,5; 6 × bán kính mô hình) để mô hình không lấn sang ô bên cạnh.
 - Kim tự tháp: tỉ lệ đỉnh : đáy : cao = 1 : 6 : 3,5. Điện thoại: đáy 6 cm, đỉnh 1 cm, cao 3,5 cm. Màn 20 inch: đáy khoảng 21 cm, đỉnh 3,5 cm, cao 12 cm, mica 2–3 mm.
 
+### Ghi số liệu thử nghiệm (`js/logger.js` và `tools/stats.html`)
+- Số liệu được lưu cục bộ trong `localStorage` (`histobox_log_v1` cho danh sách dòng, `histobox_log_meta_v1` cho mã buổi và nhóm nhập ở bảng giả lập `#sim`, đều bọc `try/catch`). Không thu thập họ tên hay thông tin cá nhân học sinh; giao diện nhắc chỉ nhập mã buổi và mã nhóm.
+- Xuất CSV gồm BOM UTF-8 (`\uFEFF`), phân cách bằng dấu phẩy `,`, xuống dòng CRLF (`\r\n`) để Excel mở đúng tiếng Việt. Dòng cũ lưu trước khi có cột mới sẽ để trống ở hai cột mới.
+- 12 cột CSV theo thứ tự: `thoi_gian`, `che_do`, `ma_buoi`, `nhom`, `doi`, `the`, `su_kien`, `cau_hoi`, `chon`, `dung` (`1` = đúng, `0` = sai, rỗng với sự kiện không phải trả lời), `ms` (thời gian trả lời tính bằng mili-giây), `ghi_chu`.
+- Các giá trị `su_kien`: `cam_the`, `tra_loi`, `rut_the`, `bo_ba`, `the_la`, `the_khong_co`.
+- Công cụ tổng hợp không cần mạng `tools/stats.html` mở được trực tiếp bằng `file://`, đọc một hoặc nhiều file CSV, lọc theo `ma_buoi` và `nhom`, chỉ tính các dòng `su_kien = tra_loi` để thống kê theo thẻ, theo đội, theo nhóm và xuất bảng kết quả ra CSV.
+
 ## 3. Giao thức WebSocket (cổng 8765, JSON, mỗi tin một đối tượng)
 
 **Trạm → Web App**

@@ -26,7 +26,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Chạy cùng em phụ trách phần cứng; sửa `CardReader.detect` nếu thẻ để yên bị báo rút hoặc đọc chập chờn.
 - Xong khi: UID in ổn định; rút thẻ được báo trong ≤ 0,6 giây; để thẻ yên 5 phút không có `remove` giả; LED, còi, 3 nút đúng chân; kết quả ghi vào `HANDOFF-LOG.md`.
 
-**T02 · Công cụ kiểm tra gói thẻ** · Chờ duyệt
+**T02 · Công cụ kiểm tra gói thẻ** · Xong
 - `tools/validate_pack.py <file.json> [--allow-todo]`, Python thuần.
 - Báo lỗi: thiếu trường bắt buộc; `card_id` sai dạng hoặc trùng; `answer` ngoài 0–2 hoặc không đủ 3 đáp án; `combos` trỏ tới thẻ không có; thiếu `sources`; khai báo `audio`/`model` mà file không tồn tại; còn `TODO-HS` (trừ khi `--allow-todo`); `at` của điểm nhấn vượt số câu.
 - Xong khi: chạy với `data/tran.json` báo OK; cố tình làm sai từng lỗi thì báo đúng dòng, đúng thẻ, bằng tiếng Việt.
@@ -41,7 +41,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Thử với mô hình "Cọc Bạch Đằng năm 1288" (CC BY, xem `docs/tai-nguyen/nguon-3d-2d.csv`), ghi `credit`.
 - Xong khi: file ra < 2 MB, < 50 nghìn tam giác; hiện đúng ở cả 3 chế độ; Pi giữ được hình mượt (ghi số khung hình/giây đo được).
 
-**T05 · Công cụ canh giờ phụ đề** · Chờ duyệt
+**T05 · Công cụ canh giờ phụ đề** · Xong
 - `tools/subtitle-timer.html` (chạy không mạng): mở file mp3 và dán lời thuyết minh; bấm phím Space mỗi khi giọng đọc sang câu mới; xuất đoạn JSON `narration` có `t` để dán vào gói thẻ.
 - Xong khi: một học sinh làm được cho một thẻ trong 5 phút mà không cần sửa code.
 
@@ -50,7 +50,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Viết phương án dự phòng vào `README.md`: Pi chạy `?mode=holo`, laptop chạy `?mode=screen&ws=ws://<IP Pi>:8765`.
 - Xong khi: bật nguồn, sau ≤ 60 giây hai màn hình đúng chế độ, có tiếng, cắm thẻ hai màn cùng đổi.
 
-**T07 · Số liệu cho thử nghiệm lớp 7** · Chưa làm
+**T07 · Số liệu cho thử nghiệm lớp 7** · Xong
 - Logger: thêm mã buổi và nhóm thử nghiệm (nhập ở bảng giả lập); CSV mở bằng Excel đúng tiếng Việt.
 - Trang `?mode=stats` (hoặc `tools/stats.html` đọc CSV): tỉ lệ đúng theo thẻ, theo đội, thời gian trả lời trung bình.
 - Xong khi: chơi giả lập 10 lượt, xuất CSV, trang thống kê ra đúng số.

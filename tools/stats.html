@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê số liệu thử nghiệm – HistoBox</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --mute: #475569;
+    --line: #cbd5e1;
+    --soft: #f1f5f9;
+    --accent: #0284c7;
+    --gold: #d97706;
+    --ok: #15803d;
+    --warn: #b45309;
+    --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  header p {
+    margin: 4px 0 0;
+    color: var(--mute);
+    font-size: 14px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .dropzone {
+    border: 2px dashed var(--line);
+    border-radius: 10px;
+    padding: 18px 16px;
+    text-align: center;
+    background: var(--soft);
+    transition: border-color .15s, background .15s;
+  }
+  .dropzone.over {
+    border-color: var(--accent);
+    background: #e0f2fe;
+  }
+  .dropzone p { margin: 6px 0 0; color: var(--mute); font-size: 14px; }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+  }
+  button, .file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: inherit;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover:not(:disabled), .file-btn:hover { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #1e293b;
+    color: #fff;
+    border-color: #1e293b;
+  }
+  #fileInput { display: none; }
+
+  .file-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .file-tag {
+    font-size: 13px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .notice {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    font-size: 14px;
+  }
+  .privacy-note {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 200px;
+    flex: 1 1 200px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+  }
+  .field select {
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .meta-line {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .kpi .lbl { font-size: 13px; color: var(--mute); }
+  .kpi .val { font-size: 28px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 12px; color: var(--mute); margin-top: 2px; }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 17px; }
+  .section-head span { font-size: 13px; color: var(--mute); }
+
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  th {
+    background: var(--soft);
+    font-size: 13px;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #f8fafc; }
+
+  .bar-cell { min-width: 130px; }
+  .bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+  .bar-bg {
+    width: 72px;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    flex: none;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--ok);
+    border-radius: 999px;
+  }
+  .bar-fill.mid { background: var(--gold); }
+  .bar-fill.low { background: var(--bad); }
+
+  .empty {
+    text-align: center;
+    color: var(--mute);
+    padding: 20px 10px;
+  }
+  [hidden] { display: none !important; }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .box, .kpi { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Thống kê số liệu thử nghiệm HistoBox</h1>
+      <p>Đọc một hoặc nhiều file CSV do HistoBox xuất ra để tổng hợp kết quả thử nghiệm lớp 7.</p>
+    </div>
+    <span class="badge">Chạy không cần mạng (file://)</span>
+  </header>
+
+  <!-- Bước 1: Chọn file CSV -->
+  <section class="box no-print">
+    <div id="dropzone" class="dropzone">
+      <div class="actions">
+        <label class="file-btn btn-primary" for="fileInput">Chọn 1 hoặc nhiều file CSV</label>
+        <input id="fileInput" type="file" accept=".csv,text/csv" multiple>
+        <button id="btnClear" type="button" disabled>Xóa danh sách file</button>
+      </div>
+      <p>Hoặc kéo thả các file <code>histobox-so-lieu-*.csv</code> vào khung này.</p>
+    </div>
+    <div id="fileList" class="file-list" hidden></div>
+    <div id="warningBox" class="notice" hidden></div>
+    <p class="privacy-note">Lưu ý: công cụ chạy hoàn toàn trên máy tính của bạn, không gửi dữ liệu lên mạng và không thu thập họ tên học sinh.</p>
+  </section>
+
+  <!-- Bước 2: Lọc và xuất kết quả -->
+  <section class="box no-print">
+    <div class="controls">
+      <div class="field">
+        <label for="filterSession">Lọc theo mã buổi (ma_buoi)</label>
+        <select id="filterSession" disabled>
+          <option value="__ALL__">Tất cả</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filterGroup">Lọc theo nhóm thử nghiệm (nhom)</label>
+        <select id="filterGroup" disabled>
+          <option value="__ALL__">Tất cả</option>
+        </select>
+      </div>
+      <div>
+        <button id="btnExport" class="btn-primary" type="button" disabled>Xuất bảng kết quả CSV</button>
+      </div>
+    </div>
+    <p id="metaSummary" class="meta-line">Chưa có file CSV nào được chọn. Chỉ các dòng có sự kiện <code>tra_loi</code> mới được tính vào bảng thống kê.</p>
+  </section>
+
+  <!-- Tổng quan -->
+  <section class="kpis" aria-label="Tổng quan">
+    <div class="kpi">
+      <div class="lbl">Tổng lượt trả lời</div>
+      <div id="kpiTotal" class="val">0</div>
+      <div class="sub">Sự kiện <code>tra_loi</code> sau khi lọc</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Số lượt trả lời đúng</div>
+      <div id="kpiCorrect" class="val">0</div>
+      <div id="kpiWrong" class="sub">Sai: 0 lượt</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Tỉ lệ trả lời đúng</div>
+      <div id="kpiRate" class="val">—</div>
+      <div class="sub">Đúng / tổng lượt trả lời</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Thời gian trả lời TB</div>
+      <div id="kpiAvgSec" class="val">—</div>
+      <div class="sub">Đổi từ cột <code>ms</code> sang giây</div>
+    </div>
+  </section>
+
+  <!-- Bảng 1: Theo thẻ -->
+  <section class="box">
+    <div class="section-head">
+      <h2>1. Tỉ lệ đúng theo thẻ</h2>
+      <span>Cột <code>the</code></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã thẻ</th>
+            <th class="num">Số lượt trả lời</th>
+            <th class="num">Số lượt đúng</th>
+            <th class="num">Tỉ lệ đúng (%)</th>
+            <th class="num">Thời gian TB (giây)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyCard">
+          <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Bảng 2: Theo đội -->
+  <section class="box">
+    <div class="section-head">
+      <h2>2. Tỉ lệ đúng theo đội</h2>
+      <span>Cột <code>doi</code></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Đội</th>
+            <th class="num">Số lượt trả lời</th>
+            <th class="num">Số lượt đúng</th>
+            <th class="num">Tỉ lệ đúng (%)</th>
+            <th class="num">Thời gian TB (giây)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyTeam">
+          <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Bảng 3: Theo nhóm thử nghiệm -->
+  <section class="box">
+    <div class="section-head">
+      <h2>3. Tỉ lệ đúng theo nhóm thử nghiệm</h2>
+      <span>Cột <code>nhom</code></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Nhóm thử nghiệm</th>
+            <th class="num">Số lượt trả lời</th>
+            <th class="num">Số lượt đúng</th>
+            <th class="num">Tỉ lệ đúng (%)</th>
+            <th class="num">Thời gian TB (giây)</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyGroup">
+          <tr><td colspan="5" class="empty">Chưa có dữ liệu</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Giá trị đặc biệt cho bộ lọc: tất cả và ô để trống (file cũ hoặc chưa nhập)
+  const ALL = '__ALL__';
+  const EMPTY = '__EMPTY__';
+  const EMPTY_LABEL = '(Trống)';
+  // Tên sự kiện trả lời trong js/app.js: log.add('tra_loi', ...)
+  const ANSWER_EVENT = 'tra_loi';
+
+  const $ = id => document.getElementById(id);
+
+  // Dữ liệu đang nạp từ các file CSV
+  let loadedFiles = [];   // [{ name, totalRows, answerRows }]
+  let allRows = [];       // Toàn bộ dòng hợp lệ từ các file
+  let answerRows = [];    // Chỉ các dòng su_kien === 'tra_loi'
+  let lastResult = null;  // Kết quả gần nhất để xuất ra CSV
+
+  // ---------------- Bộ tách CSV tự viết (chuẩn RFC 4180) ----------------
+  // Xử lý: BOM UTF-8, ngoặc kép "...", ngoặc kép đôi "", dấu phẩy và xuống dòng trong ô, CRLF/LF
+  function parseCSV(rawText) {
+    // Bỏ ký tự BOM UTF-8 ở đầu file nếu có
+    const text = rawText.charCodeAt(0) === 0xFEFF ? rawText.slice(1) : rawText;
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+
+      if (inQuotes) {
+        if (ch === '"') {
+          // Hai dấu ngoặc kép liền nhau "" bên trong ô đại diện cho một ký tự "
+          if (text[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"' && field === '') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r' || ch === '\n') {
+          // Xuống dòng CRLF (\r\n) thì bỏ qua \n ngay sau \r
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(field);
+          field = '';
+          // Bỏ qua dòng hoàn toàn rỗng (ví dụ dòng trống cuối file)
+          if (row.some(cell => cell.trim() !== '')) rows.push(row);
+          row = [];
+        } else {
+          field += ch;
+        }
+      }
+    }
+
+    // Ghi nốt ô và dòng cuối cùng nếu file không kết thúc bằng xuống dòng
+    if (field !== '' || row.length > 0) {
+      row.push(field);
+      if (row.some(cell => cell.trim() !== '')) rows.push(row);
+    }
+
+    return rows;
+  }
+
+  // Đổi mảng 2 chiều CSV thành danh sách đối tượng theo tên cột ở dòng tiêu đề
+  function csvToObjects(rawText) {
+    const matrix = parseCSV(rawText);
+    if (matrix.length === 0) return { headers: [], objects: [] };
+
+    const headers = matrix[0].map(h => h.replace(/^\uFEFF/, '').trim());
+    const objects = [];
+    for (let i = 1; i < matrix.length; i++) {
+      const cells = matrix[i];
+      const obj = {};
+      for (let c = 0; c < headers.length; c++) {
+        obj[headers[c]] = cells[c] !== undefined ? cells[c].trim() : '';
+      }
+      objects.push(obj);
+    }
+    return { headers, objects };
+  }
+
+  // ---------------- Đọc file CSV từ máy người dùng ----------------
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    loadedFiles = [];
+    allRows = [];
+    const warnings = [];
+
+    for (const file of files) {
+      try {
+        const text = await file.text();
+        const { headers, objects } = csvToObjects(text);
+        if (!headers.includes('su_kien')) {
+          warnings.push(`File "${file.name}" không có cột "su_kien" (không giống file CSV do HistoBox xuất).`);
+          continue;
+        }
+        let ansCount = 0;
+        for (const row of objects) {
+          // File cũ chưa có cột ma_buoi / nhom thì coi là chuỗi rỗng
+          row.ma_buoi = row.ma_buoi ?? '';
+          row.nhom = row.nhom ?? '';
+          row.doi = row.doi ?? '';
+          row.the = row.the ?? '';
+          if (row.su_kien === ANSWER_EVENT) ansCount++;
+          allRows.push(row);
+        }
+        loadedFiles.push({ name: file.name, totalRows: objects.length, answerRows: ansCount });
+      } catch (err) {
+        warnings.push(`Không đọc được file "${file.name}": ${err.message}`);
+      }
+    }
+
+    answerRows = allRows.filter(r => r.su_kien === ANSWER_EVENT);
+    showWarnings(warnings);
+    renderFileList();
+    populateFilters();
+    updateView();
+  }
+
+  function showWarnings(warnings) {
+    const box = $('warningBox');
+    if (!warnings.length) {
+      box.hidden = true;
+      box.textContent = '';
+      return;
+    }
+    box.hidden = false;
+    box.textContent = warnings.join(' ');
+  }
+
+  function renderFileList() {
+    const box = $('fileList');
+    box.textContent = '';
+    if (!loadedFiles.length) {
+      box.hidden = true;
+      $('btnClear').disabled = true;
+      return;
+    }
+    box.hidden = false;
+    $('btnClear').disabled = false;
+    for (const f of loadedFiles) {
+      const span = document.createElement('span');
+      span.className = 'file-tag';
+      span.textContent = `${f.name} (${f.answerRows} lượt trả lời / ${f.totalRows} dòng)`;
+      box.appendChild(span);
+    }
+  }
+
+  // ---------------- Bộ lọc mã buổi và nhóm ----------------
+  function uniqueFilterValues(rows, key) {
+    const set = new Set();
+    let hasEmpty = false;
+    for (const r of rows) {
+      const v = (r[key] || '').trim();
+      if (v === '') hasEmpty = true;
+      else set.add(v);
+    }
+    const list = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+    if (hasEmpty) list.push(EMPTY);
+    return list;
+  }
+
+  function fillSelect(selectEl, values) {
+    selectEl.textContent = '';
+    const optAll = document.createElement('option');
+    optAll.value = ALL;
+    optAll.textContent = 'Tất cả';
+    selectEl.appendChild(optAll);
+
+    for (const v of values) {
+      const opt = document.createElement('option');
+      opt.value = v;
+      opt.textContent = v === EMPTY ? EMPTY_LABEL : v;
+      selectEl.appendChild(opt);
+    }
+    selectEl.value = ALL;
+    selectEl.disabled = loadedFiles.length === 0;
+  }
+
+  function populateFilters() {
+    // Lấy danh sách mã buổi và nhóm từ các dòng trả lời (nếu chưa có lượt trả lời thì lấy từ toàn bộ dòng)
+    const source = answerRows.length ? answerRows : allRows;
+    fillSelect($('filterSession'), uniqueFilterValues(source, 'ma_buoi'));
+    fillSelect($('filterGroup'), uniqueFilterValues(source, 'nhom'));
+  }
+
+  function matchFilter(value, selected) {
+    if (selected === ALL) return true;
+    const clean = (value || '').trim();
+    if (selected === EMPTY) return clean === '';
+    return clean === selected;
+  }
+
+  // ---------------- Tính toán thống kê ----------------
+  function summarize(rows) {
+    let total = 0;
+    let correct = 0;
+    let sumMs = 0;
+    let countMs = 0;
+
+    for (const r of rows) {
+      total++;
+      if (String(r.dung ?? '').trim() === '1') correct++;
+      const msText = String(r.ms ?? '').trim();
+      if (msText !== '') {
+        const ms = Number(msText);
+        if (Number.isFinite(ms) && ms >= 0) {
+          sumMs += ms;
+          countMs++;
+        }
+      }
+    }
+
+    const rate = total > 0 ? (correct / total) * 100 : null;
+    const avgSec = countMs > 0 ? (sumMs / countMs) / 1000 : null;
+    return { total, correct, wrong: total - correct, rate, avgSec };
+  }
+
+  function groupAndSummarize(rows, key) {
+    const map = new Map();
+    for (const r of rows) {
+      const raw = (r[key] || '').trim();
+      const label = raw === '' ? EMPTY_LABEL : raw;
+      if (!map.has(label)) map.set(label, []);
+      map.get(label).push(r);
+    }
+    const items = [];
+    for (const [label, groupRows] of map.entries()) {
+      items.push({ label, ...summarize(groupRows) });
+    }
+    // Sắp xếp theo tên tiếng Việt, đưa "(Trống)" xuống cuối bảng
+    items.sort((a, b) => {
+      if (a.label === EMPTY_LABEL && b.label !== EMPTY_LABEL) return 1;
+      if (b.label === EMPTY_LABEL && a.label !== EMPTY_LABEL) return -1;
+      return a.label.localeCompare(b.label, 'vi');
+    });
+    return items;
+  }
+
+  // ---------------- Hiển thị lên bảng ----------------
+  function fmtRate(rate) {
+    return rate === null ? '—' : rate.toFixed(1) + '%';
+  }
+
+  function fmtSec(sec) {
+    return sec === null ? '—' : sec.toFixed(2);
+  }
+
+  function renderTable(tbodyEl, items, emptyText) {
+    tbodyEl.textContent = '';
+    if (!items.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.className = 'empty';
+      td.textContent = emptyText;
+      tr.appendChild(td);
+      tbodyEl.appendChild(tr);
+      return;
+    }
+
+    for (const item of items) {
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.textContent = item.label;
+      tr.appendChild(tdName);
+
+      const tdTotal = document.createElement('td');
+      tdTotal.className = 'num';
+      tdTotal.textContent = String(item.total);
+      tr.appendChild(tdTotal);
+
+      const tdCorrect = document.createElement('td');
+      tdCorrect.className = 'num';
+      tdCorrect.textContent = String(item.correct);
+      tr.appendChild(tdCorrect);
+
+      // Cột tỉ lệ đúng kèm thanh ngang nhỏ để dễ so sánh
+      const tdRate = document.createElement('td');
+      tdRate.className = 'num bar-cell';
+      const wrap = document.createElement('div');
+      wrap.className = 'bar-wrap';
+      const barBg = document.createElement('div');
+      barBg.className = 'bar-bg';
+      const barFill = document.createElement('div');
+      barFill.className = 'bar-fill' + (item.rate < 50 ? ' low' : item.rate < 75 ? ' mid' : '');
+      barFill.style.width = (item.rate !== null ? Math.min(100, Math.max(0, item.rate)) : 0) + '%';
+      barBg.appendChild(barFill);
+      const txt = document.createElement('span');
+      txt.textContent = fmtRate(item.rate);
+      wrap.appendChild(barBg);
+      wrap.appendChild(txt);
+      tdRate.appendChild(wrap);
+      tr.appendChild(tdRate);
+
+      const tdSec = document.createElement('td');
+      tdSec.className = 'num';
+      tdSec.textContent = fmtSec(item.avgSec);
+      tr.appendChild(tdSec);
+
+      tbodyEl.appendChild(tr);
+    }
+  }
+
+  function updateView() {
+    const selSession = $('filterSession').value;
+    const selGroup = $('filterGroup').value;
+
+    const filtered = answerRows.filter(
+      r => matchFilter(r.ma_buoi, selSession) && matchFilter(r.nhom, selGroup)
+    );
+
+    const overall = summarize(filtered);
+    const byCard = groupAndSummarize(filtered, 'the');
+    const byTeam = groupAndSummarize(filtered, 'doi');
+    const byGroup = groupAndSummarize(filtered, 'nhom');
+
+    // Cập nhật 4 ô tổng quan
+    $('kpiTotal').textContent = String(overall.total);
+    $('kpiCorrect').textContent = String(overall.correct);
+    $('kpiWrong').textContent = `Sai: ${overall.wrong} lượt`;
+    $('kpiRate').textContent = fmtRate(overall.rate);
+    $('kpiAvgSec').textContent = overall.avgSec === null ? '—' : overall.avgSec.toFixed(2) + ' giây';
+
+    const emptyMsg = loadedFiles.length
+      ? 'Không có lượt trả lời nào khớp bộ lọc đang chọn.'
+      : 'Chưa có dữ liệu';
+    renderTable($('tbodyCard'), byCard, emptyMsg);
+    renderTable($('tbodyTeam'), byTeam, emptyMsg);
+    renderTable($('tbodyGroup'), byGroup, emptyMsg);
+
+    // Dòng thông tin tóm tắt bộ lọc
+    if (!loadedFiles.length) {
+      $('metaSummary').textContent = 'Chưa có file CSV nào được chọn. Chỉ các dòng có sự kiện tra_loi mới được tính vào bảng thống kê.';
+    } else {
+      $('metaSummary').textContent =
+        `Đã đọc ${loadedFiles.length} file (${allRows.length} dòng tất cả, ` +
+        `${answerRows.length} lượt trả lời) · Sau khi lọc còn ${filtered.length} lượt trả lời.`;
+    }
+
+    const sessionLabel = selSession === ALL ? 'Tất cả' : (selSession === EMPTY ? EMPTY_LABEL : selSession);
+    const groupLabel = selGroup === ALL ? 'Tất cả' : (selGroup === EMPTY ? EMPTY_LABEL : selGroup);
+
+    lastResult = { overall, byCard, byTeam, byGroup, sessionLabel, groupLabel };
+    $('btnExport').disabled = filtered.length === 0;
+  }
+
+  // ---------------- Xuất bảng kết quả ra file CSV ----------------
+  function exportResultCSV() {
+    if (!lastResult || lastResult.overall.total === 0) return;
+
+    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const headers = [
+      'phan_loai', 'doi_tuong', 'so_luot', 'so_dung',
+      'ti_le_dung_pct', 'thoi_gian_tb_giay', 'loc_ma_buoi', 'loc_nhom',
+    ];
+    const lines = [headers.join(',')];
+
+    const pushRow = (category, label, stat) => {
+      const cells = [
+        category,
+        label,
+        stat.total,
+        stat.correct,
+        stat.rate === null ? '' : stat.rate.toFixed(1),
+        stat.avgSec === null ? '' : stat.avgSec.toFixed(2),
+        lastResult.sessionLabel,
+        lastResult.groupLabel,
+      ];
+      lines.push(cells.map(esc).join(','));
+    };
+
+    pushRow('Tổng quan', 'Tất cả lượt sau lọc', lastResult.overall);
+    for (const item of lastResult.byCard) pushRow('Theo thẻ', item.label, item);
+    for (const item of lastResult.byTeam) pushRow('Theo đội', item.label, item);
+    for (const item of lastResult.byGroup) pushRow('Theo nhóm', item.label, item);
+
+    // Thêm BOM UTF-8 (\uFEFF) và CRLF để mở đúng tiếng Việt trong Excel
+    const csv = '\uFEFF' + lines.join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = Object.assign(document.createElement('a'), {
+      href: url,
+      download: `histobox-thong-ke-${Date.now()}.csv`,
+    });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  // ---------------- Gắn sự kiện giao diện ----------------
+  $('fileInput').addEventListener('change', e => {
+    handleFiles(e.target.files);
+    // Reset để người dùng có thể chọn lại chính file vừa sửa
+    e.target.value = '';
+  });
+
+  const dz = $('dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('over');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  $('btnClear').addEventListener('click', () => {
+    loadedFiles = [];
+    allRows = [];
+    answerRows = [];
+    lastResult = null;
+    showWarnings([]);
+    renderFileList();
+    populateFilters();
+    updateView();
+  });
+
+  $('filterSession').addEventListener('change', updateView);
+  $('filterGroup').addEventListener('change', updateView);
+  $('btnExport').addEventListener('click', exportResultCSV);
+})();
+</script>
+</body>
+</html>

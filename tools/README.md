@@ -40,3 +40,9 @@ Công cụ chạy trực tiếp trên trình duyệt **không cần mạng**, kh
 3. **Dán lời thuyết minh** vào ô văn bản, mỗi câu một dòng (dòng trống sẽ tự bỏ).
 4. Bấm **Bắt đầu** rồi nghe giọng đọc; mỗi khi sang câu mới bấm phím **Space** (mặc định câu 1 nhận sẵn `t = 0`, có thể bỏ tích nếu muốn tự bấm cho câu 1). Bấm sai thì nhấn **Backspace** để lùi một câu và bấm lại, hoặc bấm **Làm lại từ đầu**.
 5. Sửa lại số giây bằng tay trong bảng nếu cần, kiểm tra thông báo hợp lệ (đủ câu và `t` tăng dần), rồi bấm **Chép JSON** để dán thay trường `"narration"` trong file gói thẻ (`data/*.json`).
+
+## Thống kê số liệu thử nghiệm (`tools/stats.html` – T07)
+
+Mở trực tiếp bằng trình duyệt (`file://`, không cần máy chủ hay mạng). Chọn một hoặc nhiều file CSV do HistoBox xuất ra để lọc theo `ma_buoi` và `nhom`, xem tỉ lệ trả lời đúng theo thẻ / theo đội / theo nhóm, thời gian trả lời trung bình (giây), số lượt trả lời (`su_kien = tra_loi`), và xuất bảng tổng hợp ra file CSV mở được bằng Excel.
+
+Công cụ sẽ thêm theo backlog: `optimize-model.sh` (T04), `qr.html` (T08).
