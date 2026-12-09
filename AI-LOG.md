@@ -8,3 +8,4 @@ Mỗi lần dùng AI ghi một dòng. Học sinh tự dùng AI cũng ghi vào đ
 | 09/12/2026 | Claude (Anthropic) | Thiết kế hệ thống, viết khung mã nguồn v0.1 | `index.html`, `css/`, `js/`, `pi/`, `docs/` | Thầy Bằng, HS4 |
 | 09/12/2026 | Claude (Anthropic) | Soạn 3 thẻ nội dung MẪU để chạy thử | `data/tran.json` (sẽ được HS viết lại, GV Lịch sử duyệt) | GV Lịch sử |
 | 09/12/2026 | Antigravity (Google) | Viết công cụ kiểm tra gói thẻ JSON (T02) | `tools/validate_pack.py`, `tools/README.md` | Thầy Bằng, HS4 |
+| 09/12/2026 | Antigravity (Google Gemini) | Viết công cụ canh giờ phụ đề chạy không mạng (T05) và cập nhật hướng dẫn | `tools/subtitle-timer.html`, `tools/README.md`, `docs/04-ke-hoach-backlog.md`, `HANDOFF-LOG.md` | Thầy Bằng, HS4 |

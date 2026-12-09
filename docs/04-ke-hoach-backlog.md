@@ -41,7 +41,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Thử với mô hình "Cọc Bạch Đằng năm 1288" (CC BY, xem `docs/tai-nguyen/nguon-3d-2d.csv`), ghi `credit`.
 - Xong khi: file ra < 2 MB, < 50 nghìn tam giác; hiện đúng ở cả 3 chế độ; Pi giữ được hình mượt (ghi số khung hình/giây đo được).
 
-**T05 · Công cụ canh giờ phụ đề** · Chưa làm
+**T05 · Công cụ canh giờ phụ đề** · Chờ duyệt
 - `tools/subtitle-timer.html` (chạy không mạng): mở file mp3 và dán lời thuyết minh; bấm phím Space mỗi khi giọng đọc sang câu mới; xuất đoạn JSON `narration` có `t` để dán vào gói thẻ.
 - Xong khi: một học sinh làm được cho một thẻ trong 5 phút mà không cần sửa code.
 
