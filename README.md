@@ -108,4 +108,5 @@ Mở `data/tran.json`, mỗi thẻ là một khối:
 ## Ghi công và kê khai AI
 
 - Three.js © three.js authors, giấy phép MIT (`vendor/three/LICENSE.txt`).
+- Phông chữ Be Vietnam Pro © 2021 The Be Vietnam Pro Project Authors (Lâm Bảo, Tony Le, ViệtAnh Nguyễn), giấy phép SIL Open Font License 1.1 (`vendor/fonts/OFL.txt`).
 - Khung mã nguồn v0.1 và 3 thẻ nội dung mẫu được soạn với sự hỗ trợ của Claude (Anthropic) ngày 09/12/2026. Ghi vào bảng kê khai sử dụng AI của hồ sơ dự thi (Thể lệ, mục II.2.e).

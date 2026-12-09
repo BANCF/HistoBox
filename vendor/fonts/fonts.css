@@ -1,0 +1,27 @@
+/* Khai báo phông Be Vietnam Pro chạy cục bộ (không cần mạng).
+   Nguồn chính thức: https://github.com/bettergui/BeVietnamPro (giấy phép SIL OFL 1.1, xem OFL.txt).
+   Gồm 3 độ đậm dùng trong HistoBox: 400 (thường), 600 (hơi đậm), 800 (rất đậm), đủ dấu tiếng Việt. */
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./BeVietnamPro-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./BeVietnamPro-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Be Vietnam Pro";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./BeVietnamPro-ExtraBold.woff2") format("woff2");
+}

@@ -70,3 +70,26 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - Giải thích cho học sinh (3–5 câu, để HS4 hiểu và trình bày): Khi thử nghiệm ở lớp 7, nhóm cần so sánh kết quả giữa các buổi học và giữa các nhóm mà không ghi tên học sinh để giữ quyền riêng tư. Vì vậy, bảng giả lập có thêm ô nhập "Mã buổi" và "Nhóm", được lưu tạm trên trình duyệt và tự động gắn vào mỗi dòng sự kiện khi ghi số liệu CSV. File CSV được thêm mã nhận diện UTF-8 (BOM) ở đầu để mở bằng Excel không bị lỗi phông tiếng Việt. Trang `tools/stats.html` là một file độc lập mở thẳng trên máy không cần mạng: nó đọc file CSV, lọc đúng các dòng sự kiện `tra_loi`, rồi tự tính tỉ lệ trả lời đúng và thời gian suy nghĩ trung bình (đổi từ mili-giây sang giây) theo từng thẻ, đội và nhóm, sau đó xuất ra bảng kết quả để đưa vào báo cáo dự thi.
 - Việc tiếp theo / cần ai làm gì: Thầy Bằng mở thử CSV trên Excel thật và duyệt nhánh `viec/T07-so-lieu-thu-nghiem`; HS5 dùng `tools/stats.html` cho buổi thử nghiệm lớp 7 (21–22/12).
 - Nhận xét của thầy Bằng:
+
+---
+
+## 09/12/2026 · T11 · Phông chữ chạy không mạng · Antigravity
+- Trạng thái: Chờ duyệt
+- Đã làm:
+  1. Tải 3 tệp phông **Be Vietnam Pro** định dạng WOFF2 từ kho gốc của tác giả (`https://github.com/bettergui/BeVietnamPro`, thư mục `fonts/webfonts/`, commit `804e62d81abbbcdcce5686069c69b41b8c245192` – trùng commit thượng nguồn trên `google/fonts/ofl/bevietnampro`, phiên bản 1.2) vào `vendor/fonts/`: `BeVietnamPro-Regular.woff2` (400, 38.064 byte), `BeVietnamPro-SemiBold.woff2` (600, 40.464 byte), `BeVietnamPro-ExtraBold.woff2` (800, 41.312 byte) – tổng 119.840 byte (~117 KB), kèm giấy phép gốc `vendor/fonts/OFL.txt` (SIL OFL 1.1, 4.397 byte) và `vendor/fonts/README.md`.
+  2. Tạo `vendor/fonts/fonts.css` khai báo 3 khối `@font-face` (`font-weight: 400, 600, 800`, `font-display: swap`, đường dẫn tương đối `./BeVietnamPro-*.woff2`).
+  3. Cập nhật `index.html`: gỡ bỏ 2 thẻ `<link>` tới `fonts.googleapis.com`, thay bằng `<link rel="stylesheet" href="vendor/fonts/fonts.css">`. Kiểm tra `tools/stats.html` và `tools/subtitle-timer.html`: cả hai đều dùng phông hệ thống `system-ui`, không dùng Google Fonts nên không cần sửa.
+  4. Bổ sung ghi công phông Be Vietnam Pro (SIL OFL 1.1) vào mục **Ghi công và kê khai AI** trong `README.md`, cập nhật trạng thái T11 thành `Chờ duyệt` trong `docs/04-ke-hoach-backlog.md` và ghi `AI-LOG.md`.
+- File đã sửa: `vendor/fonts/BeVietnamPro-Regular.woff2` (mới), `vendor/fonts/BeVietnamPro-SemiBold.woff2` (mới), `vendor/fonts/BeVietnamPro-ExtraBold.woff2` (mới), `vendor/fonts/OFL.txt` (mới), `vendor/fonts/fonts.css` (mới), `vendor/fonts/README.md` (mới), `index.html`, `README.md`, `docs/04-ke-hoach-backlog.md`, `HANDOFF-LOG.md`, `AI-LOG.md`.
+- Cách kiểm tra (thầy Bằng làm theo):
+  1. Tắt Wi-Fi/mạng hoặc mở DevTools → Network → chọn **Offline** (hoặc chặn miền `fonts.googleapis.com`, `fonts.gstatic.com`).
+  2. Chạy `python -m http.server 8000` ở gốc kho, mở `http://localhost:8000/?ws=off` và `http://localhost:8000/?id=TRAN-NV01`.
+  3. Trong tab Network: xác nhận không có yêu cầu nào tới Google Fonts; thấy 4 yêu cầu cục bộ `vendor/fonts/fonts.css` và 3 tệp `.woff2` đều trả mã `200`. Tab Console không có lỗi.
+  4. Trong tab Console chạy `document.fonts.check('400 18px "Be Vietnam Pro"')`, `600`, `800` đều trả về `true`; kiểm tra chữ tiếng Việt có dấu ("Trần Hưng Đạo", "Đại Việt thời Trần", "Chiến thắng Bạch Đằng") hiển thị rõ ràng.
+- Đã thử (tự động bằng Playwright/Chromium với `http.server` cục bộ, chặn toàn bộ request ra ngoài `localhost`/`127.0.0.1`):
+  - Cả `/?ws=off` (màn chiếu + cắm thẻ `TRAN-NV01`) và `/?id=TRAN-NV01` (điện thoại): 0 request ra ngoài `localhost`, 0 lỗi console, 0 lỗi trang (`pageerror`), 0 request lỗi.
+  - Cả `vendor/fonts/fonts.css` và 3 tệp `.woff2` tải mã `200`; `document.fonts` báo cả 3 độ đậm `400`, `600`, `800` của `Be Vietnam Pro` ở trạng thái `loaded`; `document.fonts.check` trả `true` cho cả 3 độ đậm với chuỗi tiếng Việt đủ dấu; ảnh chụp màn hình xác nhận hiển thị đúng nét Be Vietnam Pro và đủ dấu tiếng Việt.
+- Chưa thử trên thiết bị thật: chưa thử trên Raspberry Pi 4 (Chromium kiosk), điện thoại Android/iPhone thật.
+- Giải thích cho học sinh (3–5 câu, để HS4 hiểu và trình bày): Trước đây trang web HistoBox tải phông chữ "Be Vietnam Pro" từ máy chủ Google Fonts trên Internet, nên khi mang hộp HistoBox đi chấm thi hoặc dạy ở lớp không có mạng, trình duyệt sẽ báo lỗi mạng và rơi về phông mặc định. Ở việc T11, nhóm đã tải sẵn 3 tệp phông (thường 400, hơi đậm 600, rất đậm 800) ở định dạng gọn nhẹ WOFF2 từ kho chính thức của tác giả đặt vào `vendor/fonts/` kèm giấy phép mở SIL OFL 1.1. Tệp `vendor/fonts/fonts.css` dùng quy tắc `@font-face` để chỉ cho trình duyệt lấy phông ngay trên máy thay vì gọi ra mạng, còn `index.html` trỏ thẳng tới tệp CSS cục bộ đó. Nhờ vậy chữ tiếng Việt có dấu vẫn đẹp, sắc nét ngay cả khi rút hoàn toàn dây mạng.
+- Việc tiếp theo / cần ai làm gì: Thầy Bằng kiểm tra và duyệt nhánh `viec/T11-phong-chu-offline` để gộp vào nhánh chính.
+- Nhận xét của thầy Bằng:
