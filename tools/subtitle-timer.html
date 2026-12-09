@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HistoBox – Công cụ canh giờ phụ đề</title>
+  <style>
+    /* Bảng màu đồng bộ với giao diện HistoBox, chữ sáng dễ đọc cho học sinh */
+    :root {
+      --bg: #0f172a;
+      --panel: #131f38;
+      --card: #0c162b;
+      --line: #24324f;
+      --ink: #e8eef7;
+      --mute: #94a3b8;
+      --gold: #f59e0b;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.16);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      gap: 18px;
+    }
+
+    /* Thanh tiêu đề */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 28px);
+      letter-spacing: -0.01em;
+    }
+
+    .badge-brand {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1a1200;
+      font-size: 13px;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--mute);
+      font-size: 14px;
+    }
+
+    /* Khối nội dung chung */
+    .box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .box h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--cyan);
+      color: #04131c;
+      font-weight: 800;
+      font-size: 14px;
+      flex: none;
+    }
+
+    /* Hướng dẫn 5 bước */
+    .guide-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      color: #dbe6f5;
+      font-size: 15px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--card);
+      border: 1px solid #3a4d75;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Lưới 2 cột cho bước chọn file & dán văn bản */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .setup-grid { grid-template-columns: 1fr; }
+    }
+
+    .file-zone {
+      display: grid;
+      gap: 12px;
+    }
+
+    .file-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--cyan);
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .file-label:hover {
+      background: var(--cyan-bg);
+    }
+
+    #audioFile {
+      display: none;
+    }
+
+    .file-meta {
+      font-size: 14px;
+      color: var(--mute);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      word-break: break-word;
+    }
+
+    .file-meta strong { color: var(--ink); }
+
+    audio {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 170px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    .time-input:focus {
+      outline: 2px solid var(--cyan);
+      outline-offset: 1px;
+    }
+
+    .helper-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    /* Thanh nút điều khiển canh giờ */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.05s;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--cyan);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #1a1200;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #fbbf24;
+      border-color: #fbbf24;
+    }
+
+    .btn-mark {
+      background: var(--cyan);
+      color: #04131c;
+      border-color: var(--cyan);
+      font-weight: 800;
+    }
+
+    .btn-mark:hover:not(:disabled) {
+      background: #22d3ee;
+      border-color: #22d3ee;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      border-color: var(--bad);
+      color: #fecaca;
+    }
+
+    .opt-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--mute);
+      margin-top: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .opt-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Thanh trạng thái */
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 14px;
+      color: #dbe6f5;
+    }
+
+    .status-msg.ok { border-color: var(--ok); background: var(--ok-bg); color: #dcfce7; }
+    .status-msg.warn { border-color: var(--warn); background: var(--gold-bg); color: #fef3c7; }
+    .status-msg.bad { border-color: var(--bad); background: var(--bad-bg); color: #fee2e2; }
+
+    /* Hộp nhắc câu hiện tại & câu tiếp theo */
+    .prompter {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .prompter { grid-template-columns: 1fr; }
+    }
+
+    .prompt-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      min-height: 92px;
+      display: grid;
+      align-content: start;
+      gap: 6px;
+    }
+
+    .prompt-card.current {
+      border-color: var(--cyan);
+      background: var(--cyan-bg);
+    }
+
+    .prompt-card.next {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+    }
+
+    .prompt-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mute);
+    }
+
+    .prompt-card.current .prompt-label { color: var(--cyan); }
+    .prompt-card.next .prompt-label { color: var(--gold); }
+
+    .prompt-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .prompt-empty {
+      color: var(--mute);
+      font-weight: 400;
+      font-style: italic;
+      font-size: 15px;
+    }
+
+    /* Thanh xem trước phụ đề khi phát lại */
+    .preview-sub {
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #081020;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .preview-sub small {
+      display: block;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .preview-sub-text {
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 1.5em;
+    }
+
+    /* Bảng danh sách câu và mốc t */
+    .table-wrap {
+      overflow: auto;
+      max-height: 420px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #0a1224;
+      color: var(--mute);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr.is-current {
+      background: var(--cyan-bg);
+      box-shadow: inset 4px 0 0 var(--cyan);
+    }
+
+    tr.is-next {
+      background: var(--gold-bg);
+      box-shadow: inset 4px 0 0 var(--gold);
+    }
+
+    tr.is-playing {
+      outline: 1px solid var(--ok);
+    }
+
+    tr.has-error {
+      background: var(--bad-bg);
+      box-shadow: inset 4px 0 0 var(--bad);
+    }
+
+    .col-idx {
+      width: 48px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--mute);
+    }
+
+    .col-state {
+      width: 120px;
+      white-space: nowrap;
+    }
+
+    .col-time {
+      width: 155px;
+      white-space: nowrap;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #1c2944;
+      color: var(--mute);
+    }
+
+    .tag.current { background: var(--cyan); color: #04131c; }
+    .tag.next { background: var(--gold); color: #1a1200; }
+    .tag.done { background: var(--ok-bg); color: #86efac; border: 1px solid var(--ok); }
+    .tag.err { background: var(--bad); color: #fff; }
+
+    .time-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-input {
+      width: 82px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .time-input.bad {
+      border-color: var(--bad);
+      color: #fecaca;
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 13px;
+      border-radius: 8px;
+      min-width: 34px;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--mute);
+      padding: 22px;
+    }
+
+    /* Khu vực xuất JSON */
+    .alerts {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .alert.ok { background: var(--ok-bg); border: 1px solid var(--ok); color: #dcfce7; }
+    .alert.warn { background: var(--gold-bg); border: 1px solid var(--warn); color: #fef3c7; }
+    .alert.bad { background: var(--bad-bg); border: 1px solid var(--bad); color: #fee2e2; }
+
+    .json-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .copy-feedback {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ok);
+    }
+
+    #jsonOutput {
+      min-height: 150px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      white-space: pre;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1><span class="badge-brand">HistoBox</span>Công cụ canh giờ phụ đề</h1>
+        <p class="subtitle">Chạy trực tiếp trên máy không cần mạng · Tạo mốc thời gian <code>t</code> cho trường <code>narration</code> trong gói thẻ JSON.</p>
+      </div>
+    </header>
+
+    <!-- Hướng dẫn nhanh cho học sinh -->
+    <section class="box" aria-label="Hướng dẫn sử dụng">
+      <h2>Hướng dẫn nhanh (5 bước)</h2>
+      <ol class="guide-list">
+        <li><strong>Chọn file thu âm</strong> của thẻ (định dạng <code>.mp3</code> hoặc file âm thanh tương đương).</li>
+        <li><strong>Dán lời thuyết minh</strong> vào ô văn bản, <strong>mỗi câu một dòng</strong> (dòng trống sẽ tự bỏ).</li>
+        <li>Bấm <strong>Bắt đầu</strong> để phát từ đầu. Mặc định câu 1 nhận sẵn <code>t = 0</code> (có thể bỏ tích nếu muốn tự bấm cho câu 1).</li>
+        <li>Nghe giọng đọc: mỗi khi sang câu tiếp theo, bấm phím <kbd>Space</kbd>. Bấm nhầm thì bấm <kbd>Backspace</kbd> để lùi một câu và bấm lại.</li>
+        <li>Kiểm tra hoặc sửa số giây bằng tay trong bảng, rồi bấm <strong>Chép JSON</strong> để dán vào file <code>data/*.json</code>.</li>
+      </ol>
+    </section>
+
+    <!-- Bước 1 và Bước 2 -->
+    <div class="setup-grid">
+      <section class="box">
+        <h2><span class="step-num">1</span>Chọn file âm thanh (.mp3)</h2>
+        <div class="file-zone">
+          <label class="file-label" for="audioFile">Chọn file âm thanh từ máy tính...</label>
+          <input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+
+          <div class="file-meta" id="fileMeta">
+            Chưa chọn file nào. File chỉ mở ngay trên máy của bạn, không tải lên mạng.
+          </div>
+
+          <audio id="player" controls preload="metadata"></audio>
+
+          <div class="clock-bar">
+            <span>Thời gian hiện tại</span>
+            <span class="clock-value" id="clockText">0.0 s / --</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2><span class="step-num">2</span>Dán lời thuyết minh (mỗi câu một dòng)</h2>
+        <textarea id="scriptInput" placeholder="Ví dụ:&#10;Trần Hưng Đạo tên thật là Trần Quốc Tuấn, một danh tướng của nhà Trần.&#10;Ông chỉ huy quân dân Đại Việt trong các cuộc kháng chiến chống quân Nguyên Mông.&#10;Năm 1288, ông chỉ huy trận Bạch Đằng, đánh tan đoàn thuyền chiến của giặc."></textarea>
+        <div class="helper-row">
+          <span id="sentenceCount">Đã nhận: 0 câu</span>
+          <span>Khi đang gõ trong ô này, phím Space và Backspace hoạt động bình thường.</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bước 3: Canh giờ -->
+    <section class="box">
+      <h2><span class="step-num">3</span>Canh giờ theo giọng đọc</h2>
+
+      <div class="controls">
+        <button id="btnStart" class="btn-primary" type="button">Bắt đầu</button>
+        <button id="btnMark" class="btn-mark" type="button">Đánh dấu câu tiếp theo (Space)</button>
+        <button id="btnBack" type="button">Lùi một câu (Backspace)</button>
+        <button id="btnReset" class="btn-danger" type="button">Làm lại từ đầu</button>
+      </div>
+
+      <label class="opt-check">
+        <input id="autoFirstZero" type="checkbox" checked>
+        <span>Câu 1 tự động lấy <code>t = 0</code> khi bấm Bắt đầu (bỏ chọn nếu muốn bấm Space cho cả câu 1)</span>
+      </label>
+
+      <div id="statusMsg" class="status-msg" role="status" aria-live="polite">
+        Hãy chọn file âm thanh và dán lời thuyết minh, sau đó bấm <strong>Bắt đầu</strong>.
+      </div>
+
+      <!-- Khung nhắc câu đang đọc và câu tiếp theo -->
+      <div class="prompter">
+        <div class="prompt-card current">
+          <div class="prompt-label" id="currentLabel">Câu hiện tại</div>
+          <div class="prompt-text" id="currentText"><span class="prompt-empty">Chưa bắt đầu canh giờ.</span></div>
+        </div>
+        <div class="prompt-card next">
+          <div class="prompt-label" id="nextLabel">Câu tiếp theo · Bấm Space khi giọng đọc tới câu này</div>
+          <div class="prompt-text" id="nextText"><span class="prompt-empty">Chưa có câu nào.</span></div>
+        </div>
+      </div>
+
+      <!-- Dòng phụ đề mô phỏng đúng cách HistoBox hiển thị -->
+      <div class="preview-sub">
+        <small>Xem trước phụ đề theo thời gian phát (giống trong HistoBox)</small>
+        <div class="preview-sub-text" id="previewSubText">—</div>
+      </div>
+    </section>
+
+    <!-- Bước 4: Bảng kết quả (cho phép sửa t bằng tay) -->
+    <section class="box">
+      <h2><span class="step-num">4</span>Bảng mốc thời gian (có thể sửa tay)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-idx">#</th>
+              <th class="col-state">Trạng thái</th>
+              <th>Câu thuyết minh</th>
+              <th class="col-time">Mốc t (giây)</th>
+            </tr>
+          </thead>
+          <tbody id="rowsBody">
+            <tr><td colspan="4" class="empty-row">Dán lời thuyết minh ở bước 2 để hiện danh sách câu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bước 5: Xuất JSON -->
+    <section class="box">
+      <h2><span class="step-num">5</span>Kết quả JSON để dán vào gói thẻ</h2>
+      <div id="alertsBox" class="alerts"></div>
+
+      <div class="json-actions">
+        <button id="btnCopy" class="btn-primary" type="button">Chép JSON</button>
+        <button id="btnSelectJson" type="button">Chọn toàn bộ đoạn JSON</button>
+        <span id="copyFeedback" class="copy-feedback" role="status" aria-live="polite"></span>
+      </div>
+
+      <textarea id="jsonOutput" readonly aria-label="Đoạn JSON narration xuất ra"></textarea>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Tham chiếu các phần tử trên trang ----------
+      const audioFileInput = document.getElementById('audioFile');
+      const fileMetaEl = document.getElementById('fileMeta');
+      const player = document.getElementById('player');
+      const clockTextEl = document.getElementById('clockText');
+      const scriptInput = document.getElementById('scriptInput');
+      const sentenceCountEl = document.getElementById('sentenceCount');
+
+      const btnStart = document.getElementById('btnStart');
+      const btnMark = document.getElementById('btnMark');
+      const btnBack = document.getElementById('btnBack');
+      const btnReset = document.getElementById('btnReset');
+      const autoFirstZero = document.getElementById('autoFirstZero');
+
+      const statusMsgEl = document.getElementById('statusMsg');
+      const currentLabelEl = document.getElementById('currentLabel');
+      const currentTextEl = document.getElementById('currentText');
+      const nextLabelEl = document.getElementById('nextLabel');
+      const nextTextEl = document.getElementById('nextText');
+      const previewSubTextEl = document.getElementById('previewSubText');
+
+      const rowsBody = document.getElementById('rowsBody');
+      const alertsBox = document.getElementById('alertsBox');
+      const btnCopy = document.getElementById('btnCopy');
+      const btnSelectJson = document.getElementById('btnSelectJson');
+      const copyFeedbackEl = document.getElementById('copyFeedback');
+      const jsonOutput = document.getElementById('jsonOutput');
+
+      // ---------- Trạng thái ứng dụng ----------
+      let audioObjectUrl = null;   // Đường dẫn tạm tạo bởi URL.createObjectURL
+      let audioFileName = '';
+      let sentences = [];          // Mảng các câu thuyết minh (chuỗi)
+      let times = [];              // Mảng mốc t (số hoặc null nếu chưa canh), cùng độ dài với sentences
+      let isTiming = false;        // Đang trong phiên canh giờ hay chưa
+      let currentIndex = -1;       // Chỉ số câu vừa được đánh dấu (đang đọc)
+      let nextIndex = 0;           // Chỉ số câu tiếp theo chờ bấm Space
+      let rafId = null;            // ID của requestAnimationFrame để cập nhật đồng hồ mượt
+
+      // Làm tròn đến 1 chữ số thập phân (ví dụ 6.46 -> 6.5)
+      function round1(value) {
+        return Math.round(value * 10) / 10;
+      }
+
+      // Định dạng giây hiển thị gọn (luôn có 1 chữ số thập phân)
+      function fmtSec(value) {
+        return Number.isFinite(value) ? value.toFixed(1) + ' s' : '--';
+      }
+
+      // Hiện thông báo ở thanh trạng thái bước 3
+      function setStatus(text, tone = '') {
+        statusMsgEl.className = 'status-msg' + (tone ? ' ' + tone : '');
+        statusMsgEl.textContent = text;
+      }
+
+      // Tách văn bản trong textarea thành từng câu (bỏ dòng trống)
+      function parseSentences(rawText) {
+        return rawText
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean);
+      }
+
+      // ---------- Xử lý chọn file âm thanh ----------
+      audioFileInput.addEventListener('change', () => {
+        const file = audioFileInput.files && audioFileInput.files[0];
+        if (!file) return;
+
+        // Giải phóng URL tạm cũ nếu trước đó đã chọn file khác
+        if (audioObjectUrl) {
+          URL.revokeObjectURL(audioObjectUrl);
+        }
+
+        audioObjectUrl = URL.createObjectURL(file);
+        audioFileName = file.name;
+        player.src = audioObjectUrl;
+        player.load();
+
+        fileMetaEl.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = file.name;
+        fileMetaEl.append('Đã chọn: ', strong, ' (đang đọc thời lượng...)');
+        setStatus('Đã nạp file âm thanh "' + file.name + '". Bấm Bắt đầu để canh giờ.', 'ok');
+        updateClock();
+        audioFileInput.blur();
+      });
+
+      player.addEventListener('loadedmetadata', () => {
+        fileMetaEl.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = audioFileName;
+        fileMetaEl.append('Đã chọn: ', strong, ' · Thời lượng: ' + fmtSec(player.duration));
+        updateClock();
+        updateValidationAndJson();
+      });
+
+      player.addEventListener('error', () => {
+        if (!audioObjectUrl) return;
+        setStatus('Không phát được file âm thanh này. Hãy thử file .mp3 hoặc .wav khác.', 'bad');
+      });
+
+      // Cập nhật đồng hồ thời gian và dòng phụ đề xem trước
+      function updateClock() {
+        const cur = Number.isFinite(player.currentTime) ? player.currentTime : 0;
+        const dur = Number.isFinite(player.duration) ? fmtSec(player.duration) : '--';
+        clockTextEl.textContent = cur.toFixed(1) + ' s / ' + dur;
+        updateSubtitlePreview(cur);
+      }
+
+      // Mô phỏng đúng cách js/narrator.js chọn câu phụ đề theo audio.currentTime
+      function updateSubtitlePreview(curTime) {
+        if (!sentences.length) {
+          previewSubTextEl.textContent = '—';
+          return;
+        }
+        const allValid = times.length === sentences.length && times.every(t => typeof t === 'number' && Number.isFinite(t));
+        if (!allValid) {
+          // Khi đang canh giờ chưa đủ câu, hiển thị câu đang đánh dấu hiện tại
+          if (currentIndex >= 0 && currentIndex < sentences.length) {
+            previewSubTextEl.textContent = sentences[currentIndex];
+          } else {
+            previewSubTextEl.textContent = '—';
+          }
+          return;
+        }
+        let idx = 0;
+        for (let i = 0; i < sentences.length; i++) {
+          if (curTime >= times[i]) idx = i;
+        }
+        previewSubTextEl.textContent = sentences[idx];
+
+        // Đánh dấu nhẹ dòng đang khớp khi phát lại sau lúc canh xong
+        const rows = rowsBody.querySelectorAll('tr[data-idx]');
+        rows.forEach((tr, i) => {
+          tr.classList.toggle('is-playing', !player.paused && i === idx);
+        });
+      }
+
+      function tickClock() {
+        updateClock();
+        if (!player.paused && !player.ended) {
+          rafId = requestAnimationFrame(tickClock);
+        } else {
+          rafId = null;
+        }
+      }
+
+      player.addEventListener('play', () => {
+        if (!rafId) tickClock();
+      });
+      player.addEventListener('pause', updateClock);
+      player.addEventListener('seeked', updateClock);
+      player.addEventListener('timeupdate', updateClock);
+      player.addEventListener('ended', () => {
+        updateClock();
+        if (isTiming && nextIndex < sentences.length) {
+          setStatus(
+            'File âm thanh đã phát hết nhưng vẫn còn ' + (sentences.length - nextIndex) +
+            ' câu chưa canh giờ. Bạn có thể bấm Backspace để lùi hoặc sửa số t trong bảng.',
+            'warn'
+          );
+        }
+      });
+
+      // ---------- Xử lý khi học sinh dán hoặc sửa lời thuyết minh ----------
+      function syncSentencesFromTextarea() {
+        const nextList = parseSentences(scriptInput.value);
+        const oldSentences = sentences;
+        const oldTimes = times;
+
+        // Cố gắng giữ lại mốc thời gian đã canh nếu học sinh chỉ sửa vài dòng
+        let nextTimes;
+        if (nextList.length === oldSentences.length) {
+          nextTimes = oldTimes.slice();
+        } else {
+          // Ghép theo nội dung trùng khớp theo thứ tự để không mất công canh lại
+          const used = new Set();
+          nextTimes = nextList.map(text => {
+            for (let j = 0; j < oldSentences.length; j++) {
+              if (!used.has(j) && oldSentences[j] === text) {
+                used.add(j);
+                return oldTimes[j];
+              }
+            }
+            return null;
+          });
+        }
+
+        sentences = nextList;
+        times = nextTimes;
+        sentenceCountEl.textContent = 'Đã nhận: ' + sentences.length + ' câu';
+
+        // Điều chỉnh lại con trỏ câu hiện tại / câu tiếp theo cho hợp lệ
+        recalcPointers();
+        renderTableRows();
+        updateAllViews();
+      }
+
+      // Tính lại vị trí câu hiện tại và câu tiếp theo dựa trên các mốc đã có
+      function recalcPointers() {
+        if (!sentences.length) {
+          isTiming = false;
+          currentIndex = -1;
+          nextIndex = 0;
+          return;
+        }
+        const firstEmpty = times.findIndex(t => t === null || !Number.isFinite(t));
+        if (firstEmpty === -1) {
+          currentIndex = sentences.length - 1;
+          nextIndex = sentences.length;
+        } else {
+          nextIndex = firstEmpty;
+          currentIndex = firstEmpty - 1;
+        }
+      }
+
+      scriptInput.addEventListener('input', syncSentencesFromTextarea);
+
+      // ---------- Các thao tác canh giờ ----------
+      function startTiming() {
+        btnStart.blur();
+        if (!sentences.length) {
+          setStatus('Bạn chưa dán lời thuyết minh ở bước 2.', 'bad');
+          scriptInput.focus();
+          return;
+        }
+        if (!audioObjectUrl) {
+          setStatus('Bạn chưa chọn file âm thanh (.mp3) ở bước 1.', 'bad');
+          return;
+        }
+
+        // Đặt lại toàn bộ mốc thời gian cho lượt canh mới
+        times = new Array(sentences.length).fill(null);
+        isTiming = true;
+
+        if (autoFirstZero.checked) {
+          times[0] = 0;
+          currentIndex = 0;
+          nextIndex = 1;
+        } else {
+          currentIndex = -1;
+          nextIndex = 0;
+        }
+
+        player.currentTime = 0;
+        const playPromise = player.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            setStatus('Trình duyệt tạm chặn tự phát tiếng. Hãy bấm nút phát trên thanh âm thanh rồi dùng Space.', 'warn');
+          });
+        }
+
+        if (autoFirstZero.checked) {
+          if (sentences.length === 1) {
+            setStatus('Chỉ có 1 câu nên câu 1 đã nhận t = 0 giây. Bạn có thể chép JSON ngay!', 'ok');
+          } else {
+            setStatus('Đang phát từ 0.0 s (câu 1 đã đặt t = 0). Bấm phím Space khi giọng đọc sang câu 2.', 'ok');
+          }
+        } else {
+          setStatus('Đang phát từ 0.0 s. Bấm phím Space ngay khi giọng đọc bắt đầu câu 1.', 'ok');
+        }
+
+        updateAllViews(true);
+      }
+
+      function markNextSentence() {
+        btnMark.blur();
+        if (!sentences.length) {
+          setStatus('Chưa có câu thuyết minh nào. Hãy dán lời ở bước 2.', 'bad');
+          return;
+        }
+        if (!audioObjectUrl) {
+          setStatus('Chưa chọn file âm thanh. Hãy chọn file ở bước 1.', 'bad');
+          return;
+        }
+        if (!isTiming && player.paused && player.currentTime === 0) {
+          setStatus('Hãy bấm nút Bắt đầu trước để phát âm thanh, rồi bấm Space theo giọng đọc.', 'warn');
+          return;
+        }
+        if (nextIndex >= sentences.length) {
+          setStatus('Đã canh xong đủ ' + sentences.length + '/' + sentences.length + ' câu! Kiểm tra bảng bên dưới rồi bấm Chép JSON.', 'ok');
+          return;
+        }
+
+        isTiming = true;
+        const t = round1(player.currentTime);
+        times[nextIndex] = t;
+        currentIndex = nextIndex;
+        nextIndex = currentIndex + 1;
+
+        if (nextIndex >= sentences.length) {
+          setStatus(
+            'Xong! Câu cuối (câu ' + sentences.length + ') nhận t = ' + t.toFixed(1) +
+            ' s. Hãy kiểm tra cảnh báo và bấm Chép JSON.',
+            'ok'
+          );
+        } else {
+          setStatus(
+            'Đã ghi câu ' + (currentIndex + 1) + ' lúc ' + t.toFixed(1) +
+            ' s. Chờ giọng đọc sang câu ' + (nextIndex + 1) + ' rồi bấm Space.',
+            ''
+          );
+        }
+
+        updateAllViews(true);
+      }
+
+      function stepBack() {
+        btnBack.blur();
+        if (!sentences.length) {
+          setStatus('Chưa có câu thuyết minh nào để lùi.', 'warn');
+          return;
+        }
+        if (currentIndex < 0) {
+          if (audioObjectUrl) player.currentTime = 0;
+          setStatus('Đang ở trước câu 1 rồi, không thể lùi thêm.', 'warn');
+          return;
+        }
+
+        // Trường hợp câu 1 tự động t=0 và đang đứng ở câu 1: tua về đầu để nghe lại câu 1 và canh câu 2
+        if (autoFirstZero.checked && currentIndex === 0) {
+          if (audioObjectUrl) {
+            player.currentTime = 0;
+            player.play().catch(() => {});
+          }
+          setStatus('Đã tua về đầu (0.0 s), giữ câu 1 là t = 0. Nghe lại và bấm Space khi tới câu 2.', 'warn');
+          updateAllViews(true);
+          return;
+        }
+
+        // Xóa mốc của câu vừa đánh dấu và lùi về câu trước đó
+        const removedNum = currentIndex + 1;
+        times[currentIndex] = null;
+        nextIndex = currentIndex;
+        currentIndex = currentIndex - 1;
+        isTiming = true;
+
+        // Tua âm thanh về mốc câu trước (lùi nhẹ 0.3 giây để kịp nghe nhịp)
+        let seekTo = 0;
+        if (currentIndex >= 0 && typeof times[currentIndex] === 'number') {
+          seekTo = Math.max(0, round1(times[currentIndex] - 0.3));
+        }
+
+        if (audioObjectUrl) {
+          player.currentTime = seekTo;
+          player.play().catch(() => {});
+        }
+
+        setStatus(
+          'Đã xóa mốc câu ' + removedNum + ' và tua về ' + seekTo.toFixed(1) +
+          ' s. Hãy bấm Space lại khi giọng đọc tới câu ' + removedNum + '.',
+          'warn'
+        );
+        updateAllViews(true);
+      }
+
+      function resetAllTimes() {
+        btnReset.blur();
+        isTiming = false;
+        times = new Array(sentences.length).fill(null);
+        currentIndex = -1;
+        nextIndex = 0;
+
+        if (audioObjectUrl) {
+          player.pause();
+          player.currentTime = 0;
+        }
+        setStatus('Đã xóa tất cả mốc thời gian và đưa âm thanh về 0.0 s. Bấm Bắt đầu để canh lại.', '');
+        updateAllViews(false);
+      }
+
+      btnStart.addEventListener('click', startTiming);
+      btnMark.addEventListener('click', markNextSentence);
+      btnBack.addEventListener('click', stepBack);
+      btnReset.addEventListener('click', resetAllTimes);
+      autoFirstZero.addEventListener('change', () => autoFirstZero.blur());
+
+      // ---------- Bắt phím tắt Space và Backspace an toàn ----------
+      function isTypingElement(target) {
+        if (!target) return false;
+        const tag = target.tagName ? target.tagName.toUpperCase() : '';
+        return (
+          tag === 'TEXTAREA' ||
+          (tag === 'INPUT' && target.type !== 'checkbox' && target.type !== 'file' && target.type !== 'button') ||
+          Boolean(target.isContentEditable)
+        );
+      }
+
+      // Dùng pha capture (true) để chặn trước khi nút hoặc thanh <audio> kịp xử lý phím Space
+      window.addEventListener('keydown', (e) => {
+        if (isTypingElement(e.target)) return;
+
+        if (e.code === 'Space' || e.key === ' ') {
+          // Chặn cuộn trang, chặn kích hoạt nút đang focus và chặn tạm dừng thanh <audio>
+          e.preventDefault();
+          e.stopPropagation();
+          if (document.activeElement && document.activeElement !== document.body) {
+            document.activeElement.blur();
+          }
+          if (e.repeat) return;
+          markNextSentence();
+          return;
+        }
+
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (e.repeat) return;
+          stepBack();
+        }
+      }, true);
+
+      // Chặn thêm sự kiện keyup của Space để nút hoặc thanh <audio> không bị kích hoạt khi nhả phím
+      window.addEventListener('keyup', (e) => {
+        if (isTypingElement(e.target)) return;
+        if (e.code === 'Space' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      // ---------- Dựng và cập nhật bảng câu thuyết minh ----------
+      function renderTableRows() {
+        rowsBody.innerHTML = '';
+
+        if (!sentences.length) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 4;
+          td.className = 'empty-row';
+          td.textContent = 'Dán lời thuyết minh ở bước 2 để hiện danh sách câu.';
+          tr.appendChild(td);
+          rowsBody.appendChild(tr);
+          return;
+        }
+
+        sentences.forEach((sentence, idx) => {
+          const tr = document.createElement('tr');
+          tr.dataset.idx = String(idx);
+
+          const tdIdx = document.createElement('td');
+          tdIdx.className = 'col-idx';
+          tdIdx.textContent = String(idx + 1);
+
+          const tdState = document.createElement('td');
+          tdState.className = 'col-state';
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tdState.appendChild(tag);
+
+          const tdText = document.createElement('td');
+          tdText.textContent = sentence;
+
+          const tdTime = document.createElement('td');
+          tdTime.className = 'col-time';
+          const cell = document.createElement('div');
+          cell.className = 'time-cell';
+
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.step = '0.1';
+          input.min = '0';
+          input.placeholder = '--';
+          input.className = 'time-input';
+          input.setAttribute('aria-label', 'Mốc thời gian câu ' + (idx + 1) + ' tính bằng giây');
+
+          input.addEventListener('input', () => {
+            const raw = input.value.trim();
+            if (raw === '') {
+              times[idx] = null;
+            } else {
+              const num = Number(raw);
+              times[idx] = Number.isFinite(num) ? round1(num) : NaN;
+            }
+            recalcPointers();
+            updateRowStatesAndAlerts(false);
+            updatePrompter();
+          });
+
+          input.addEventListener('blur', () => {
+            if (typeof times[idx] === 'number' && Number.isFinite(times[idx]) && times[idx] >= 0) {
+              input.value = String(times[idx]);
+            }
+          });
+
+          // Nút nghe thử ngay từ mốc thời gian của câu này
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.className = 'btn-mini';
+          playBtn.title = 'Nghe thử từ mốc giây của câu này';
+          playBtn.textContent = '▶';
+          playBtn.addEventListener('click', () => {
+            playBtn.blur();
+            if (!audioObjectUrl) {
+              setStatus('Chưa chọn file âm thanh để nghe thử.', 'warn');
+              return;
+            }
+            const t = times[idx];
+            if (typeof t !== 'number' || !Number.isFinite(t) || t < 0) {
+              setStatus('Câu ' + (idx + 1) + ' chưa có mốc thời gian hợp lệ để nghe thử.', 'warn');
+              return;
+            }
+            player.currentTime = t;
+            player.play().catch(() => {});
+          });
+
+          cell.append(input, playBtn);
+          tdTime.appendChild(cell);
+
+          tr.append(tdIdx, tdState, tdText, tdTime);
+          rowsBody.appendChild(tr);
+        });
+      }
+
+      // Kiểm tra hợp lệ: đủ câu, không âm, và mốc t tăng dần chặt
+      function validateTimes() {
+        const errors = [];
+        const warnings = [];
+        const badRowIndices = new Set();
+
+        if (!sentences.length) {
+          return { errors, warnings, badRowIndices, complete: false };
+        }
+
+        const missingNums = [];
+        let lastValidTime = null;
+        let lastValidNum = null;
+        const duration = Number.isFinite(player.duration) ? player.duration : null;
+
+        for (let i = 0; i < sentences.length; i++) {
+          const t = times[i];
+          const num = i + 1;
+
+          if (t === null || t === undefined) {
+            missingNums.push(num);
+            continue;
+          }
+          if (!Number.isFinite(t) || t < 0) {
+            errors.push('Câu ' + num + ' có mốc thời gian không hợp lệ (phải là số >= 0).');
+            badRowIndices.add(i);
+            continue;
+          }
+          if (lastValidTime !== null && t <= lastValidTime) {
+            errors.push(
+              'Mốc thời gian chưa tăng dần: câu ' + num + ' (' + t + ' s) phải lớn hơn câu ' +
+              lastValidNum + ' (' + lastValidTime + ' s).'
+            );
+            badRowIndices.add(i);
+          }
+          if (duration !== null && t > duration + 0.1) {
+            warnings.push('Câu ' + num + ' (' + t + ' s) vượt quá thời lượng file âm thanh (' + duration.toFixed(1) + ' s).');
+          }
+          lastValidTime = t;
+          lastValidNum = num;
+        }
+
+        if (missingNums.length > 0) {
+          warnings.unshift(
+            'Chưa canh hết câu: còn ' + missingNums.length + '/' + sentences.length +
+            ' câu chưa có mốc t (câu ' + missingNums.join(', ') + '). HistoBox cần đủ mốc t cho mọi câu.'
+          );
+        }
+
+        const complete = sentences.length > 0 && missingNums.length === 0 && errors.length === 0;
+        return { errors, warnings, badRowIndices, complete };
+      }
+
+      // Cập nhật khung nhắc câu hiện tại và câu tiếp theo
+      function updatePrompter() {
+        if (!sentences.length) {
+          currentLabelEl.textContent = 'Câu hiện tại';
+          currentTextEl.innerHTML = '<span class="prompt-empty">Chưa có câu thuyết minh.</span>';
+          nextLabelEl.textContent = 'Câu tiếp theo · Bấm Space khi giọng đọc tới câu này';
+          nextTextEl.innerHTML = '<span class="prompt-empty">Dán lời thuyết minh ở bước 2.</span>';
+          return;
+        }
+
+        if (currentIndex >= 0 && currentIndex < sentences.length) {
+          const t = times[currentIndex];
+          const tLabel = typeof t === 'number' && Number.isFinite(t) ? ' · t = ' + t.toFixed(1) + ' s' : '';
+          currentLabelEl.textContent = 'Đang đọc · Câu ' + (currentIndex + 1) + '/' + sentences.length + tLabel;
+          currentTextEl.textContent = sentences[currentIndex];
+        } else {
+          currentLabelEl.textContent = 'Câu hiện tại';
+          currentTextEl.innerHTML = '<span class="prompt-empty">Chưa đánh dấu câu đầu tiên.</span>';
+        }
+
+        if (nextIndex >= 0 && nextIndex < sentences.length) {
+          nextLabelEl.textContent = 'Tiếp theo (Câu ' + (nextIndex + 1) + '/' + sentences.length + ') · Bấm Space khi tới';
+          nextTextEl.textContent = sentences[nextIndex];
+        } else {
+          nextLabelEl.textContent = 'Hoàn thành';
+          nextTextEl.innerHTML = '<span class="prompt-empty">Đã canh hết tất cả các câu!</span>';
+        }
+      }
+
+      // Cập nhật trạng thái từng dòng trong bảng + cảnh báo + JSON
+      function updateRowStatesAndAlerts(shouldScroll) {
+        const validation = validateTimes();
+        const rows = rowsBody.querySelectorAll('tr[data-idx]');
+
+        rows.forEach((tr, i) => {
+          const isCur = i === currentIndex;
+          const isNxt = i === nextIndex && nextIndex < sentences.length;
+          const hasErr = validation.badRowIndices.has(i);
+          const hasVal = typeof times[i] === 'number' && Number.isFinite(times[i]);
+
+          tr.classList.toggle('is-current', isCur && !hasErr);
+          tr.classList.toggle('is-next', isNxt && !hasErr);
+          tr.classList.toggle('has-error', hasErr);
+
+          const tag = tr.querySelector('.tag');
+          if (hasErr) {
+            tag.className = 'tag err';
+            tag.textContent = 'Sai thứ tự';
+          } else if (isCur) {
+            tag.className = 'tag current';
+            tag.textContent = 'Đang đọc';
+          } else if (isNxt) {
+            tag.className = 'tag next';
+            tag.textContent = 'Tiếp theo';
+          } else if (hasVal) {
+            tag.className = 'tag done';
+            tag.textContent = 'Đã canh';
+          } else {
+            tag.className = 'tag';
+            tag.textContent = 'Chưa canh';
+          }
+
+          const input = tr.querySelector('.time-input');
+          // Không ghi đè ô đang được học sinh gõ tay để tránh nhảy con trỏ
+          if (document.activeElement !== input) {
+            input.value = hasVal ? String(times[i]) : '';
+          }
+          input.classList.toggle('bad', hasErr);
+        });
+
+        // Chỉ cuộn nội bộ trong khung bảng (không bao giờ cuộn cả trang web)
+        if (shouldScroll) {
+          const targetIdx = nextIndex < sentences.length ? nextIndex : currentIndex;
+          const targetRow = rowsBody.querySelector('tr[data-idx="' + targetIdx + '"]');
+          const tableWrap = rowsBody.closest('.table-wrap');
+          if (targetRow && tableWrap && tableWrap.scrollHeight > tableWrap.clientHeight) {
+            const rowTop = targetRow.offsetTop;
+            const rowBottom = rowTop + targetRow.offsetHeight;
+            if (rowTop < tableWrap.scrollTop) {
+              tableWrap.scrollTop = Math.max(0, rowTop - 40);
+            } else if (rowBottom > tableWrap.scrollTop + tableWrap.clientHeight) {
+              tableWrap.scrollTop = rowBottom - tableWrap.clientHeight + 12;
+            }
+          }
+        }
+
+        renderAlertsAndJson(validation);
+      }
+
+      // Sinh đoạn JSON "narration" đúng chuẩn docs/02-dac-ta-he-thong.md
+      function buildNarrationJson() {
+        if (!sentences.length) return '';
+        const lines = sentences.map((text, i) => {
+          const t = typeof times[i] === 'number' && Number.isFinite(times[i]) ? times[i] : null;
+          return '  { "text": ' + JSON.stringify(text) + ', "t": ' + (t === null ? 'null' : t) + ' }';
+        });
+        return '"narration": [\n' + lines.join(',\n') + '\n]';
+      }
+
+      function renderAlertsAndJson(validation) {
+        alertsBox.innerHTML = '';
+
+        if (!sentences.length) {
+          jsonOutput.value = '';
+          btnCopy.disabled = true;
+          btnSelectJson.disabled = true;
+          return;
+        }
+
+        btnCopy.disabled = false;
+        btnSelectJson.disabled = false;
+
+        validation.errors.forEach(msg => {
+          const div = document.createElement('div');
+          div.className = 'alert bad';
+          div.textContent = 'Lỗi: ' + msg;
+          alertsBox.appendChild(div);
+        });
+
+        validation.warnings.forEach(msg => {
+          const div = document.createElement('div');
+          div.className = 'alert warn';
+          div.textContent = 'Cảnh báo: ' + msg;
+          alertsBox.appendChild(div);
+        });
+
+        if (validation.complete && validation.warnings.length === 0) {
+          const div = document.createElement('div');
+          div.className = 'alert ok';
+          div.textContent = 'Hợp lệ: Đã canh đủ ' + sentences.length + '/' + sentences.length + ' câu, mốc thời gian tăng dần. Sẵn sàng chép vào gói thẻ!';
+          alertsBox.appendChild(div);
+        }
+
+        jsonOutput.value = buildNarrationJson();
+      }
+
+      function updateValidationAndJson() {
+        renderAlertsAndJson(validateTimes());
+      }
+
+      function updateAllViews(shouldScroll = false) {
+        updatePrompter();
+        updateRowStatesAndAlerts(shouldScroll);
+        updateClock();
+      }
+
+      // ---------- Chép JSON (navigator.clipboard + dự phòng chọn sẵn văn bản) ----------
+      function selectJsonText() {
+        jsonOutput.focus();
+        jsonOutput.select();
+        jsonOutput.setSelectionRange(0, jsonOutput.value.length);
+      }
+
+      async function copyJson() {
+        btnCopy.blur();
+        const text = jsonOutput.value;
+        if (!text) return;
+
+        const validation = validateTimes();
+        const extraNote = (!validation.complete)
+          ? ' (Lưu ý: vẫn còn lỗi hoặc câu chưa canh xong!)'
+          : '';
+
+        // Cách 1: Dùng Clipboard API hiện đại nếu trình duyệt cho phép
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            await navigator.clipboard.writeText(text);
+            copyFeedbackEl.textContent = 'Đã chép đoạn JSON!' + extraNote;
+            copyFeedbackEl.style.color = validation.complete ? 'var(--ok)' : 'var(--warn)';
+            return;
+          } catch (_err) {
+            // Rơi xuống phương án dự phòng khi mở qua file:// bị hạn chế
+          }
+        }
+
+        // Cách 2: Dự phòng chọn sẵn văn bản và thử execCommand('copy')
+        selectJsonText();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_err) {
+          copied = false;
+        }
+
+        if (copied) {
+          copyFeedbackEl.textContent = 'Đã chép đoạn JSON!' + extraNote;
+          copyFeedbackEl.style.color = validation.complete ? 'var(--ok)' : 'var(--warn)';
+        } else {
+          copyFeedbackEl.textContent = 'Đã chọn sẵn đoạn JSON — bấm Ctrl+C (hoặc Cmd+C) để chép.' + extraNote;
+          copyFeedbackEl.style.color = 'var(--warn)';
+        }
+      }
+
+      btnCopy.addEventListener('click', copyJson);
+      btnSelectJson.addEventListener('click', () => {
+        selectJsonText();
+        copyFeedbackEl.textContent = 'Đã chọn toàn bộ đoạn JSON — bấm Ctrl+C để chép.';
+        copyFeedbackEl.style.color = 'var(--cyan)';
+      });
+
+      // Thu hồi URL tạm khi đóng trang
+      window.addEventListener('beforeunload', () => {
+        if (audioObjectUrl) URL.revokeObjectURL(audioObjectUrl);
+      });
+
+      // Khởi tạo giao diện ban đầu
+      updateAllViews(false);
+    })();
+  </script>
+</body>
+</html>
