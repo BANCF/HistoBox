@@ -73,7 +73,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Tăng độ sáng, độ tương phản vật liệu ở chế độ hologram; viền mô hình sáng hơn trên nền đen.
 - Xong khi: chỉnh được cho vừa kim tự tháp 21 cm trên màn 20 inch; tắt mở lại vẫn giữ.
 
-**T11 · Phông chữ chạy không mạng** · Chưa làm
+**T11 · Phông chữ chạy không mạng** · Xong
 - Chép phông Be Vietnam Pro (giấy phép SIL OFL) vào `vendor/fonts/`, bỏ liên kết Google Fonts.
 
 ### P2 – chỉ khi P0 xong trước 18/12
