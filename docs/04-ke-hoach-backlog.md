@@ -26,7 +26,7 @@ Trạng thái: `Chưa làm` → `Đang làm` → `Chờ duyệt` → `Xong`. Age
 - Chạy cùng em phụ trách phần cứng; sửa `CardReader.detect` nếu thẻ để yên bị báo rút hoặc đọc chập chờn.
 - Xong khi: UID in ổn định; rút thẻ được báo trong ≤ 0,6 giây; để thẻ yên 5 phút không có `remove` giả; LED, còi, 3 nút đúng chân; kết quả ghi vào `HANDOFF-LOG.md`.
 
-**T02 · Công cụ kiểm tra gói thẻ** · Chưa làm
+**T02 · Công cụ kiểm tra gói thẻ** · Chờ duyệt
 - `tools/validate_pack.py <file.json> [--allow-todo]`, Python thuần.
 - Báo lỗi: thiếu trường bắt buộc; `card_id` sai dạng hoặc trùng; `answer` ngoài 0–2 hoặc không đủ 3 đáp án; `combos` trỏ tới thẻ không có; thiếu `sources`; khai báo `audio`/`model` mà file không tồn tại; còn `TODO-HS` (trừ khi `--allow-todo`); `at` của điểm nhấn vượt số câu.
 - Xong khi: chạy với `data/tran.json` báo OK; cố tình làm sai từng lỗi thì báo đúng dòng, đúng thẻ, bằng tiếng Việt.
