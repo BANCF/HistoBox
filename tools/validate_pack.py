@@ -34,7 +34,9 @@ TRUONG_BAT_BUOC_THE = (
 )
 
 # Giá trị hợp lệ cho loại thẻ và độ tin cậy hình ảnh
-LOAI_THE_HOP_LE = ("NV", "SK", "DT")
+# NV nhân vật · SK sự kiện · DT di sản/di tích · DD địa danh · TD triều đại · TP tác phẩm
+LOAI_THE_HOP_LE = ("NV", "SK", "DT", "DD", "TD", "TP")
+MAU_LOAI = "|".join(LOAI_THE_HOP_LE)   # dùng trong biểu thức kiểm tra card_id
 TRUST_HOP_LE = ("quet_that", "phuc_dung", "minh_hoa")
 
 # Chuỗi đánh dấu nội dung chờ học sinh điền
@@ -225,11 +227,11 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
         dong_id = dong_cua("card_id")
 
         if ma_goi:
-            mau_id = rf"^{re.escape(ma_goi)}-(NV|SK|DT)\d{{2}}$"
-            mau_hien_thi = f"^{ma_goi}-(NV|SK|DT)\\d{{2}}$"
+            mau_id = rf"^{re.escape(ma_goi)}-({MAU_LOAI})\d{{2}}$"
+            mau_hien_thi = f"^{ma_goi}-({MAU_LOAI})\\d{{2}}$"
         else:
-            mau_id = r"^[A-Z0-9_]+-(NV|SK|DT)\d{2}$"
-            mau_hien_thi = "^<pack>-(NV|SK|DT)\\d{2}$"
+            mau_id = rf"^[A-Z0-9_]+-({MAU_LOAI})\d{{2}}$"
+            mau_hien_thi = f"^<pack>-({MAU_LOAI})\\d{{2}}$"
 
         khop = re.match(mau_id, cid)
         if not khop:
@@ -248,7 +250,7 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
         else:
             da_thay_id[cid] = dong_id
 
-    # Kiểm tra type thuộc NV|SK|DT và khớp phần loại trong card_id
+    # Kiểm tra type thuộc LOAI_THE_HOP_LE và khớp phần loại trong card_id
     if "type" in card and la_chuoi_co_noi_dung(card["type"]):
         loai = card["type"]
         dong_type = dong_cua("type")
@@ -272,9 +274,20 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
                 f"(chỉ nhận: {', '.join(TRUST_HOP_LE)})"
             )
 
-    # 4. Kiểm tra đường dẫn file audio và model (nếu có khai báo)
+    # 4. Kiểm tra đường dẫn file audio, model và các ảnh thẻ tùy chọn (nếu có khai báo)
     kiem_tra_duong_dan_tep(card, "audio", "file âm thanh (audio)", khoa_the, van_ban, dong_the, nhan_the, loi)
     kiem_tra_duong_dan_tep(card, "model", "file mô hình 3D (model)", khoa_the, van_ban, dong_the, nhan_the, loi)
+    kiem_tra_duong_dan_tep(card, "art_image", "ảnh khung tranh (art_image)", khoa_the, van_ban, dong_the, nhan_the, loi)
+    kiem_tra_duong_dan_tep(card, "card_image", "ảnh thẻ thành phẩm (card_image)", khoa_the, van_ban, dong_the, nhan_the, loi)
+    kiem_tra_duong_dan_tep(card, "holo_image", "ảnh chiếu hologram (holo_image)", khoa_the, van_ban, dong_the, nhan_the, loi)
+    kiem_tra_duong_dan_tep(card, "holo_video", "video dựng sẵn (holo_video)", khoa_the, van_ban, dong_the, nhan_the, loi)
+
+    # 4a. Kiểm tra các trường chuỗi tùy chọn phục vụ in thẻ (nếu có phải là chuỗi)
+    for truong_in in ("era", "century", "seal", "teaser"):
+        if truong_in in card and card[truong_in] is not None and not isinstance(card[truong_in], str):
+            loi.append(
+                f"Dòng {dong_cua(truong_in)} [{nhan_the}]: Trường '{truong_in}' phải là chuỗi văn bản"
+            )
 
     # 4b. Kiểm tra tỉ lệ hiển thị tùy chọn (holo_scale): nếu có phải là số > 0
     if "holo_scale" in card:
@@ -283,6 +296,15 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
             loi.append(
                 f"Dòng {dong_cua('holo_scale')} [{nhan_the}]: Trường 'holo_scale' có giá trị {hs_scale!r} "
                 f"không hợp lệ (phải là số > 0)"
+            )
+
+    # 4c. Góc nhìn hologram tùy chọn (holo_elev, dùng cho sa bàn): nếu có phải là số từ 0 đến 2
+    if "holo_elev" in card:
+        hs_elev = card["holo_elev"]
+        if not la_so(hs_elev) or not math.isfinite(hs_elev) or not (0 <= hs_elev <= 2):
+            loi.append(
+                f"Dòng {dong_cua('holo_elev')} [{nhan_the}]: Trường 'holo_elev' có giá trị {hs_elev!r} "
+                f"không hợp lệ (phải là số từ 0 đến 2)"
             )
 
     # 5. Kiểm tra lời thuyết minh (narration)

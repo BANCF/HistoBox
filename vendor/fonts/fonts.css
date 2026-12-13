@@ -25,3 +25,23 @@
   font-display: swap;
   src: url("./BeVietnamPro-ExtraBold.woff2") format("woff2");
 }
+
+/* Phông chữ có chân Noto Serif (dùng cho thẻ in trong tools/card-studio.html).
+   Nguồn: https://github.com/google/fonts/tree/main/ofl/notoserif (giấy phép SIL OFL 1.1, xem OFL-NotoSerif.txt).
+   Bản "biến thiên": một file chứa mọi độ đậm 100–900, đủ dấu tiếng Việt. Trình duyệt chỉ tải khi trang thực sự dùng phông này. */
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./NotoSerif-Variable.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./NotoSerif-Italic-Variable.ttf") format("truetype");
+}

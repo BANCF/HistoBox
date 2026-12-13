@@ -1,0 +1,2078 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HistoBox – Hướng dẫn lắp ráp phần cứng</title>
+<link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+<style>
+  /* Nền ngoài đen tuyệt đối, căn giữa sân khấu cố định 1920x1080 */
+  :root {
+    --bg: #0f172a;
+    --panel: #131f38;
+    --line: #24324f;
+    --ink: #e8eef7;
+    --mute: #94a3b8;
+    --gold: #f59e0b;
+    --cyan: #06b6d4;
+    --ok: #22c55e;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000000;
+    overflow: hidden;
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+  }
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000000;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    background: radial-gradient(circle at 50% 35%, #15223d 0%, #0f172a 70%, #0b1120 100%);
+    overflow: hidden;
+    transform-origin: center center;
+    flex-shrink: 0;
+  }
+  #canvas-svg {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+  /* Thanh tiêu đề cảnh phía trên bên trái */
+  #scene-title {
+    position: absolute;
+    top: 32px;
+    left: 56px;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+  }
+  #scene-title .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.7);
+  }
+  /* Nhãn "Bước x/6" ở góc trên phải */
+  #step-badge {
+    position: absolute;
+    top: 28px;
+    right: 56px;
+    padding: 10px 26px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 2px solid var(--gold);
+    color: #fde68a;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+  }
+  #step-badge[hidden], #scene-title[hidden] {
+    display: none;
+  }
+  /* Dải phụ đề phía dưới */
+  #subtitle-wrap {
+    position: absolute;
+    left: 72px;
+    right: 72px;
+    bottom: 24px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #subtitle {
+    background: rgba(4, 8, 18, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 18px;
+    padding: 18px 36px;
+    color: #ffffff;
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1.32;
+    text-align: center;
+    max-width: 1760px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  }
+  /* Thanh tiến độ mảnh ở đáy khung hình */
+  #progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+  }
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b 0%, #06b6d4 100%);
+  }
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <svg id="canvas-svg" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div id="scene-title" hidden><span class="dot"></span><span id="scene-title-text"></span></div>
+    <div id="step-badge" hidden></div>
+    <div id="subtitle-wrap"><div id="subtitle"></div></div>
+    <div id="progress-track"><div id="progress-fill"></div></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. THAM SỐ TỔNG QUÁT & TIỆN ÍCH TOÁN HỌC (tính thuần từ biến thời gian t)
+   * ========================================================================= */
+  const DURATION = 238;
+  window.__duration = DURATION;
+  window.__videoDone = false;
+
+  const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
+  const MONO = 'ui-monospace, "Cascadia Mono", Consolas, monospace';
+
+  // Giới hạn giá trị trong đoạn [a, b]
+  function clamp(v, a, b) {
+    return Math.max(a, Math.min(b, v));
+  }
+  // Nội suy tuyến tính
+  function lerp(a, b, p) {
+    return a + (b - a) * p;
+  }
+  // Tiến độ [0..1] của một hiệu ứng bắt đầu tại start và kéo dài dur giây
+  function prog(lt, start, dur) {
+    if (dur <= 0) return lt >= start ? 1 : 0;
+    return clamp((lt - start) / dur, 0, 1);
+  }
+  // Đường cong làm mượt chậm dần cuối
+  function easeOut(p) {
+    const c = clamp(p, 0, 1);
+    return 1 - Math.pow(1 - c, 3);
+  }
+  // Đường cong làm mượt hai đầu
+  function easeInOut(p) {
+    const c = clamp(p, 0, 1);
+    return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+  }
+  // Nhấp nháy sóng sin theo thời gian t
+  function blink(t, freq = 3) {
+    return 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * freq);
+  }
+  // Gõ chữ dần dần theo tiến độ p (0..1)
+  function typeText(str, p) {
+    const n = Math.floor(clamp(p, 0, 1) * str.length);
+    return esc(str.slice(0, n));
+  }
+  // Thoát ký tự đặc biệt cho SVG/HTML
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  /* =========================================================================
+   * 2. ĐỊNH NGHĨA DỮ LIỆU CHÂN RASPBERRY PI (khớp tuyệt đối docs/07)
+   * ========================================================================= */
+  // Chân 3,3V tô cam; chân 5V tô đỏ; chân GND tô đen
+  const PINS_3V3 = new Set([1, 17]);
+  const PINS_5V  = new Set([2, 4]);
+  const PINS_GND = new Set([6, 9, 14, 20, 25, 30, 34, 39]);
+
+  // Màu chuẩn cho dây nối theo quy ước kịch bản
+  const WIRE = {
+    power:  '#ef4444', // Đỏ = nguồn (3,3V hoặc 5V)
+    gnd:    '#111827', // Đen = GND
+    yellow: '#facc15',
+    green:  '#22c55e',
+    blue:   '#38bdf8',
+    purple: '#c084fc',
+    white:  '#f8fafc',
+    orange: '#fb923c',
+    cyan:   '#22d3ee',
+    redSig: '#fb7185'
+  };
+
+  // Trả về màu tô của một chân trên hàng 40 chân Pi
+  function pinColor(num) {
+    if (PINS_3V3.has(num)) return { fill: '#f97316', stroke: '#fed7aa', text: '#0f172a' };
+    if (PINS_5V.has(num))  return { fill: '#dc2626', stroke: '#fecaca', text: '#ffffff' };
+    if (PINS_GND.has(num)) return { fill: '#0b0f19', stroke: '#94a3b8', text: '#e2e8f0' };
+    return { fill: '#283855', stroke: '#64748b', text: '#e2e8f0' };
+  }
+
+  /**
+   * Vẽ hàng 40 chân Raspberry Pi theo quy ước docs/07:
+   * - Hàng dưới = chân lẻ (1, 3, ..., 39), chân 1 ở góc trái hàng dưới (ô vuông).
+   * - Hàng trên = chân chẵn (2, 4, ..., 40).
+   * Trả về { svg, pinPos(num) } để các cảnh nối dây chính xác vào tâm chân.
+   */
+  function buildPiHeader(x, y, opts = {}) {
+    const pitch = opts.pitch || 48;
+    const rowGap = opts.rowGap || 54;
+    const r = opts.radius || 17;
+    const padX = opts.padX || 26;
+    const padY = opts.padY || 26;
+    const activePins = opts.activePins || {}; // { pinNum: { color, pulse } }
+    const showLegend = opts.showLegend !== false;
+    const showBoardHint = !!opts.showBoardHint;
+    const dimOthers = !!opts.dimOthers;
+
+    const w = padX * 2 + 19 * pitch;
+    const h = padY * 2 + rowGap;
+
+    // Tính tọa độ tâm chân theo số chân vật lý BOARD (1..40)
+    function pinPos(num) {
+      const col = Math.floor((num - 1) / 2); // 0..19 từ trái sang phải
+      const isOdd = num % 2 === 1;
+      const cx = x + padX + col * pitch;
+      const cy = y + padY + (isOdd ? rowGap : 0); // lẻ = hàng dưới, chẵn = hàng trên
+      return { x: cx, y: cy };
+    }
+
+    let s = '';
+    // Phần mép bo mạch xanh phía dưới hàng chân (giúp nhận diện hướng cầm Pi)
+    if (showBoardHint) {
+      s += `<rect x="${x - 10}" y="${y - 8}" width="${w + 20}" height="${h + 44}" rx="16"
+            fill="#14532d" fill-opacity="0.45" stroke="#22c55e" stroke-opacity="0.45" stroke-width="2"/>`;
+      s += `<text x="${x + 12}" y="${y + h + 24}" fill="#86efac" font-size="16" font-weight="600" font-family=${FONT}>
+            Bo mạch Raspberry Pi 4 (nhìn từ trên)</text>`;
+      s += `<text x="${x + w - 12}" y="${y + h + 24}" text-anchor="end" fill="#86efac" font-size="16" font-weight="600" font-family=${FONT}>
+            Cổng USB / LAN →</text>`;
+    }
+
+    // Khung nhựa đen bao quanh hàng 40 chân
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"
+          fill="#0b1222" stroke="#334155" stroke-width="2.5"/>`;
+
+    // Vẽ từng chân 1..40
+    for (let num = 1; num <= 40; num++) {
+      const p = pinPos(num);
+      const base = pinColor(num);
+      const act = activePins[num];
+      const opacity = (dimOthers && !act) ? 0.35 : 1;
+
+      s += `<g opacity="${opacity}">`;
+      // Vòng sáng nổi bật khi chân đang được sử dụng hoặc nhấp nháy
+      if (act && act.ring) {
+        const ringR = r + 6 + (act.pulse ? act.pulse * 4 : 0);
+        s += `<circle cx="${p.x}" cy="${p.y}" r="${ringR}" fill="none"
+              stroke="${act.ring}" stroke-width="3.5" stroke-opacity="${0.65 + (act.pulse || 0) * 0.35}"/>`;
+      }
+      // Chân số 1 hình vuông theo chuẩn thực tế
+      if (num === 1) {
+        s += `<rect x="${p.x - r}" y="${p.y - r}" width="${r * 2}" height="${r * 2}" rx="4"
+              fill="${act && act.fill ? act.fill : base.fill}"
+              stroke="${act && act.stroke ? act.stroke : '#fde047'}" stroke-width="2.5"/>`;
+      } else {
+        s += `<circle cx="${p.x}" cy="${p.y}" r="${r}"
+              fill="${act && act.fill ? act.fill : base.fill}"
+              stroke="${act && act.stroke ? act.stroke : base.stroke}" stroke-width="2"/>`;
+      }
+      s += `<text x="${p.x}" y="${p.y + 5.5}" text-anchor="middle" fill="${base.text}"
+            font-size="${r >= 16 ? 15 : 13}" font-weight="800" font-family=${FONT}>${num}</text>`;
+      s += `</g>`;
+    }
+
+    // Chú thích màu chân (GND / 3,3V / 5V)
+    if (showLegend) {
+      const ly = y - 16;
+      const items = [
+        { label: '3,3 V (1, 17)', fill: '#f97316', stroke: '#fed7aa', dx: 0 },
+        { label: '5 V (2, 4)', fill: '#dc2626', stroke: '#fecaca', dx: 165 },
+        { label: 'GND (đen)', fill: '#0b0f19', stroke: '#94a3b8', dx: 300 }
+      ];
+      items.forEach(it => {
+        s += `<circle cx="${x + 12 + it.dx}" cy="${ly}" r="8" fill="${it.fill}" stroke="${it.stroke}" stroke-width="2"/>`;
+        s += `<text x="${x + 26 + it.dx}" y="${ly + 5}" fill="#cbd5e1" font-size="16" font-weight="600" font-family=${FONT}>${it.label}</text>`;
+      });
+      s += `<text x="${x + w}" y="${ly + 5}" text-anchor="end" fill="#94a3b8" font-size="15" font-weight="600" font-family=${FONT}>
+            Trên: chẵn (2–40) · Dưới: lẻ (1–39)</text>`;
+    }
+
+    return { svg: s, pinPos, w, h };
+  }
+
+  /**
+   * Vẽ dây nối chạy dần theo tiến độ p (0..1) nhờ thuộc tính pathLength="100".
+   * Có lớp vỏ ngoài tương phản để dây đen (GND) vẫn nổi rõ trên nền tối.
+   */
+  function drawWire(d, color, p, width = 6.5) {
+    const cp = clamp(p, 0, 1);
+    if (cp <= 0.002) return '';
+    const dashOffset = (1 - cp) * 100;
+    const isBlack = color === WIRE.gnd || color === '#000000';
+    const outerColor = isBlack ? '#cbd5e1' : '#050a14';
+    const outerWidth = width + (isBlack ? 4.5 : 4);
+    return `
+      <path d="${d}" fill="none" stroke="${outerColor}" stroke-width="${outerWidth}"
+            stroke-linecap="round" stroke-linejoin="round"
+            pathLength="100" stroke-dasharray="100" stroke-dashoffset="${dashOffset.toFixed(2)}"/>
+      <path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"
+            stroke-linecap="round" stroke-linejoin="round"
+            pathLength="100" stroke-dasharray="100" stroke-dashoffset="${dashOffset.toFixed(2)}"/>
+    `;
+  }
+
+  // Vẽ hình điện trở có vạch màu và nhãn giá trị (ngang)
+  function drawResistorH(cx, cy, label, bands = ['#ef4444', '#ef4444', '#92400e']) {
+    const w = 78, h = 26;
+    const x = cx - w / 2, y = cy - h / 2;
+    return `
+      <g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#eab676" stroke="#78350f" stroke-width="2"/>
+        <rect x="${x + 14}" y="${y + 1}" width="8" height="${h - 2}" fill="${bands[0]}"/>
+        <rect x="${x + 29}" y="${y + 1}" width="8" height="${h - 2}" fill="${bands[1]}"/>
+        <rect x="${x + 44}" y="${y + 1}" width="8" height="${h - 2}" fill="${bands[2]}"/>
+        <rect x="${x + 61}" y="${y + 1}" width="6" height="${h - 2}" fill="#ca8a04"/>
+        <text x="${cx}" y="${y - 9}" text-anchor="middle" fill="#fde68a" font-size="18" font-weight="700" font-family=${FONT}>${label}</text>
+      </g>
+    `;
+  }
+
+  // Vẽ khung nền lưới kỹ thuật rất mảnh cho toàn sân khấu
+  function drawBackdropGrid() {
+    return `
+      <defs>
+        <pattern id="bg-grid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="#1e293b" stroke-width="1" stroke-opacity="0.45"/>
+        </pattern>
+        <linearGradient id="mica-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+          <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.22"/>
+        </linearGradient>
+        <radialGradient id="holo-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.55"/>
+          <stop offset="60%" stop-color="#06b6d4" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="1920" height="1080" fill="url(#bg-grid)"/>
+    `;
+  }
+
+  // Vẽ khung cửa sổ Terminal chuẩn Linux gọn đẹp
+  function drawTerminalFrame(x, y, w, h, title = 'pi@histobox: ~/histobox') {
+    return `
+      <g>
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#070d19" stroke="#334155" stroke-width="2.5"/>
+        <path d="M ${x} ${y + 44} L ${x + w} ${y + 44}" stroke="#1e293b" stroke-width="2"/>
+        <circle cx="${x + 26}" cy="${y + 22}" r="7.5" fill="#ef4444"/>
+        <circle cx="${x + 50}" cy="${y + 22}" r="7.5" fill="#f59e0b"/>
+        <circle cx="${x + 74}" cy="${y + 22}" r="7.5" fill="#22c55e"/>
+        <text x="${x + w / 2}" y="${y + 28}" text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="600" font-family=${MONO}>${esc(title)}</text>
+      </g>
+    `;
+  }
+
+  // Vẽ mặt module RC522 (8 chân dọc ở cạnh trái, ăng-ten xoắn ốc bên phải)
+  function drawRC522Vertical(x, y, w, h, pinState = {}) {
+    const labels = ['SDA', 'SCK', 'MOSI', 'MISO', 'IRQ', 'GND', 'RST', '3.3V'];
+    const step = (h - 70) / 7;
+    const pinCoords = {};
+    let s = '';
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="#1d4ed8" fill-opacity="0.88" stroke="#60a5fa" stroke-width="3"/>`;
+    // Lỗ bắt ốc phía cạnh ăng-ten (tránh đè vào 8 chân ở cạnh trái)
+    [[x + w - 22, y + 22], [x + w - 22, y + h - 22]].forEach(([ox, oy]) => {
+      s += `<circle cx="${ox}" cy="${oy}" r="7" fill="#0f172a" stroke="#93c5fd" stroke-width="2"/>`;
+    });
+    // Cuộn ăng-ten xoắn ốc in trên mạch bên phải
+    const ax = x + w * 0.62, ay = y + h * 0.5;
+    for (let k = 0; k < 4; k++) {
+      const rw = 115 - k * 18, rh = 190 - k * 24;
+      s += `<rect x="${ax - rw / 2}" y="${ay - rh / 2}" width="${rw}" height="${rh}" rx="12"
+            fill="none" stroke="#93c5fd" stroke-width="2.5" stroke-opacity="${0.75 - k * 0.1}"/>`;
+    }
+    // Chip đen MFRC522 ở giữa
+    s += `<rect x="${ax - 24}" y="${ay - 24}" width="48" height="48" rx="4" fill="#0f172a" stroke="#cbd5e1" stroke-width="1.5"/>`;
+    s += `<text x="${ax}" y="${y + 42}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family=${FONT}>RC522</text>`;
+    s += `<text x="${ax}" y="${y + 66}" text-anchor="middle" fill="#bfdbfe" font-size="14" font-weight="600" font-family=${FONT}>13,56 MHz</text>`;
+
+    // 8 chân hàng dọc ở cạnh trái
+    labels.forEach((name, idx) => {
+      const py = y + 36 + idx * step;
+      const px = x + 18;
+      pinCoords[name] = { x: px, y: py };
+      const st = pinState[name] || {};
+      const isIrq = name === 'IRQ';
+      if (st.ring) {
+        s += `<circle cx="${px}" cy="${py}" r="15" fill="none" stroke="${st.ring}" stroke-width="3"/>`;
+      }
+      s += `<circle cx="${px}" cy="${py}" r="9" fill="${st.fill || (isIrq ? '#334155' : '#fde047')}"
+            stroke="#0f172a" stroke-width="2.5"/>`;
+      s += `<text x="${px + 18}" y="${py + 6}" fill="${isIrq ? '#94a3b8' : '#ffffff'}"
+            font-size="19" font-weight="800" font-family=${MONO}>${name}</text>`;
+      if (isIrq) {
+        s += `<text x="${px + 72}" y="${py + 5}" fill="#cbd5e1" font-size="14" font-weight="600" font-family=${FONT}>(để trống)</text>`;
+      }
+    });
+    return { svg: s, pinCoords };
+  }
+
+  /* =========================================================================
+   * 3. HÀM VẼ CHO TỪNG CẢNH (15 CẢNH RIÊNG BIỆT, THUẦN THEO lt)
+   * ========================================================================= */
+
+  // CẢNH 1 · Mở đầu · 6 giây (t: 0..6)
+  function canh01_MoDau(lt) {
+    const pTitle = easeOut(prog(lt, 0.2, 1.4));
+    const pSub   = easeOut(prog(lt, 0.9, 1.3));
+    const pPyr   = easeOut(prog(lt, 1.2, 1.8));
+    const glow   = 0.75 + 0.25 * Math.sin(lt * 2.6);
+    const floatY = Math.sin(lt * 2.2) * 8;
+
+    return `
+      <g>
+        <circle cx="960" cy="540" r="420" fill="url(#holo-glow)" opacity="${(pPyr * glow * 0.9).toFixed(3)}"/>
+
+        <!-- Tiêu đề lớn HistoBox -->
+        <g opacity="${pTitle.toFixed(3)}" transform="translate(0, ${lerp(28, 0, pTitle).toFixed(1)})">
+          <text x="960" y="255" text-anchor="middle" fill="#ffffff" font-size="112" font-weight="800"
+                letter-spacing="-2" font-family=${FONT}>Histo<tspan fill="#f59e0b">Box</tspan></text>
+        </g>
+        <g opacity="${pSub.toFixed(3)}" transform="translate(0, ${lerp(20, 0, pSub).toFixed(1)})">
+          <text x="960" y="330" text-anchor="middle" fill="#cbd5e1" font-size="40" font-weight="600" font-family=${FONT}>
+            Hướng dẫn lắp ráp phần cứng
+          </text>
+          <rect x="780" y="358" width="360" height="4" rx="2" fill="#f59e0b" opacity="0.75"/>
+        </g>
+
+        <!-- Kim tự tháp mica nhỏ phát sáng phía dưới -->
+        <g opacity="${pPyr.toFixed(3)}" transform="translate(960, 625)">
+          <!-- Đế màn hình nằm ngửa -->
+          <ellipse cx="0" cy="145" rx="240" ry="38" fill="#0b1222" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.7"/>
+          <ellipse cx="0" cy="145" rx="160" ry="22" fill="#06b6d4" fill-opacity="${(0.18 * glow).toFixed(3)}"/>
+
+          <!-- Tia sáng hologram bên trong -->
+          <polygon points="-130,-110 130,-110 34,125 -34,125" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="-130,-110 0,-155 130,-110" fill="#38bdf8" fill-opacity="0.1" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="6 5"/>
+          <line x1="0" y1="-155" x2="0" y2="125" stroke="#7dd3fc" stroke-width="1.5" stroke-opacity="0.5"/>
+          <line x1="-130" y1="-110" x2="-34" y2="125" stroke="#bae6fd" stroke-width="3"/>
+          <line x1="130" y1="-110" x2="34" y2="125" stroke="#bae6fd" stroke-width="3"/>
+          <line x1="-34" y1="125" x2="34" y2="125" stroke="#fde68a" stroke-width="3"/>
+
+          <!-- Khối sáng lơ lửng tượng trưng hologram -->
+          <g transform="translate(0, ${(-15 + floatY).toFixed(1)})">
+            <polygon points="0,-52 38,-14 0,48 -38,-14" fill="#22d3ee" fill-opacity="${(0.32 * glow).toFixed(3)}"
+                     stroke="#67e8f9" stroke-width="2.5"/>
+            <line x1="0" y1="-52" x2="0" y2="48" stroke="#e0f2fe" stroke-width="1.5" stroke-opacity="0.8"/>
+            <circle cx="0" cy="-10" r="8" fill="#fef08a" opacity="${glow.toFixed(3)}"/>
+          </g>
+        </g>
+      </g>
+    `;
+  }
+
+  // CẢNH 2 · An toàn · 16 giây (t: 6..22)
+  function canh02_AnToan(lt) {
+    const cards = [
+      {
+        start: 0.2,
+        rule: 'QUY TẮC 1',
+        title: 'Rút nguồn trước khi nối dây',
+        sub: 'Không cắm / rút dây khi Pi đang có điện',
+        icon: `
+          <!-- Phích cắm gạch chéo -->
+          <g transform="translate(275, 215)">
+            <rect x="-46" y="-22" width="92" height="58" rx="14" fill="#1e293b" stroke="#f8fafc" stroke-width="4"/>
+            <rect x="-26" y="-58" width="12" height="38" rx="4" fill="#e2e8f0"/>
+            <rect x="14" y="-58" width="12" height="38" rx="4" fill="#e2e8f0"/>
+            <path d="M 0 36 L 0 74" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="0" cy="4" r="88" fill="none" stroke="#f97316" stroke-width="10"/>
+            <line x1="-62" y1="-58" x2="62" y2="66" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+          </g>
+        `
+      },
+      {
+        start: 5.0,
+        rule: 'QUY TẮC 2',
+        title: 'RC522 chỉ dùng 3,3 V',
+        sub: 'Cắm nhầm chân 5 V sẽ hỏng đầu đọc',
+        icon: `
+          <!-- RC522 + 3,3V đúng / 5V gạch chéo -->
+          <g transform="translate(275, 215)">
+            <rect x="-150" y="-76" width="132" height="148" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="4"/>
+            <text x="-84" y="6" text-anchor="middle" fill="#4ade80" font-size="44" font-weight="800" font-family=${FONT}>3,3 V</text>
+            <path d="M -104 34 L -90 48 L -62 20" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="18" y="-76" width="132" height="148" rx="14" fill="#450a0a" stroke="#ef4444" stroke-width="4"/>
+            <text x="84" y="6" text-anchor="middle" fill="#fca5a5" font-size="44" font-weight="800" font-family=${FONT}>5 V</text>
+            <line x1="42" y1="-48" x2="126" y2="48" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>
+            <line x1="126" y1="-48" x2="42" y2="48" stroke="#ef4444" stroke-width="9" stroke-linecap="round"/>
+            <text x="0" y="102" text-anchor="middle" fill="#93c5fd" font-size="22" font-weight="700" font-family=${FONT}>Đầu đọc thẻ RC522</text>
+          </g>
+        `
+      },
+      {
+        start: 10.0,
+        rule: 'QUY TẮC 3',
+        title: 'Không nối 5 V vào GPIO',
+        sub: 'Dò lại dây hai lần trước khi bật nguồn',
+        icon: `
+          <!-- Chân GPIO + tia sét gạch chéo -->
+          <g transform="translate(275, 215)">
+            <rect x="-118" y="-22" width="236" height="46" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+            <circle cx="-80" cy="1" r="11" fill="#dc2626"/>
+            <circle cx="-40" cy="1" r="11" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="0" cy="1" r="11" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="40" cy="1" r="11" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="80" cy="1" r="11" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+            <polygon points="8,-82 -26,-6 4,-6 -16,74 36,-18 4,-18" fill="#facc15" stroke="#713f12" stroke-width="3"/>
+            <circle cx="0" cy="0" r="90" fill="none" stroke="#f97316" stroke-width="10"/>
+            <line x1="-64" y1="-64" x2="64" y2="64" stroke="#ef4444" stroke-width="11" stroke-linecap="round"/>
+          </g>
+        `
+      }
+    ];
+
+    let s = '';
+    cards.forEach((c, idx) => {
+      const p = easeOut(prog(lt, c.start, 0.7));
+      const x = 86 + idx * 598;
+      const y = 165;
+      const active = (idx === 0 && lt < 5) || (idx === 1 && lt >= 5 && lt < 10) || (idx === 2 && lt >= 10);
+      const border = active ? '#f97316' : '#9a3412';
+      const bg = active ? '#1c1917' : '#131b2e';
+      s += `
+        <g opacity="${p.toFixed(3)}" transform="translate(${x}, ${(y + lerp(36, 0, p)).toFixed(1)})">
+          <rect width="550" height="630" rx="26" fill="${bg}" stroke="${border}" stroke-width="${active ? 5 : 3}"/>
+          <rect x="28" y="28" width="186" height="44" rx="22" fill="#ea580c"/>
+          <text x="121" y="57" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family=${FONT}>${c.rule}</text>
+          ${c.icon}
+          <text x="275" y="425" text-anchor="middle" fill="#ffffff" font-size="31" font-weight="800" font-family=${FONT}>${c.title}</text>
+          <text x="275" y="476" text-anchor="middle" fill="#fdba74" font-size="23" font-weight="600" font-family=${FONT}>${c.sub}</text>
+          <rect x="75" y="530" width="400" height="6" rx="3" fill="${active ? '#f97316' : '#334155'}"/>
+        </g>
+      `;
+    });
+    return s;
+  }
+
+  // CẢNH 3 · Linh kiện · 14 giây (t: 22..36)
+  function canh03_LinhKien(lt) {
+    const items = [
+      {
+        name: 'Raspberry Pi 4', sub: 'RAM 4 GB + vỏ quạt', hl: false,
+        draw: `<rect x="-56" y="-34" width="112" height="68" rx="8" fill="#15803d" stroke="#86efac" stroke-width="2.5"/>
+               <rect x="-46" y="-27" width="70" height="10" rx="2" fill="#0f172a"/>
+               <rect x="34" y="-22" width="24" height="18" rx="2" fill="#cbd5e1"/>
+               <rect x="34" y="4" width="24" height="22" rx="2" fill="#94a3b8"/>
+               <rect x="-18" y="-4" width="26" height="26" rx="3" fill="#334155"/>`
+      },
+      {
+        name: 'Nguồn USB-C 5 V 3 A', sub: 'Chính hãng, ổn định', hl: false,
+        draw: `<rect x="-48" y="-26" width="54" height="52" rx="10" fill="#1e293b" stroke="#cbd5e1" stroke-width="2.5"/>
+               <path d="M 6 0 C 28 0, 26 -16, 48 -16" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+               <rect x="44" y="-24" width="20" height="16" rx="4" fill="#e2e8f0"/>
+               <text x="-21" y="7" text-anchor="middle" fill="#facc15" font-size="16" font-weight="800" font-family=${FONT}>5V 3A</text>`
+      },
+      {
+        name: 'Thẻ nhớ microSD', sub: 'Dung lượng 32 GB', hl: false,
+        draw: `<path d="M -28 -36 L 28 -36 L 28 36 L -28 36 L -28 -4 L -20 -12 L -28 -18 Z"
+                     fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+               <text x="0" y="10" text-anchor="middle" fill="#7dd3fc" font-size="16" font-weight="800" font-family=${FONT}>32GB</text>`
+      },
+      {
+        name: 'Đầu đọc RC522', sub: 'Loại 13,56 MHz', hl: true,
+        draw: `<rect x="-48" y="-34" width="96" height="68" rx="8" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
+               <rect x="-20" y="-20" width="52" height="40" rx="5" fill="none" stroke="#bfdbfe" stroke-width="2"/>
+               <rect x="-10" y="-12" width="32" height="24" rx="3" fill="none" stroke="#bfdbfe" stroke-width="2"/>
+               <line x1="-38" y1="-24" x2="-38" y2="24" stroke="#fde047" stroke-width="5" stroke-dasharray="4 4"/>`
+      },
+      {
+        name: 'Chip NTAG213', sub: '15 tem nhãn Ø 25 mm', hl: false,
+        draw: `<circle cx="0" cy="0" r="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+               <circle cx="0" cy="0" r="24" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+               <circle cx="0" cy="0" r="14" fill="none" stroke="#0284c7" stroke-width="2.5"/>
+               <rect x="-5" y="-5" width="10" height="10" fill="#0f172a"/>`
+      },
+      {
+        name: 'LED RGB + 3 trở 220 Ω', sub: 'Loại chung cực âm', hl: false,
+        draw: `<path d="M -38 4 A 20 24 0 0 1 2 4 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+               <line x1="-32" y1="4" x2="-32" y2="30" stroke="#ef4444" stroke-width="3"/>
+               <line x1="-22" y1="4" x2="-22" y2="38" stroke="#cbd5e1" stroke-width="3"/>
+               <line x1="-12" y1="4" x2="-12" y2="30" stroke="#22c55e" stroke-width="3"/>
+               <line x1="-2"  y1="4" x2="-2"  y2="30" stroke="#38bdf8" stroke-width="3"/>
+               <rect x="18" y="-20" width="40" height="14" rx="4" fill="#eab676" stroke="#92400e" stroke-width="1.5"/>
+               <rect x="18" y="2"   width="40" height="14" rx="4" fill="#eab676" stroke="#92400e" stroke-width="1.5"/>`
+      },
+      {
+        name: 'Còi chủ động 5 V', sub: 'Tự kêu khi cấp nguồn', hl: true,
+        draw: `<circle cx="0" cy="0" r="32" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>
+               <circle cx="0" cy="0" r="9" fill="#334155"/>
+               <text x="16" y="-12" fill="#facc15" font-size="20" font-weight="800" font-family=${FONT}>+</text>`
+      },
+      {
+        name: 'S8050 + trở 1 kΩ', sub: 'Transistor đóng cắt còi', hl: true,
+        draw: `<rect x="-46" y="-30" width="38" height="32" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5"/>
+               <line x1="-38" y1="2" x2="-38" y2="32" stroke="#cbd5e1" stroke-width="3"/>
+               <line x1="-27" y1="2" x2="-27" y2="32" stroke="#cbd5e1" stroke-width="3"/>
+               <line x1="-16" y1="2" x2="-16" y2="32" stroke="#cbd5e1" stroke-width="3"/>
+               <rect x="8" y="-8" width="48" height="18" rx="5" fill="#eab676" stroke="#92400e" stroke-width="2"/>
+               <text x="32" y="28" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="700" font-family=${FONT}>1 kΩ</text>`
+      },
+      {
+        name: '3 nút nhấn A, B, C', sub: 'Trả lời trắc nghiệm', hl: false,
+        draw: `[-42, 0, 42].map((dx, i) => \`<g transform="translate(\${dx}, 0)">
+                 <rect x="-15" y="-15" width="30" height="30" rx="5" fill="#334155" stroke="#cbd5e1" stroke-width="2"/>
+                 <circle cx="0" cy="0" r="9" fill="\${['#facc15','#22c55e','#38bdf8'][i]}"/>
+               </g>\`).join('')`
+      },
+      {
+        name: '4 tấm mica trong', sub: 'Ghép kim tự tháp', hl: false,
+        draw: `<polygon points="-44,24 -12,-24 12,-24 44,24" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="2.5"/>
+               <polygon points="-24,30 8,-18 32,-18 64,30" fill="url(#mica-grad)" stroke="#7dd3fc" stroke-width="2" opacity="0.65"/>`
+      },
+      {
+        name: 'Loa mini', sub: 'Jack 3,5 mm · nguồn USB', hl: false,
+        draw: `<rect x="-34" y="-32" width="68" height="64" rx="12" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+               <circle cx="0" cy="2" r="21" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+               <circle cx="0" cy="2" r="8" fill="#38bdf8"/>`
+      },
+      {
+        name: '2 cáp micro-HDMI', sub: 'Màn hologram & máy chiếu', hl: false,
+        draw: `<path d="M -48 -14 C -10 -14, -10 14, 48 14" fill="none" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>
+               <path d="M -48 16 C -10 16, -10 -12, 48 -12" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+               <rect x="-58" y="-22" width="18" height="16" rx="3" fill="#e2e8f0"/>
+               <rect x="40" y="6" width="18" height="16" rx="3" fill="#e2e8f0"/>`
+      }
+    ];
+    // Sửa icon nút nhấn thành chuỗi tĩnh
+    items[8].draw = `
+      <g transform="translate(-40, 0)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#334155" stroke="#cbd5e1" stroke-width="2"/><circle cx="0" cy="0" r="9" fill="#facc15"/></g>
+      <g transform="translate(0, 0)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#334155" stroke="#cbd5e1" stroke-width="2"/><circle cx="0" cy="0" r="9" fill="#22c55e"/></g>
+      <g transform="translate(40, 0)"><rect x="-15" y="-15" width="30" height="30" rx="5" fill="#334155" stroke="#cbd5e1" stroke-width="2"/><circle cx="0" cy="0" r="9" fill="#38bdf8"/></g>
+    `;
+
+    let s = '';
+    const cols = 4, cw = 420, ch = 222, gx = 24, gy = 22;
+    const x0 = 84, y0 = 132;
+    const notePhase = lt >= 7.0;
+
+    items.forEach((it, idx) => {
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const x = x0 + col * (cw + gx);
+      const y = y0 + row * (ch + gy);
+      const p = easeOut(prog(lt, idx * 0.52, 0.55));
+      const highlight = notePhase && it.hl;
+      const stroke = highlight ? '#f59e0b' : '#24324f';
+      const sw = highlight ? 4 : 2;
+      const fill = highlight ? '#1e2438' : '#131f38';
+
+      s += `
+        <g opacity="${p.toFixed(3)}" transform="translate(${x}, ${(y + lerp(22, 0, p)).toFixed(1)})">
+          <rect width="${cw}" height="${ch}" rx="18" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+          <g transform="translate(${cw / 2}, 78)">${it.draw}</g>
+          <text x="${cw / 2}" y="158" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800" font-family=${FONT}>${it.name}</text>
+          <text x="${cw / 2}" y="192" text-anchor="middle" fill="${highlight ? '#fde68a' : '#94a3b8'}" font-size="18" font-weight="600" font-family=${FONT}>${it.sub}</text>
+        </g>
+      `;
+    });
+    return s;
+  }
+
+  // CẢNH 4 · Tìm chân số 1 · 14 giây (t: 36..50)
+  function canh04_TimChan1(lt) {
+    const pBoard = easeOut(prog(lt, 0.1, 0.9));
+    const pZoom  = easeInOut(prog(lt, 5.2, 1.3));
+    const pulse  = blink(lt, 2.5);
+
+    // Hàng chân phóng to (hiện rõ từ giây 5.5)
+    const hdr = buildPiHeader(200, 560, {
+      pitch: 76,
+      rowGap: 78,
+      radius: 25,
+      padX: 38,
+      padY: 36,
+      showLegend: true,
+      activePins: {
+        1: { ring: '#facc15', pulse }
+      }
+    });
+    const p1 = hdr.pinPos(1);
+
+    // Bo mạch Pi ở nửa trên (khi zoom lên thì co gọn lại làm bản đồ tổng thể)
+    const bScale = lerp(1.0, 0.62, pZoom);
+    const bX = lerp(520, 650, pZoom);
+    const bY = lerp(215, 118, pZoom);
+
+    let s = '';
+    // Bo mạch Raspberry Pi nhìn từ trên
+    s += `
+      <g opacity="${pBoard.toFixed(3)}" transform="translate(${bX.toFixed(1)}, ${bY.toFixed(1)}) scale(${bScale.toFixed(3)})">
+        <rect x="0" y="0" width="880" height="530" rx="28" fill="#15803d" stroke="#86efac" stroke-width="5"/>
+        <!-- Hàng 40 chân ở mép trên -->
+        <rect x="92" y="20" width="520" height="62" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="3.5"/>
+        ${Array.from({ length: 20 }, (_, i) => `
+          <circle cx="${116 + i * 25}" cy="38" r="5.5" fill="${i === 0 || i === 1 ? '#ef4444' : '#cbd5e1'}"/>
+          <circle cx="${116 + i * 25}" cy="64" r="5.5" fill="${i === 0 ? '#facc15' : '#cbd5e1'}"/>
+        `).join('')}
+        <!-- Chip SoC ở giữa -->
+        <rect x="260" y="195" width="135" height="135" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
+        <text x="327" y="270" text-anchor="middle" fill="#1e293b" font-size="24" font-weight="800" font-family=${FONT}>BCM2711</text>
+        <!-- Cổng LAN & USB bên phải -->
+        <rect x="770" y="34"  width="136" height="122" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="4"/>
+        <text x="838" y="102" text-anchor="middle" fill="#0f172a" font-size="24" font-weight="800" font-family=${FONT}>LAN</text>
+        <rect x="780" y="188" width="126" height="114" rx="8" fill="#93c5fd" stroke="#1e40af" stroke-width="4"/>
+        <text x="843" y="253" text-anchor="middle" fill="#0f172a" font-size="24" font-weight="800" font-family=${FONT}>USB 3</text>
+        <rect x="780" y="336" width="126" height="114" rx="8" fill="#e2e8f0" stroke="#475569" stroke-width="4"/>
+        <text x="843" y="401" text-anchor="middle" fill="#0f172a" font-size="24" font-weight="800" font-family=${FONT}>USB 2</text>
+        <!-- Cổng nguồn USB-C & 2 micro-HDMI ở mép dưới -->
+        <rect x="78"  y="486" width="76" height="50" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
+        <text x="116" y="518" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800" font-family=${FONT}>USB-C</text>
+        <rect x="210" y="492" width="64" height="44" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+        <text x="242" y="520" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" font-family=${FONT}>HDMI0</text>
+        <rect x="310" y="492" width="64" height="44" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+        <text x="342" y="520" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" font-family=${FONT}>HDMI1</text>
+
+        <!-- Nhãn hướng cầm Pi -->
+        <text x="352" y="-14" text-anchor="middle" fill="#fde047" font-size="26" font-weight="800" font-family=${FONT}>Hàng 40 chân ở mép trên</text>
+        <text x="935" y="254" fill="#7dd3fc" font-size="26" font-weight="800" font-family=${FONT}>Cổng USB / LAN</text>
+        <text x="935" y="288" fill="#7dd3fc" font-size="26" font-weight="800" font-family=${FONT}>quay sang phải →</text>
+      </g>
+    `;
+
+    // Phóng to hàng 40 chân + mũi tên chỉ Chân 1
+    if (pZoom > 0.02) {
+      s += `
+        <g opacity="${pZoom.toFixed(3)}">
+          ${hdr.svg}
+          <!-- Mũi tên vàng nhấp nháy chỉ đúng Chân 1 (góc trái hàng dưới) -->
+          <g transform="translate(${p1.x}, ${p1.y + 42})">
+            <path d="M 0 65 L 0 12 M -14 28 L 0 10 L 14 28" fill="none" stroke="#facc15"
+                  stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="${(0.65 + pulse * 0.35).toFixed(2)}"/>
+            <rect x="-26" y="72" width="335" height="52" rx="12" fill="#422006" stroke="#facc15" stroke-width="3"/>
+            <text x="142" y="106" text-anchor="middle" fill="#fef08a" font-size="25" font-weight="800" font-family=${FONT}>
+              Chân 1 · góc trái hàng dưới
+            </text>
+          </g>
+          <text x="1715" y="766" text-anchor="end" fill="#cbd5e1" font-size="22" font-weight="600" font-family=${FONT}>
+            Hàng dưới: chân lẻ (1, 3, 5 … 39) · Hàng trên: chân chẵn (2, 4, 6 … 40)
+          </text>
+        </g>
+      `;
+    }
+    return s;
+  }
+
+  // CẢNH 5 · Bước 1/6 – Cài thẻ nhớ, bật SPI · 14 giây (t: 50..64)
+  function canh05_Buoc1_CaiSPI(lt) {
+    const pCardSlide = easeOut(prog(lt, 0.5, 2.2));
+    const pCmd1 = prog(lt, 3.2, 1.8);
+    const showMenu = lt >= 5.2 && lt < 9.5;
+    const pCmd2 = prog(lt, 9.6, 1.5);
+    const showOut = lt >= 11.2;
+
+    const cardY = lerp(225, 395, pCardSlide);
+    let s = '';
+
+    // Bên trái: thẻ nhớ cắm vào Raspberry Pi
+    s += `
+      <g>
+        <rect x="86" y="160" width="560" height="680" rx="24" fill="#131f38" stroke="#24324f" stroke-width="2.5"/>
+        <text x="366" y="212" text-anchor="middle" fill="#e2e8f0" font-size="28" font-weight="800" font-family=${FONT}>Cài thẻ nhớ microSD</text>
+
+        <!-- Thẻ nhớ microSD trượt xuống khe Pi -->
+        <g transform="translate(366, ${cardY.toFixed(1)})">
+          <path d="M -52 -66 L 52 -66 L 52 66 L -52 66 L -52 -6 L -38 -18 L -52 -28 Z"
+                fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+          <rect x="-34" y="-44" width="68" height="22" rx="4" fill="#f59e0b"/>
+          <text x="0" y="18" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800" font-family=${FONT}>Pi OS</text>
+          <text x="0" y="44" text-anchor="middle" fill="#7dd3fc" font-size="18" font-weight="700" font-family=${FONT}>64-bit</text>
+        </g>
+
+        <!-- Bo Pi nhận thẻ nhớ -->
+        <rect x="176" y="455" width="380" height="190" rx="18" fill="#15803d" stroke="#86efac" stroke-width="4"/>
+        <rect x="302" y="450" width="128" height="20" rx="4" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+        <text x="366" y="542" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="800" font-family=${FONT}>Raspberry Pi 4</text>
+        <text x="366" y="582" text-anchor="middle" fill="#bbf7d0" font-size="21" font-weight="600" font-family=${FONT}>User: pi · HDMI 0</text>
+
+        <!-- Ghi chú hoàn thành thẻ -->
+        <g opacity="${easeOut(prog(lt, 2.5, 0.7)).toFixed(3)}">
+          <rect x="140" y="688" width="452" height="58" rx="12" fill="#052e16" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="366" y="725" text-anchor="middle" fill="#4ade80" font-size="22" font-weight="700" font-family=${FONT}>✓ Raspberry Pi OS 64-bit (user: pi)</text>
+        </g>
+      </g>
+    `;
+
+    // Bên phải: Cửa sổ Terminal & menu raspi-config
+    s += drawTerminalFrame(700, 160, 1140, 680, 'pi@histobox: ~');
+    s += `<text x="742" y="256" fill="#4ade80" font-size="28" font-weight="700" font-family=${MONO}>pi@histobox:~ $</text>`;
+    s += `<text x="1028" y="256" fill="#f8fafc" font-size="28" font-weight="600" font-family=${MONO}>${typeText('sudo raspi-config', pCmd1)}</text>`;
+
+    // Hộp menu raspi-config sáng lên
+    if (showMenu) {
+      const pMenu = easeOut(prog(lt, 5.2, 0.5));
+      const pSpi  = lt >= 6.2;
+      const pX11  = lt >= 7.7;
+      s += `
+        <g opacity="${pMenu.toFixed(3)}" transform="translate(755, 292)">
+          <rect width="1030" height="390" rx="12" fill="#1e3a8a" stroke="#93c5fd" stroke-width="3"/>
+          <text x="515" y="48" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="800" font-family=${MONO}>
+            Raspberry Pi Software Configuration Tool (raspi-config)
+          </text>
+          <rect x="44" y="84" width="942" height="74" rx="10" fill="${pSpi ? '#166534' : '#1d4ed8'}" stroke="${pSpi ? '#4ade80' : '#60a5fa'}" stroke-width="3"/>
+          <text x="76" y="130" fill="#ffffff" font-size="28" font-weight="800" font-family=${MONO}>
+            3  Interface Options  ›  SPI  ›  Yes
+          </text>
+          ${pSpi ? `<text x="954" y="130" text-anchor="end" fill="#4ade80" font-size="28" font-weight="800" font-family=${FONT}>✓ BẬT</text>` : ''}
+
+          <rect x="44" y="182" width="942" height="74" rx="10" fill="${pX11 ? '#166534' : '#172554'}" stroke="${pX11 ? '#4ade80' : '#3b82f6'}" stroke-width="3"/>
+          <text x="76" y="228" fill="#ffffff" font-size="28" font-weight="800" font-family=${MONO}>
+            6  Advanced Options   ›  Wayland  ›  X11
+          </text>
+          ${pX11 ? `<text x="954" y="228" text-anchor="end" fill="#4ade80" font-size="28" font-weight="800" font-family=${FONT}>✓ X11</text>` : ''}
+
+          <rect x="380" y="295" width="270" height="56" rx="10" fill="#f59e0b"/>
+          <text x="515" y="332" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800" font-family=${FONT}>Finish → Khởi động lại</text>
+        </g>
+      `;
+    }
+
+    // Dòng kiểm tra ls /dev/spidev* → /dev/spidev0.0
+    if (lt >= 9.5) {
+      s += `<text x="742" y="328" fill="#94a3b8" font-size="24" font-family=${MONO}># Sau khi khởi động lại Pi:</text>`;
+      s += `<text x="742" y="388" fill="#4ade80" font-size="28" font-weight="700" font-family=${MONO}>pi@histobox:~ $</text>`;
+      s += `<text x="1028" y="388" fill="#f8fafc" font-size="28" font-weight="600" font-family=${MONO}>${typeText('ls /dev/spidev*', pCmd2)}</text>`;
+      if (showOut) {
+        const pOut = easeOut(prog(lt, 11.2, 0.5));
+        s += `
+          <g opacity="${pOut.toFixed(3)}">
+            <rect x="742" y="424" width="540" height="74" rx="12" fill="#052e16" stroke="#22c55e" stroke-width="3"/>
+            <text x="774" y="472" fill="#4ade80" font-size="34" font-weight="800" font-family=${MONO}>/dev/spidev0.0</text>
+            <text x="742" y="562" fill="#86efac" font-size="28" font-weight="700" font-family=${FONT}>
+              ✓ Đã bật SPI thành công! Sẵn sàng nối RC522.
+            </text>
+          </g>
+        `;
+      }
+    }
+    return s;
+  }
+
+  // CẢNH 6 · Bước 2/6 – Nối đầu đọc RC522 · 36 giây (t: 64..100)
+  // Khớp tuyệt đối docs/07: SDA24 SCK23 MOSI19 MISO21 RST22 GND6 3.3V→1, IRQ để trống
+  function canh06_Buoc2_NoiRC522(lt) {
+    const connections = [
+      { rc: 'SDA',  pin: 24, color: WIRE.yellow, name: 'vàng',      start: 4,  dur: 4, top: true,  lane: 185 },
+      { rc: 'SCK',  pin: 23, color: WIRE.green,  name: 'xanh lá',   start: 8,  dur: 4, top: false, lane: 515 },
+      { rc: 'MOSI', pin: 19, color: WIRE.blue,   name: 'xanh dương',start: 12, dur: 4, top: false, lane: 565 },
+      { rc: 'MISO', pin: 21, color: WIRE.purple, name: 'tím',       start: 16, dur: 4, top: false, lane: 615 },
+      { rc: 'RST',  pin: 22, color: WIRE.white,  name: 'trắng',     start: 20, dur: 4, top: true,  lane: 232 },
+      { rc: 'GND',  pin: 6,  color: WIRE.gnd,    name: 'đen',       start: 24, dur: 4, top: true,  lane: 138 },
+      { rc: '3.3V', pin: 1,  color: WIRE.power,  name: 'đỏ',        start: 28, dur: 4, top: false, lane: 675 }
+    ];
+
+    const blink1 = lt >= 28 ? blink(lt, 3.2) : 0;
+    const activePins = {};
+    const rcPinState = {};
+
+    connections.forEach(c => {
+      if (lt >= c.start) {
+        const isCurrent = lt >= c.start && lt < c.start + c.dur;
+        activePins[c.pin] = {
+          ring: c.pin === 1 ? '#f97316' : c.color,
+          pulse: c.pin === 1 ? blink1 : (isCurrent ? blink(lt, 2.5) : 0)
+        };
+        rcPinState[c.rc] = {
+          fill: c.color === WIRE.gnd ? '#1e293b' : c.color,
+          ring: c.pin === 1 ? '#f97316' : (isCurrent ? '#ffffff' : null)
+        };
+      }
+    });
+
+    // Hàng 40 chân Pi bên trái (hướng nằm ngang y hệt cảnh 4)
+    const hdr = buildPiHeader(64, 316, {
+      pitch: 50,
+      rowGap: 56,
+      radius: 17,
+      padX: 28,
+      padY: 26,
+      showBoardHint: true,
+      activePins
+    });
+
+    // Module RC522 bên phải phía trên
+    const rc = drawRC522Vertical(1380, 128, 395, 396, rcPinState);
+
+    let s = '';
+    s += hdr.svg;
+    s += rc.svg;
+
+    // Vẽ 7 dây nối mềm mượt chạy dần từ RC522 tới mép chân Pi (không che số chân)
+    connections.forEach((c, idx) => {
+      const p = easeInOut(prog(lt, c.start, c.dur));
+      if (p <= 0.002) return;
+      const from = rc.pinCoords[c.rc];
+      const to = hdr.pinPos(c.pin);
+      const endY = c.top ? to.y - 18 : to.y + 18;
+      const midX = 1235 - idx * 24;
+      // Đường gấp khúc bo tròn mượt tránh đè lên chữ trên hàng chân Pi
+      const d = `M ${from.x - 10} ${from.y}
+                 L ${midX + 24} ${from.y}
+                 Q ${midX} ${from.y} ${midX} ${from.y + (c.lane > from.y ? 24 : -24)}
+                 L ${midX} ${c.lane + (c.lane > from.y ? -24 : 24)}
+                 Q ${midX} ${c.lane} ${midX - 24} ${c.lane}
+                 L ${to.x + 24} ${c.lane}
+                 Q ${to.x} ${c.lane} ${to.x} ${c.lane + (endY > c.lane ? 24 : -24)}
+                 L ${to.x} ${endY}`;
+      s += drawWire(d, c.color, p, 6.5);
+    });
+
+    // Cảnh báo nổi bật "3,3 V · Không dùng 5 V!" khi vẽ dây thứ 7 (3.3V -> chân 1)
+    if (lt >= 28) {
+      const pWarn = easeOut(prog(lt, 28, 0.6));
+      const p1 = hdr.pinPos(1);
+      s += `
+        <g opacity="${pWarn.toFixed(3)}">
+          <rect x="64" y="724" width="540" height="114" rx="18" fill="#431407"
+                stroke="#f97316" stroke-width="${(3 + blink1 * 2.5).toFixed(1)}"/>
+          <text x="102" y="772" fill="#fed7aa" font-size="30" font-weight="800" font-family=${FONT}>
+            ⚠ Chân 1 là 3,3 V — Không dùng 5 V!
+          </text>
+          <text x="102" y="812" fill="#fdba74" font-size="21" font-weight="600" font-family=${FONT}>
+            Cắm nhầm chân 2 hoặc 4 (5 V) sẽ hỏng RC522
+          </text>
+          <line x1="${p1.x}" y1="${p1.y + 22}" x2="${p1.x}" y2="724" stroke="#f97316" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+      `;
+    } else if (lt < 4) {
+      // Gợi ý ban đầu: hàn 8 chân & IRQ để trống
+      s += `
+        <rect x="64" y="730" width="660" height="92" rx="16" fill="#131f38" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="96" y="770" fill="#7dd3fc" font-size="25" font-weight="800" font-family=${FONT}>Hàn đủ 8 chân vào RC522 rồi nối 7 dây</text>
+        <text x="96" y="803" fill="#cbd5e1" font-size="20" font-weight="600" font-family=${FONT}>Chân IRQ để trống · Rút nguồn Pi trước khi nối</text>
+      `;
+    }
+
+    // Bảng nhỏ ở góc dưới phải tích từng dòng tương ứng
+    const tx = 1210, ty = 548, tw = 650, th = 316;
+    s += `<rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="18" fill="#0b1222" stroke="#334155" stroke-width="2.5"/>`;
+    s += `<text x="${tx + 24}" y="${ty + 36}" fill="#fde68a" font-size="22" font-weight="800" font-family=${FONT}>Bảng nối dây RC522 → Pi (BOARD)</text>`;
+    connections.forEach((c, i) => {
+      const col = i < 4 ? 0 : 1;
+      const row = i < 4 ? i : i - 4;
+      const rx = tx + 22 + col * 316;
+      const ry = ty + 62 + row * 60;
+      const done = lt >= c.start + c.dur * 0.85;
+      const active = lt >= c.start && !done;
+      s += `
+        <rect x="${rx}" y="${ry}" width="298" height="48" rx="10"
+              fill="${done ? '#052e16' : (active ? '#1e293b' : '#111827')}"
+              stroke="${done ? '#22c55e' : (active ? '#f59e0b' : '#1f2937')}" stroke-width="2"/>
+        <circle cx="${rx + 22}" cy="${ry + 24}" r="9" fill="${c.color}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="${rx + 42}" y="${ry + 31}" fill="#f8fafc" font-size="21" font-weight="700" font-family=${MONO}>
+          ${c.rc.padEnd(4, ' ')} → ${String(c.pin).padStart(2, ' ')}
+        </text>
+        <text x="${rx + 282}" y="${ry + 31}" text-anchor="end" fill="${done ? '#4ade80' : '#64748b'}" font-size="22" font-weight="800" font-family=${FONT}>
+          ${done ? '✓' : (active ? '…' : '')}
+        </text>
+      `;
+    });
+    // Ô thứ 8 cho IRQ
+    s += `
+      <rect x="${tx + 338}" y="${ty + 62 + 3 * 60}" width="298" height="48" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${tx + 356}" y="${ty + 62 + 3 * 60 + 31}" fill="#94a3b8" font-size="20" font-weight="700" font-family=${MONO}>IRQ  → để trống</text>
+    `;
+
+    return s;
+  }
+
+  // CẢNH 7 · Thử đầu đọc · 12 giây (t: 100..112)
+  function canh07_ThuDauDoc(lt) {
+    const pCmd = prog(lt, 0.3, 2.4);
+    // Thẻ trượt xuống lần 1 (2.8..4.5), giữ (4.5..6.8), nhấc lên (6.8..8.2), đặt lại lần 2 (8.2..9.5)
+    let cardY = 230;
+    let waveP = 0;
+    if (lt >= 2.8 && lt < 4.4) {
+      cardY = lerp(230, 520, easeInOut(prog(lt, 2.8, 1.6)));
+    } else if (lt >= 4.4 && lt < 6.8) {
+      cardY = 520;
+      waveP = ((lt - 4.4) % 1.2) / 1.2;
+    } else if (lt >= 6.8 && lt < 8.1) {
+      cardY = lerp(520, 260, easeInOut(prog(lt, 6.8, 1.3)));
+    } else if (lt >= 8.1 && lt < 9.4) {
+      cardY = lerp(260, 520, easeInOut(prog(lt, 8.1, 1.3)));
+    } else if (lt >= 9.4) {
+      cardY = 520;
+      waveP = ((lt - 9.4) % 1.2) / 1.2;
+    }
+
+    const hit1 = lt >= 4.6;
+    const hit2 = lt >= 9.6;
+
+    let s = '';
+    // Khung bên trái: RC522 + thẻ trượt xuống + sóng RF
+    s += `<rect x="86" y="160" width="760" height="680" rx="24" fill="#131f38" stroke="#24324f" stroke-width="2.5"/>`;
+    s += `<text x="466" y="210" text-anchor="middle" fill="#e2e8f0" font-size="27" font-weight="800" font-family=${FONT}>Đặt thẻ sát mặt đầu đọc RC522</text>`;
+
+    // Đầu đọc RC522 nằm ngang phía dưới
+    s += `<rect x="266" y="640" width="400" height="110" rx="16" fill="#1d4ed8" stroke="#60a5fa" stroke-width="3"/>`;
+    s += `<rect x="284" y="654" width="364" height="82" rx="10" fill="none" stroke="#93c5fd" stroke-opacity="0.38" stroke-width="2"/>`;
+    s += `<text x="466" y="704" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="800" font-family=${FONT}>RC522 (mặt ăng-ten)</text>`;
+
+    // Thước đo khoảng cách ≤ 2 cm
+    s += `
+      <line x1="710" y1="590" x2="710" y2="640" stroke="#facc15" stroke-width="3"/>
+      <line x1="698" y1="590" x2="722" y2="590" stroke="#facc15" stroke-width="3"/>
+      <line x1="698" y1="640" x2="722" y2="640" stroke="#facc15" stroke-width="3"/>
+      <text x="734" y="623" fill="#fde047" font-size="22" font-weight="800" font-family=${FONT}>≤ 2 cm</text>
+    `;
+
+    // Sóng tròn tỏa ra khi thẻ áp sát RC522
+    if (waveP > 0) {
+      [0, 0.35, 0.7].forEach(off => {
+        const rp = (waveP + off) % 1;
+        s += `<ellipse cx="466" cy="605" rx="${(45 + rp * 190).toFixed(1)}" ry="${(16 + rp * 54).toFixed(1)}"
+              fill="none" stroke="#22d3ee" stroke-width="3.5" stroke-opacity="${(1 - rp).toFixed(2)}"/>`;
+      });
+    }
+
+    // Thẻ HistoBox trượt lên xuống
+    s += `
+      <g transform="translate(306, ${cardY.toFixed(1)})">
+        <rect width="320" height="94" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="3.5"/>
+        <circle cx="255" cy="47" r="24" fill="#f8fafc" stroke="#0284c7" stroke-width="2.5"/>
+        <circle cx="255" cy="47" r="14" fill="none" stroke="#0284c7" stroke-width="2"/>
+        <text x="24" y="42" fill="#fde68a" font-size="22" font-weight="800" font-family=${FONT}>Thẻ HistoBox</text>
+        <text x="24" y="72" fill="#94a3b8" font-size="17" font-weight="600" font-family=${FONT}>Chip NTAG213</text>
+      </g>
+    `;
+
+    // Khung bên phải: Terminal in ra mã UID giống nhau 2 lần
+    s += drawTerminalFrame(900, 160, 940, 680, 'pi@histobox: ~/histobox');
+    s += `<text x="938" y="256" fill="#4ade80" font-size="26" font-weight="700" font-family=${MONO}>$ ${typeText('python3 pi/reader_service.py --register', pCmd)}</text>`;
+    if (lt >= 2.8) {
+      s += `<text x="938" y="318" fill="#94a3b8" font-size="24" font-family=${MONO}>[RC522] Đang chờ thẻ (Ctrl+C để thoát)...</text>`;
+    }
+    if (hit1) {
+      const p1 = easeOut(prog(lt, 4.6, 0.4));
+      s += `
+        <g opacity="${p1.toFixed(3)}">
+          <rect x="938" y="356" width="520" height="68" rx="10" fill="#052e16" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="966" y="401" fill="#4ade80" font-size="32" font-weight="800" font-family=${MONO}>UID 88:04:A2:8F</text>
+          <text x="1484" y="400" fill="#cbd5e1" font-size="22" font-weight="600" font-family=${FONT}>← lần 1</text>
+        </g>
+      `;
+    }
+    if (lt >= 7.2) {
+      s += `<text x="938" y="468" fill="#94a3b8" font-size="23" font-family=${MONO}>(Nhấc thẻ lên rồi đặt lại...)</text>`;
+    }
+    if (hit2) {
+      const p2 = easeOut(prog(lt, 9.6, 0.4));
+      s += `
+        <g opacity="${p2.toFixed(3)}">
+          <rect x="938" y="504" width="520" height="68" rx="10" fill="#052e16" stroke="#22c55e" stroke-width="2.5"/>
+          <text x="966" y="549" fill="#4ade80" font-size="32" font-weight="800" font-family=${MONO}>UID 88:04:A2:8F</text>
+          <text x="1484" y="548" fill="#4ade80" font-size="24" font-weight="800" font-family=${FONT}>✓ Khớp hoàn toàn!</text>
+        </g>
+      `;
+    }
+    return s;
+  }
+
+  // CẢNH 8 · Bước 3/6 – Đăng ký thẻ · 16 giây (t: 112..128)
+  function canh08_Buoc3_DangKyThe(lt) {
+    const cards = [
+      { uid: '88:04:A2:8F', id: 'TRAN-NV01', label: 'Nhân vật', color: '#f59e0b', start: 2.0 },
+      { uid: '88:04:1B:3C', id: 'TRAN-SK01', label: 'Sự kiện',  color: '#ef4444', start: 5.0 },
+      { uid: '88:04:7E:51', id: 'TRAN-DT01', label: 'Di tích',  color: '#10b981', start: 8.0 }
+    ];
+
+    let s = '';
+    // Bên trái: vị trí dán chip cố định & 3 thẻ lần lượt đặt lên đầu đọc
+    s += `<rect x="86" y="160" width="760" height="680" rx="24" fill="#131f38" stroke="#24324f" stroke-width="2.5"/>`;
+    s += `<text x="466" y="212" text-anchor="middle" fill="#e2e8f0" font-size="27" font-weight="800" font-family=${FONT}>Quét lần lượt từng thẻ đã dán chip</text>`;
+
+    // Đế đầu đọc RC522
+    s += `<rect x="266" y="612" width="400" height="122" rx="16" fill="#1d4ed8" stroke="#60a5fa" stroke-width="3"/>`;
+    s += `<text x="466" y="684" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="800" font-family=${FONT}>Đầu đọc RC522</text>`;
+
+    // Đường gióng tâm chip cố định trên mọi thẻ
+    s += `<line x1="566" y1="250" x2="566" y2="612" stroke="#38bdf8" stroke-width="2" stroke-dasharray="8 6"/>`;
+    s += `<text x="582" y="276" fill="#7dd3fc" font-size="19" font-weight="700" font-family=${FONT}>Vị trí dán chip</text>`;
+    s += `<text x="582" y="302" fill="#7dd3fc" font-size="19" font-weight="700" font-family=${FONT}>giống nhau</text>`;
+
+    // Vẽ thẻ đang hoạt động trượt vào vị trí quét
+    cards.forEach((c, idx) => {
+      const pIn = easeOut(prog(lt, c.start, 1.0));
+      const pOut = idx < 2 ? easeInOut(prog(lt, c.start + 2.4, 0.6)) : 0;
+      if (pIn <= 0.01 || pOut >= 0.99) return;
+      const cx = lerp(120, 290, pIn) + lerp(0, 140, pOut);
+      const cy = lerp(310, 495, pIn) - lerp(0, 80, pOut);
+      const op = pIn * (1 - pOut);
+      s += `
+        <g opacity="${op.toFixed(3)}" transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)})">
+          <rect width="340" height="104" rx="14" fill="#0f172a" stroke="${c.color}" stroke-width="4"/>
+          <rect x="20" y="20" width="124" height="30" rx="6" fill="${c.color}"/>
+          <text x="82" y="41" text-anchor="middle" fill="#0f172a" font-size="17" font-weight="800" font-family=${FONT}>${c.label}</text>
+          <text x="20" y="82" fill="#ffffff" font-size="25" font-weight="800" font-family=${MONO}>${c.id}</text>
+          <!-- Tem chip ở đúng cột tâm -->
+          <circle cx="276" cy="52" r="24" fill="#f8fafc" stroke="#0284c7" stroke-width="2.5"/>
+          <circle cx="276" cy="52" r="13" fill="none" stroke="#0284c7" stroke-width="2"/>
+        </g>
+      `;
+    });
+
+    // Bên phải: tệp pi/cards_map.json
+    s += drawTerminalFrame(900, 160, 940, 680, 'pi/cards_map.json');
+    s += `<text x="948" y="274" fill="#94a3b8" font-size="34" font-weight="700" font-family=${MONO}>{</text>`;
+
+    cards.forEach((c, idx) => {
+      const p = easeOut(prog(lt, c.start + 0.9, 0.6));
+      if (p <= 0.01) return;
+      const y = 344 + idx * 84;
+      const comma = idx < 2 ? ',' : '';
+      s += `
+        <g opacity="${p.toFixed(3)}">
+          <rect x="946" y="${y - 44}" width="844" height="64" rx="10" fill="#131f38" stroke="${c.color}" stroke-opacity="0.6" stroke-width="2"/>
+          <text x="978" y="${y}" font-size="31" font-weight="700" font-family=${MONO}>
+            <tspan fill="#7dd3fc">"${c.uid}"</tspan><tspan fill="#e2e8f0">: </tspan><tspan fill="#fde047">"${c.id}"</tspan><tspan fill="#94a3b8">${comma}</tspan>
+          </text>
+        </g>
+      `;
+    });
+    s += `<text x="948" y="592" fill="#94a3b8" font-size="34" font-weight="700" font-family=${MONO}>}</text>`;
+
+    // Kính lúp quét qua danh sách & dấu tích "Không trùng mã"
+    if (lt >= 10.8) {
+      const pScan = easeInOut(prog(lt, 10.8, 2.2));
+      const scanY = lerp(310, 520, pScan);
+      s += `
+        <g transform="translate(1165, ${scanY.toFixed(1)})">
+          <circle cx="0" cy="0" r="48" fill="#22d3ee" fill-opacity="0.16" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="34" y1="34" x2="66" y2="66" stroke="#38bdf8" stroke-width="9" stroke-linecap="round"/>
+        </g>
+      `;
+    }
+    if (lt >= 12.6) {
+      const pOk = easeOut(prog(lt, 12.6, 0.6));
+      s += `
+        <g opacity="${pOk.toFixed(3)}">
+          <rect x="948" y="644" width="420" height="72" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="3"/>
+          <text x="1158" y="690" text-anchor="middle" fill="#4ade80" font-size="28" font-weight="800" font-family=${FONT}>✓ Không trùng mã</text>
+
+          <rect x="1392" y="644" width="398" height="72" rx="14" fill="#431407" stroke="#f97316" stroke-width="2.5"/>
+          <text x="1591" y="689" text-anchor="middle" fill="#fed7aa" font-size="22" font-weight="700" font-family=${FONT}>Chưa khóa chip (NFC Tools)</text>
+        </g>
+      `;
+    }
+    return s;
+  }
+
+  // CẢNH 9 · Bước 4/6 – Đèn LED RGB · 18 giây (t: 128..146)
+  // Khớp docs/07: đỏ 29, xanh lá 31, xanh dương 37 (qua 220 Ω), chân chung (−) → 39 (GND)
+  function canh09_Buoc4_LED(lt) {
+    const pGnd = easeInOut(prog(lt, 1.0, 2.5));
+    const pR   = easeInOut(prog(lt, 4.0, 2.2));
+    const pG   = easeInOut(prog(lt, 6.4, 2.2));
+    const pB   = easeInOut(prog(lt, 8.8, 2.2));
+
+    // Pha sáng LED lần lượt: Đỏ (11.5..13.5), Xanh lá (13.5..15.5), Xanh dương (15.5..18)
+    let ledGlow = null;
+    let ledLabel = '';
+    if (lt >= 11.5 && lt < 13.6)      { ledGlow = '#ef4444'; ledLabel = 'ĐỎ · chân 29'; }
+    else if (lt >= 13.6 && lt < 15.7) { ledGlow = '#22c55e'; ledLabel = 'XANH LÁ · chân 31'; }
+    else if (lt >= 15.7)              { ledGlow = '#3b82f6'; ledLabel = 'XANH DƯƠNG · chân 37'; }
+
+    const activePins = {};
+    if (pGnd > 0.01) activePins[39] = { ring: '#cbd5e1', pulse: blink(lt, 2) * (lt < 4 ? 1 : 0) };
+    if (pR > 0.01)   activePins[29] = { ring: '#ef4444', pulse: ledGlow === '#ef4444' ? 1 : 0 };
+    if (pG > 0.01)   activePins[31] = { ring: '#22c55e', pulse: ledGlow === '#22c55e' ? 1 : 0 };
+    if (pB > 0.01)   activePins[37] = { ring: '#38bdf8', pulse: ledGlow === '#3b82f6' ? 1 : 0 };
+
+    // Hàng 40 chân Pi đặt phía trên
+    const hdr = buildPiHeader(210, 164, {
+      pitch: 74,
+      rowGap: 58,
+      radius: 20,
+      padX: 34,
+      padY: 26,
+      dimOthers: true,
+      activePins
+    });
+
+    const p29 = hdr.pinPos(29);
+    const p31 = hdr.pinPos(31);
+    const p37 = hdr.pinPos(37);
+    const p39 = hdr.pinPos(39);
+
+    // Vị trí LED RGB 4 chân ở bên trái phía dưới, 4 chân vươn sang phải hướng về các chân 29, 31, 37, 39
+    const ledBaseX = 435, ledY = 535;
+    const legR = { x: 645, y: 465 };
+    const legG = { x: 645, y: 535 };
+    const legB = { x: 645, y: 605 };
+    const legC = { x: 705, y: 685 }; // Chân dài nhất = chân chung (−)
+    const resX = 835;
+
+    let s = '';
+    s += hdr.svg;
+
+    // 3 điện trở 220 Ω trên 3 đường tín hiệu màu
+    s += drawResistorH(resX, legR.y, '220 Ω', ['#ef4444', '#ef4444', '#92400e']);
+    s += drawResistorH(resX, legG.y, '220 Ω', ['#ef4444', '#ef4444', '#92400e']);
+    s += drawResistorH(resX, legB.y, '220 Ω', ['#ef4444', '#ef4444', '#92400e']);
+
+    // Dây nối từ mép dưới chân Pi → điện trở → LED (không cắt qua thân LED hay số chân)
+    s += drawWire(`M ${p29.x} ${p29.y + 21} L ${p29.x} ${legR.y} L ${resX + 40} ${legR.y}`, '#ef4444', pR);
+    s += drawWire(`M ${resX - 40} ${legR.y} L ${legR.x} ${legR.y}`, '#ef4444', prog(lt, 5.6, 0.7));
+
+    s += drawWire(`M ${p31.x} ${p31.y + 21} L ${p31.x} ${legG.y} L ${resX + 40} ${legG.y}`, '#22c55e', pG);
+    s += drawWire(`M ${resX - 40} ${legG.y} L ${legG.x} ${legG.y}`, '#22c55e', prog(lt, 8.0, 0.7));
+
+    s += drawWire(`M ${p37.x} ${p37.y + 21} L ${p37.x} ${legB.y} L ${resX + 40} ${legB.y}`, '#38bdf8', pB);
+    s += drawWire(`M ${resX - 40} ${legB.y} L ${legB.x} ${legB.y}`, '#38bdf8', prog(lt, 10.4, 0.7));
+
+    // Dây đen chân chung (−) → chân 39 (GND)
+    s += drawWire(`M ${legC.x} ${legC.y} L ${p39.x} ${legC.y} L ${p39.x} ${p39.y + 21}`, WIRE.gnd, pGnd);
+
+    // Hình bóng LED RGB lớn bên trái, rõ 4 chân vươn sang phải (chân chung dài nhất)
+    s += `
+      <g>
+        <!-- Ánh sáng tỏa ra khi LED sáng -->
+        ${ledGlow ? `<circle cx="${ledBaseX - 110}" cy="${ledY + 35}" r="150" fill="${ledGlow}" fill-opacity="0.26"/>
+                     <circle cx="${ledBaseX - 110}" cy="${ledY + 35}" r="94" fill="${ledGlow}" fill-opacity="0.45"/>` : ''}
+        <!-- 4 chân kim loại của LED -->
+        <line x1="${ledBaseX}" y1="${legR.y}" x2="${legR.x}" y2="${legR.y}" stroke="#fca5a5" stroke-width="6" stroke-linecap="round"/>
+        <line x1="${ledBaseX}" y1="${legG.y}" x2="${legG.x}" y2="${legG.y}" stroke="#86efac" stroke-width="6" stroke-linecap="round"/>
+        <line x1="${ledBaseX}" y1="${legB.y}" x2="${legB.x}" y2="${legB.y}" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/>
+        <!-- Chân dài nhất (chân chung cực âm) -->
+        <line x1="${ledBaseX}" y1="${legC.y}" x2="${legC.x}" y2="${legC.y}" stroke="#e2e8f0" stroke-width="7.5" stroke-linecap="round"/>
+
+        <!-- Nhãn tên từng chân LED -->
+        <text x="${ledBaseX + 18}" y="${legR.y - 12}" fill="#fca5a5" font-size="20" font-weight="800" font-family=${FONT}>Đỏ (R)</text>
+        <text x="${ledBaseX + 18}" y="${legG.y - 12}" fill="#86efac" font-size="20" font-weight="800" font-family=${FONT}>Xanh lá (G)</text>
+        <text x="${ledBaseX + 18}" y="${legB.y - 12}" fill="#7dd3fc" font-size="20" font-weight="800" font-family=${FONT}>Xanh dương (B)</text>
+        <text x="${ledBaseX + 18}" y="${legC.y + 34}" fill="#fde68a" font-size="22" font-weight="800" font-family=${FONT}>
+          Chân dài nhất: chân chung (−)
+        </text>
+
+        <!-- Vỏ nhựa bán cầu của LED quay sang trái -->
+        <rect x="${ledBaseX - 38}" y="425" width="38" height="295" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="3"/>
+        <path d="M ${ledBaseX - 38} 440 L ${ledBaseX - 125} 440 A 132 132 0 0 0 ${ledBaseX - 125} 705 L ${ledBaseX - 38} 705 Z"
+              fill="${ledGlow || '#e2e8f0'}" fill-opacity="${ledGlow ? 0.92 : 0.25}"
+              stroke="${ledGlow || '#94a3b8'}" stroke-width="4"/>
+        <text x="${ledBaseX - 125}" y="582" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="800" font-family=${FONT}>LED RGB</text>
+      </g>
+    `;
+
+    // Nhãn màu đang sáng
+    if (ledGlow) {
+      s += `
+        <rect x="135" y="752" width="365" height="58" rx="14" fill="#0b1222" stroke="${ledGlow}" stroke-width="3"/>
+        <text x="317" y="790" text-anchor="middle" fill="#ffffff" font-size="25" font-weight="800" font-family=${FONT}>Đang sáng: ${ledLabel}</text>
+      `;
+    }
+
+    // Ghi chú loại LED chung cực dương (hiện từ giây 13 ở góc dưới phải)
+    const pNote = easeOut(prog(lt, 12.8, 0.7));
+    if (pNote > 0.01) {
+      s += `
+        <g opacity="${pNote.toFixed(3)}">
+          <rect x="1040" y="724" width="790" height="128" rx="18" fill="#1e1b4b" stroke="#818cf8" stroke-width="2.5"/>
+          <text x="1070" y="766" fill="#c7d2fe" font-size="22" font-weight="800" font-family=${FONT}>Lưu ý nếu mua nhầm LED chung cực dương:</text>
+          <text x="1070" y="800" fill="#e2e8f0" font-size="20" font-weight="600" font-family=${FONT}>• Chân dài nối 3,3 V (chân 1) thay vì GND</text>
+          <text x="1070" y="832" fill="#fde047" font-size="20" font-weight="700" font-family=${MONO}>• Sửa LED_COMMON_ANODE = True trong reader_service.py</text>
+        </g>
+      `;
+    }
+    return s;
+  }
+
+  // CẢNH 10 · Bước 4/6 – Còi qua transistor S8050 · 20 giây (t: 146..166)
+  // Khớp docs/07: chân 2 (5V) → còi(+), còi(−) → C S8050, chân 16 → 1kΩ → B, E → chân 20 (GND)
+  function canh10_Buoc4_Coi(lt) {
+    const pW1 = easeInOut(prog(lt, 1.2, 2.8)); // 2 -> còi (+)
+    const pW2 = easeInOut(prog(lt, 4.4, 2.6)); // còi (-) -> C
+    const pW3 = easeInOut(prog(lt, 7.2, 2.8)); // 16 -> 1kΩ -> B
+    const pW4 = easeInOut(prog(lt, 10.2, 2.6)); // E -> 20 (GND)
+    const pZoom = easeOut(prog(lt, 12.6, 0.9));
+    const beepOn = lt >= 16.0;
+    const shakeX = beepOn ? Math.sin(lt * 55) * 4 : 0;
+
+    const activePins = {};
+    if (pW1 > 0.01) activePins[2]  = { ring: '#ef4444', pulse: lt < 4.4 ? blink(lt, 2) : 0 };
+    if (pW3 > 0.01) activePins[16] = { ring: '#facc15', pulse: lt >= 7.2 && lt < 10.2 ? blink(lt, 2) : 0 };
+    if (pW4 > 0.01) activePins[20] = { ring: '#cbd5e1', pulse: lt >= 10.2 && lt < 13 ? blink(lt, 2) : 0 };
+
+    const hdr = buildPiHeader(72, 160, {
+      pitch: 54,
+      rowGap: 52,
+      radius: 17,
+      padX: 28,
+      padY: 24,
+      dimOthers: true,
+      activePins
+    });
+
+    const p2  = hdr.pinPos(2);
+    const p16 = hdr.pinPos(16);
+    const p20 = hdr.pinPos(20);
+
+    // Tọa độ còi chủ động & ký hiệu transistor S8050
+    const buzX = 320, buzY = 470;
+    const trX = 830, trY = 610; // Tâm biểu tượng NPN S8050
+    const ptC = { x: trX, y: trY - 62 };
+    const ptB = { x: trX - 72, y: trY };
+    const ptE = { x: trX, y: trY + 62 };
+
+    let s = '';
+    s += hdr.svg;
+
+    // 1. Chân 2 (5 V, dây đỏ) đi vòng mép trên bên trái để không che Chân 1 → Còi (+)
+    s += drawWire(`M ${p2.x} ${p2.y - 18} L ${p2.x} 118 L 44 118 L 44 345 L ${buzX} 345 L ${buzX} ${buzY - 70}`, WIRE.power, pW1);
+    // 2. Còi (−) → chân C của S8050
+    s += drawWire(`M ${buzX + 50} ${buzY + 54} L ${buzX + 50} 510 L ${ptC.x} 510 L ${ptC.x} ${ptC.y}`, WIRE.cyan, pW2);
+    // 3. Chân 16 (luồn giữa khe hai cột chân để không đè số) → điện trở 1 kΩ → chân B
+    s += drawWire(`M ${p16.x} ${p16.y - 18} L ${p16.x} 130 L ${p16.x + 27} 130 L ${p16.x + 27} ${ptB.y} L 560 ${ptB.y}`, WIRE.yellow, pW3);
+    s += drawWire(`M 640 ${ptB.y} L ${ptB.x} ${ptB.y}`, WIRE.yellow, prog(lt, 9.2, 0.8));
+    // 4. Chân E → chân 20 (GND, dây đen, đi vòng gọn sang phải rồi vào mép trên chân 20)
+    s += drawWire(`M ${ptE.x} ${ptE.y} L ${ptE.x} 765 L 1188 765 L 1188 118 L ${p20.x} 118 L ${p20.x} ${p20.y - 18}`, WIRE.gnd, pW4);
+
+    // Điện trở 1 kΩ
+    s += drawResistorH(600, ptB.y, '1 kΩ', ['#92400e', '#0f172a', '#ef4444']);
+
+    // Còi chủ động 5 V (rung + sóng âm "bíp" cuối cảnh)
+    s += `
+      <g transform="translate(${(buzX + shakeX).toFixed(1)}, ${buzY})">
+        <circle cx="0" cy="0" r="68" fill="#0b1222" stroke="${beepOn ? '#f59e0b' : '#cbd5e1'}" stroke-width="4.5"/>
+        <circle cx="0" cy="0" r="22" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+        <text x="36" y="-82" text-anchor="middle" fill="#fca5a5" font-size="24" font-weight="800" font-family=${FONT}>(+)</text>
+        <text x="82" y="88"  text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="800" font-family=${FONT}>(−)</text>
+        <text x="-105" y="8" text-anchor="end" fill="#ffffff" font-size="25" font-weight="800" font-family=${FONT}>Còi 5 V</text>
+        <text x="-105" y="38" text-anchor="end" fill="#94a3b8" font-size="19" font-weight="600" font-family=${FONT}>(chủ động)</text>
+      </g>
+    `;
+    if (beepOn) {
+      const wp = ((lt - 16.0) % 0.9) / 0.9;
+      [0, 0.45].forEach(off => {
+        const rp = (wp + off) % 1;
+        s += `<circle cx="${buzX}" cy="${buzY}" r="${(74 + rp * 76).toFixed(1)}" fill="none"
+              stroke="#facc15" stroke-width="4" stroke-opacity="${(1 - rp).toFixed(2)}"/>`;
+      });
+      s += `
+        <rect x="412" y="386" width="110" height="48" rx="24" fill="#f59e0b"/>
+        <text x="467" y="420" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="800" font-family=${FONT}>bíp!</text>
+      `;
+    }
+
+    // Ký hiệu transistor NPN S8050 rõ ràng
+    s += `
+      <g>
+        <circle cx="${trX}" cy="${trY}" r="54" fill="#131f38" stroke="#e2e8f0" stroke-width="3.5"/>
+        <line x1="${trX - 18}" y1="${trY - 26}" x2="${trX - 18}" y2="${trY + 26}" stroke="#ffffff" stroke-width="5"/>
+        <line x1="${ptB.x}" y1="${ptB.y}" x2="${trX - 18}" y2="${trY}" stroke="#facc15" stroke-width="4"/>
+        <line x1="${trX - 18}" y1="${trY - 12}" x2="${ptC.x}" y2="${ptC.y}" stroke="#22d3ee" stroke-width="4"/>
+        <line x1="${trX - 18}" y1="${trY + 12}" x2="${ptE.x}" y2="${ptE.y}" stroke="#e2e8f0" stroke-width="4"/>
+        <!-- Mũi tên cực E của transistor NPN -->
+        <polygon points="${trX - 2},${trY + 35} ${trX - 15},${trY + 32} ${trX - 6},${trY + 21}" fill="#ffffff"/>
+        <text x="${trX + 68}" y="${trY + 8}" fill="#fde68a" font-size="26" font-weight="800" font-family=${FONT}>S8050</text>
+        <text x="${ptC.x + 18}" y="${ptC.y - 4}" fill="#22d3ee" font-size="23" font-weight="800" font-family=${MONO}>C</text>
+        <text x="${ptB.x - 10}" y="${ptB.y - 16}" fill="#facc15" font-size="23" font-weight="800" font-family=${MONO}>B</text>
+        <text x="${ptE.x + 18}" y="${ptE.y + 16}" fill="#e2e8f0" font-size="23" font-weight="800" font-family=${MONO}>E</text>
+      </g>
+    `;
+
+    // Hộp phóng to transistor TO-92 bên phải: mặt phẳng hướng ra, chân chĩa xuống E - B - C
+    if (pZoom > 0.01) {
+      s += `
+        <g opacity="${pZoom.toFixed(3)}" transform="translate(1245, 165)">
+          <rect width="600" height="670" rx="24" fill="#131f38" stroke="#f59e0b" stroke-width="3"/>
+          <text x="300" y="54" text-anchor="middle" fill="#fde68a" font-size="28" font-weight="800" font-family=${FONT}>Phóng to transistor S8050</text>
+          <text x="300" y="92" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family=${FONT}>Mặt phẳng có chữ hướng về phía mình</text>
+
+          <!-- Vỏ nhựa TO-92 lớn -->
+          <rect x="180" y="138" width="240" height="190" rx="18" fill="#111827" stroke="#cbd5e1" stroke-width="4"/>
+          <text x="300" y="220" text-anchor="middle" fill="#f8fafc" font-size="42" font-weight="800" font-family=${MONO}>S8050</text>
+          <text x="300" y="264" text-anchor="middle" fill="#94a3b8" font-size="22" font-weight="600" font-family=${MONO}>TO-92</text>
+
+          <!-- 3 chân chĩa xuống: E – B – C từ trái sang phải -->
+          <line x1="226" y1="328" x2="226" y2="490" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+          <line x1="300" y1="328" x2="300" y2="490" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+          <line x1="374" y1="328" x2="374" y2="490" stroke="#22d3ee" stroke-width="10" stroke-linecap="round"/>
+
+          <circle cx="226" cy="526" r="28" fill="#0b1222" stroke="#e2e8f0" stroke-width="3"/>
+          <text x="226" y="537" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="800" font-family=${MONO}>E</text>
+          <circle cx="300" cy="526" r="28" fill="#0b1222" stroke="#facc15" stroke-width="3"/>
+          <text x="300" y="537" text-anchor="middle" fill="#facc15" font-size="30" font-weight="800" font-family=${MONO}>B</text>
+          <circle cx="374" cy="526" r="28" fill="#0b1222" stroke="#22d3ee" stroke-width="3"/>
+          <text x="374" y="537" text-anchor="middle" fill="#22d3ee" font-size="30" font-weight="800" font-family=${MONO}>C</text>
+
+          <text x="300" y="606" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" font-family=${FONT}>E → GND (20) · B → 1kΩ (16) · C → Còi (−)</text>
+          <text x="300" y="640" text-anchor="middle" fill="#fdba74" font-size="18" font-weight="600" font-family=${FONT}>* Luôn kiểm tra datasheet đúng mã trên thân</text>
+        </g>
+      `;
+    }
+    return s;
+  }
+
+  // CẢNH 11 · Bước 4/6 – Ba nút A, B, C · 12 giây (t: 166..178)
+  // Khớp docs/07: A→11, B→13, C→15, chân chung 3 nút→14 (GND)
+  function canh11_Buoc4_Nut(lt) {
+    const pA   = easeInOut(prog(lt, 0.5, 1.4));
+    const pB   = easeInOut(prog(lt, 1.5, 1.4));
+    const pC   = easeInOut(prog(lt, 2.5, 1.4));
+    const pGnd = easeInOut(prog(lt, 3.6, 1.7));
+
+    const pressA = lt >= 6.0 && lt < 7.8;
+    const pressB = lt >= 8.0 && lt < 9.8;
+    const pressC = lt >= 10.0;
+
+    const activePins = {};
+    if (pA > 0.01)   activePins[11] = { ring: WIRE.yellow, pulse: pressA ? 1 : 0 };
+    if (pB > 0.01)   activePins[13] = { ring: WIRE.green,  pulse: pressB ? 1 : 0 };
+    if (pC > 0.01)   activePins[15] = { ring: WIRE.blue,   pulse: pressC ? 1 : 0 };
+    if (pGnd > 0.01) activePins[14] = { ring: '#cbd5e1',   pulse: 0 };
+
+    const hdr = buildPiHeader(210, 160, {
+      pitch: 74,
+      rowGap: 56,
+      radius: 20,
+      padX: 34,
+      padY: 26,
+      dimOthers: true,
+      activePins
+    });
+
+    const p11 = hdr.pinPos(11);
+    const p13 = hdr.pinPos(13);
+    const p15 = hdr.pinPos(15);
+    const p14 = hdr.pinPos(14);
+
+    const btns = [
+      { key: 'A', x: 520,  color: WIRE.yellow, pinPos: p11, pWire: pA, pressed: pressA, pin: 11 },
+      { key: 'B', x: 960,  color: WIRE.green,  pinPos: p13, pWire: pB, pressed: pressB, pin: 13 },
+      { key: 'C', x: 1400, color: WIRE.blue,   pinPos: p15, pWire: pC, pressed: pressC, pin: 15 }
+    ];
+    const btnY = 560;
+
+    let s = '';
+    s += hdr.svg;
+
+    // Vẽ 3 dây tín hiệu từ mép dưới chân 11, 13, 15 đến nút A, B, C (không che số chân)
+    btns.forEach((b, i) => {
+      const midY = 340 + i * 34;
+      s += drawWire(`M ${b.pinPos.x} ${b.pinPos.y + 21} L ${b.pinPos.x} ${midY} L ${b.x} ${midY} L ${b.x} ${btnY - 68}`, b.color, b.pWire);
+    });
+
+    // Dây đen nối chung chân còn lại của cả 3 nút → mép trên chân 14 (GND)
+    const pGnd1 = easeInOut(prog(lt, 3.8, 0.8));
+    const pGnd2 = easeInOut(prog(lt, 4.4, 1.3));
+    s += drawWire(`M 520 ${btnY + 68} L 520 715 L 1400 715 L 1400 ${btnY + 68}`, WIRE.gnd, pGnd1);
+    s += drawWire(`M 960 ${btnY + 68} L 960 715`, WIRE.gnd, prog(lt, 4.2, 0.4));
+    s += drawWire(`M 1400 715 L 1765 715 L 1765 118 L ${p14.x} 118 L ${p14.x} ${p14.y - 21}`, WIRE.gnd, pGnd2);
+
+    // Vẽ 3 nút nhấn tròn + trạng thái bấm lún xuống
+    btns.forEach(b => {
+      const dy = b.pressed ? 10 : 0;
+      s += `
+        <g transform="translate(${b.x}, ${btnY})">
+          <!-- Thân đế công tắc -->
+          <rect x="-74" y="-66" width="148" height="132" rx="22" fill="#131f38" stroke="${b.pressed ? b.color : '#334155'}" stroke-width="3.5"/>
+          <!-- Bóng đáy nút -->
+          <circle cx="0" cy="8" r="46" fill="#0b1222"/>
+          <!-- Mặt nút tròn (lún xuống khi bấm) -->
+          <circle cx="0" cy="${dy}" r="44" fill="${b.pressed ? b.color : '#1e293b'}" stroke="${b.color}" stroke-width="4.5"/>
+          <text x="0" y="${dy + 13}" text-anchor="middle" fill="${b.pressed ? '#0f172a' : '#ffffff'}" font-size="38" font-weight="800" font-family=${FONT}>${b.key}</text>
+          <text x="16" y="-82" text-anchor="start" fill="${b.color}" font-size="20" font-weight="700" font-family=${FONT}>Chân ${b.pin}</text>
+        </g>
+      `;
+      if (b.pressed) {
+        s += `
+          <rect x="${b.x - 115}" y="752" width="230" height="54" rx="14" fill="#052e16" stroke="#22c55e" stroke-width="3"/>
+          <text x="${b.x}" y="788" text-anchor="middle" fill="#4ade80" font-size="25" font-weight="800" font-family=${FONT}>✓ nhận nút ${b.key}</text>
+        `;
+      }
+    });
+
+    // Ghi chú không cần điện trở
+    s += `
+      <rect x="92" y="752" width="380" height="54" rx="12" fill="#131f38" stroke="#38bdf8" stroke-width="2"/>
+      <text x="282" y="787" text-anchor="middle" fill="#7dd3fc" font-size="20" font-weight="700" font-family=${FONT}>Không cần điện trở (pull-up nội)</text>
+    `;
+    return s;
+  }
+
+  // CẢNH 12 · Bước 5/6 – Kim tự tháp mica · 20 giây (t: 178..198)
+  function canh12_Buoc5_Mica(lt) {
+    let s = '';
+
+    // Giai đoạn 1 (0..7.5s): 1 tấm hình thang cân ghi đủ kích thước -> nhân thành 4 tấm
+    if (lt < 7.8) {
+      const pOne = easeOut(prog(lt, 0.2, 1.0));
+      const pFour = easeInOut(prog(lt, 3.6, 1.8));
+      const fadeOut = 1 - easeInOut(prog(lt, 6.9, 0.9));
+
+      // Tấm hình thang lớn bên trái (hoặc ở giữa khi mới vào)
+      const tx = lerp(960, 420, pFour);
+      s += `
+        <g opacity="${(pOne * fadeOut).toFixed(3)}" transform="translate(${tx.toFixed(1)}, 490)">
+          <!-- Hình thang cân: cạnh lớn 21cm, cạnh nhỏ 3,5cm, cao 14,85cm -->
+          <polygon points="-240,170 240,170 40,-170 -40,-170" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="4.5"/>
+          <!-- Đường kích thước cạnh nhỏ trên -->
+          <line x1="-40" y1="-206" x2="40" y2="-206" stroke="#fde047" stroke-width="3"/>
+          <text x="0" y="-220" text-anchor="middle" fill="#fde047" font-size="28" font-weight="800" font-family=${FONT}>3,5 cm</text>
+          <!-- Đường kích thước cạnh lớn dưới -->
+          <line x1="-240" y1="208" x2="240" y2="208" stroke="#fde047" stroke-width="3"/>
+          <text x="0" y="246" text-anchor="middle" fill="#fde047" font-size="28" font-weight="800" font-family=${FONT}>Cạnh lớn: 21 cm</text>
+          <!-- Đường chiều cao trên mặt mica -->
+          <line x1="0" y1="-170" x2="0" y2="170" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="8 6"/>
+          <rect x="18" y="-26" width="214" height="48" rx="10" fill="#0b1222" stroke="#38bdf8" stroke-width="2"/>
+          <text x="125" y="7" text-anchor="middle" fill="#7dd3fc" font-size="25" font-weight="800" font-family=${FONT}>Cao: 14,85 cm</text>
+        </g>
+      `;
+
+      // Nhân bản thành 4 tấm mica bên phải
+      if (pFour > 0.02) {
+        s += `<g opacity="${(pFour * fadeOut).toFixed(3)}">`;
+        s += `<text x="1270" y="230" text-anchor="middle" fill="#ffffff" font-size="32" font-weight="800" font-family=${FONT}>Cắt 4 tấm giống hệt nhau (mica 2–3 mm)</text>`;
+        for (let i = 0; i < 4; i++) {
+          const cx = 920 + i * 235;
+          const cy = 510;
+          s += `
+            <g transform="translate(${cx}, ${cy})">
+              <polygon points="-98,125 98,125 18,-125 -18,-125" fill="url(#mica-grad)" stroke="#7dd3fc" stroke-width="3"/>
+              <text x="0" y="45" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="800" font-family=${FONT}>#${i + 1}</text>
+            </g>
+          `;
+        }
+        s += `</g>`;
+      }
+    }
+
+    // Giai đoạn 2 (7.2..20s): Ghép thành kim tự tháp, úp ngược hạ xuống màn hình nằm ngửa + cọc Bạch Đằng lơ lửng
+    if (lt >= 7.0) {
+      const pIn   = easeOut(prog(lt, 7.0, 1.0));
+      const pFlip = easeInOut(prog(lt, 8.2, 2.2));   // Quay 180 độ úp ngược
+      const pDrop = easeInOut(prog(lt, 10.6, 2.0));  // Hạ đầu nhỏ xuống đúng tâm màn hình
+      const pHolo = easeOut(prog(lt, 12.4, 1.6));    // Hiện cọc Bạch Đằng lơ lửng
+      const pHood = easeOut(prog(lt, 14.2, 1.6));    // Trùm mái che đen
+
+      const rot = lerp(0, 180, pFlip);
+      const pyrY = lerp(340, 495, pDrop);
+      const glow = 0.75 + 0.25 * Math.sin(lt * 3);
+
+      // Màn hình nằm ngửa đang chiếu 4 hình cọc Bạch Đằng hướng tâm
+      s += `
+        <g opacity="${pIn.toFixed(3)}">
+          <!-- Khung màn hình phối cảnh nằm ngửa -->
+          <polygon points="360,795 1560,795 1410,610 510,610" fill="#050914" stroke="#38bdf8" stroke-width="4"/>
+          <polygon points="410,775 1510,775 1385,626 535,626" fill="#020617" stroke="#1e293b" stroke-width="2"/>
+          <!-- 4 hình cọc Bạch Đằng nhỏ trên 4 phía quanh tâm màn hình -->
+          <g fill="#f59e0b" fill-opacity="0.85">
+            <polygon points="960,645 944,682 976,682"/>
+            <polygon points="960,758 944,721 976,721"/>
+            <polygon points="822,701 878,689 878,713"/>
+            <polygon points="1098,701 1042,689 1042,713"/>
+          </g>
+          <circle cx="960" cy="701" r="14" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 3"/>
+          <text x="960" y="838" text-anchor="middle" fill="#cbd5e1" font-size="24" font-weight="700" font-family=${FONT}>
+            Màn hình nằm ngửa (?mode=holo) · Đầu nhỏ chạm đúng tâm
+          </text>
+        </g>
+      `;
+
+      // Mái che đen phía trên (giúp hologram rõ nét)
+      if (pHood > 0.01) {
+        const hoodY = lerp(110, 185, pHood);
+        s += `
+          <g opacity="${pHood.toFixed(3)}">
+            <rect x="540" y="${hoodY.toFixed(1)}" width="840" height="58" rx="12" fill="#090d16" stroke="#475569" stroke-width="3"/>
+            <text x="960" y="${(hoodY + 38).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="24" font-weight="800" font-family=${FONT}>
+              Mái che đen phía trên (chắn ánh sáng phòng)
+            </text>
+          </g>
+        `;
+      }
+
+      // Kim tự tháp mica ghép từ 4 tấm (lật ngược 180° rồi hạ xuống tâm màn hình)
+      s += `
+        <g opacity="${pIn.toFixed(3)}" transform="translate(960, ${pyrY.toFixed(1)}) rotate(${rot.toFixed(1)})">
+          <polygon points="-210,165 210,165 44,-165 -44,-165" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="4"/>
+          <line x1="-210" y1="165" x2="0" y2="205" stroke="#7dd3fc" stroke-width="2.5"/>
+          <line x1="210"  y1="165" x2="0" y2="205" stroke="#7dd3fc" stroke-width="2.5"/>
+          <line x1="0"    y1="205" x2="0" y2="-165" stroke="#7dd3fc" stroke-width="2" stroke-opacity="0.65"/>
+          <line x1="-44"  y1="-165" x2="44" y2="-165" stroke="#fde047" stroke-width="4"/>
+        </g>
+      `;
+
+      // Ảnh hologram cọc Bạch Đằng lơ lửng bên trong kim tự tháp
+      if (pHolo > 0.01) {
+        const hy = 490 + Math.sin(lt * 2.8) * 7;
+        s += `
+          <g opacity="${(pHolo * glow).toFixed(3)}">
+            <circle cx="960" cy="${hy.toFixed(1)}" r="118" fill="url(#holo-glow)"/>
+            <!-- 3 cọc gỗ nhọn Bạch Đằng phát sáng cyan/vàng -->
+            <g transform="translate(960, ${hy.toFixed(1)})">
+              <polygon points="-36,68 -24,-34 -12,68" fill="#22d3ee" fill-opacity="0.7" stroke="#e0f2fe" stroke-width="2"/>
+              <polygon points="-14,76 0,-68 14,76"    fill="#f59e0b" fill-opacity="0.85" stroke="#fef08a" stroke-width="2.5"/>
+              <polygon points="12,68 24,-28 36,68"    fill="#22d3ee" fill-opacity="0.7" stroke="#e0f2fe" stroke-width="2"/>
+              <ellipse cx="0" cy="76" rx="58" ry="12" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+            </g>
+            <text x="1285" y="485" fill="#67e8f9" font-size="26" font-weight="800" font-family=${FONT}>← Ảnh cọc Bạch Đằng</text>
+            <text x="1285" y="518" fill="#67e8f9" font-size="24" font-weight="600" font-family=${FONT}>   lơ lửng trong mica</text>
+          </g>
+        `;
+      }
+    }
+    return s;
+  }
+
+  // CẢNH 13 · Bước 5/6 – Bố trí trong hộp · 16 giây (t: 198..214)
+  function canh13_Buoc5_BoTriHop(lt) {
+    const pBox  = easeOut(prog(lt, 0.2, 1.0));
+    const pRc   = easeOut(prog(lt, 1.5, 1.0));
+    const pHdmi0 = easeInOut(prog(lt, 7.6, 2.5));
+    const pHdmi1 = easeInOut(prog(lt, 10.2, 2.5));
+    const fanDeg = (lt * 220) % 360;
+
+    let s = '';
+    // Mặt cắt Hộp HistoBox bên trái
+    s += `
+      <g opacity="${pBox.toFixed(3)}">
+        <!-- Khung vỏ hộp tổng thể -->
+        <rect x="210" y="150" width="950" height="690" rx="22" fill="#0b1222" stroke="#475569" stroke-width="5"/>
+
+        <!-- Tầng trên: buồng tối hologram -->
+        <rect x="216" y="156" width="938" height="44" rx="10" fill="#020617" stroke="#334155" stroke-width="2"/>
+        <text x="685" y="187" text-anchor="middle" fill="#cbd5e1" font-size="22" font-weight="800" font-family=${FONT}>Mái che đen trên cùng</text>
+
+        <!-- Kim tự tháp mica -->
+        <polygon points="510,232 860,232 728,488 642,488" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="3.5"/>
+        <text x="685" y="365" text-anchor="middle" fill="#bae6fd" font-size="24" font-weight="800" font-family=${FONT}>Kim tự tháp mica</text>
+
+        <!-- Màn hình nằm ngửa ngăn giữa -->
+        <rect x="236" y="492" width="898" height="32" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="3.5"/>
+        <text x="685" y="515" text-anchor="middle" fill="#7dd3fc" font-size="21" font-weight="800" font-family=${FONT}>Màn hình nằm ngửa (?mode=holo)</text>
+
+        <!-- Tầng dưới: Raspberry Pi có quạt -->
+        <rect x="470" y="575" width="270" height="122" rx="14" fill="#15803d" stroke="#86efac" stroke-width="3"/>
+        <text x="568" y="618" text-anchor="middle" fill="#ffffff" font-size="24" font-weight="800" font-family=${FONT}>Pi 4</text>
+        <text x="568" y="650" text-anchor="middle" fill="#bbf7d0" font-size="17" font-weight="600" font-family=${FONT}>HDMI0 · HDMI1</text>
+        <!-- Quạt tản nhiệt quay đều -->
+        <g transform="translate(682, 636) rotate(${fanDeg.toFixed(1)})">
+          <circle cx="0" cy="0" r="32" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5"/>
+          <path d="M -4 -24 L 4 -24 L 8 0 L -8 0 Z" fill="#38bdf8"/>
+          <path d="M -4 24 L 4 24 L 8 0 L -8 0 Z" fill="#38bdf8"/>
+          <path d="M -24 -4 L -24 4 L 0 8 L 0 -8 Z" fill="#38bdf8"/>
+          <path d="M 24 -4 L 24 4 L 0 8 L 0 -8 Z" fill="#38bdf8"/>
+          <circle cx="0" cy="0" r="6" fill="#e2e8f0"/>
+        </g>
+
+        <!-- Loa mini -->
+        <rect x="815" y="585" width="135" height="106" rx="14" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+        <circle cx="882" cy="638" r="30" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+        <circle cx="882" cy="638" r="10" fill="#38bdf8"/>
+        <text x="882" y="718" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="700" font-family=${FONT}>Loa mini</text>
+
+        <!-- Mặt trước: LED và 3 nút A, B, C -->
+        <rect x="520" y="758" width="600" height="62" rx="12" fill="#131f38" stroke="#334155" stroke-width="2"/>
+        <circle cx="578" cy="789" r="14" fill="#22c55e" stroke="#bbf7d0" stroke-width="2.5"/>
+        <text x="630" y="797" fill="#86efac" font-size="21" font-weight="800" font-family=${FONT}>LED</text>
+        <circle cx="820" cy="789" r="20" fill="#facc15"/><text x="820" y="796" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="800" font-family=${FONT}>A</text>
+        <circle cx="882" cy="789" r="20" fill="#22c55e"/><text x="882" y="796" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="800" font-family=${FONT}>B</text>
+        <circle cx="944" cy="789" r="20" fill="#38bdf8"/><text x="944" y="796" text-anchor="middle" fill="#0f172a" font-size="20" font-weight="800" font-family=${FONT}>C</text>
+        <text x="1040" y="796" text-anchor="middle" fill="#94a3b8" font-size="19" font-weight="700" font-family=${FONT}>Mặt trước</text>
+      </g>
+    `;
+
+    // Khe thẻ bên trái + RC522 dán ngay dưới khe
+    s += `
+      <g opacity="${pRc.toFixed(3)}">
+        <rect x="76" y="726" width="170" height="32" rx="6" fill="#f59e0b"/>
+        <text x="160" y="749" text-anchor="middle" fill="#0f172a" font-size="19" font-weight="800" font-family=${FONT}>Khe thẻ ▶</text>
+        <rect x="242" y="762" width="212" height="58" rx="10" fill="#1d4ed8" stroke="#93c5fd" stroke-width="3"/>
+        <text x="348" y="798" text-anchor="middle" fill="#ffffff" font-size="21" font-weight="800" font-family=${FONT}>RC522 (hướng lên)</text>
+        <text x="116" y="794" text-anchor="middle" fill="#fdba74" font-size="16" font-weight="700" font-family=${FONT}>Không để kim loại</text>
+        <text x="116" y="816" text-anchor="middle" fill="#fdba74" font-size="16" font-weight="700" font-family=${FONT}>đè lên RC522</text>
+      </g>
+    `;
+
+    // Hai cáp HDMI: HDMI 0 (sát USB-C) -> màn hình nằm ngửa; HDMI 1 -> máy chiếu bên ngoài
+    s += drawWire('M 540 575 L 540 548 L 430 548 L 430 524', WIRE.cyan, pHdmi0, 7);
+    if (pHdmi0 > 0.4) {
+      s += `
+        <rect x="245" y="546" width="190" height="44" rx="10" fill="#083344" stroke="#22d3ee" stroke-width="2.5"/>
+        <text x="340" y="575" text-anchor="middle" fill="#67e8f9" font-size="19" font-weight="800" font-family=${FONT}>HDMI 0 (sát nguồn)</text>
+      `;
+    }
+
+    s += drawWire('M 640 697 L 640 732 L 1255 732 L 1255 460 L 1385 460', WIRE.yellow, pHdmi1, 7);
+
+    // Biểu tượng máy chiếu bên ngoài hộp (bên phải)
+    s += `
+      <g opacity="${easeOut(prog(lt, 7.2, 0.8)).toFixed(3)}" transform="translate(1385, 360)">
+        <rect width="450" height="230" rx="22" fill="#131f38" stroke="#f59e0b" stroke-width="3.5"/>
+        <!-- Hình máy chiếu đơn giản -->
+        <rect x="65" y="52" width="170" height="92" rx="14" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
+        <circle cx="192" cy="98" r="24" fill="#0f172a" stroke="#facc15" stroke-width="4"/>
+        <polygon points="235,80 390,32 390,164 235,116" fill="#f59e0b" fill-opacity="0.18"/>
+        <text x="225" y="182" text-anchor="middle" fill="#ffffff" font-size="26" font-weight="800" font-family=${FONT}>Máy chiếu (?mode=screen)</text>
+        <text x="225" y="212" text-anchor="middle" fill="#fde047" font-size="20" font-weight="700" font-family=${FONT}>Nhận tín hiệu từ HDMI 1</text>
+      </g>
+    `;
+    return s;
+  }
+
+  // CẢNH 14 · Bước 6/6 – Chạy và nghiệm thu · 16 giây (t: 214..230)
+  function canh14_Buoc6_NghiemThu(lt) {
+    const pCmd = prog(lt, 0.3, 2.0);
+    const checks = [
+      { text: 'Cắm thẻ: đèn xanh lá + 1 bíp',                  at: 3.2 },
+      { text: 'Rút thẻ: về màn chờ ≤ 0,6 giây',                at: 5.4 },
+      { text: 'Để yên 5 phút không báo rút',                   at: 7.6 },
+      { text: 'Đúng: xanh + 2 bíp · Sai: đỏ + bíp dài',        at: 9.8 },
+      { text: 'Bật máy ≤ 60 giây hai màn hình đúng chế độ',    at: 12.0 }
+    ];
+
+    let s = '';
+    // Bên trái: Terminal chạy reader_service.py + 2 chế độ màn hình
+    s += drawTerminalFrame(86, 160, 780, 410, 'pi@histobox: ~/histobox');
+    s += `<text x="122" y="254" fill="#4ade80" font-size="25" font-weight="700" font-family=${MONO}>$ ${typeText('python3 pi/reader_service.py', pCmd)}</text>`;
+    if (lt >= 2.5) {
+      s += `
+        <text x="122" y="314" fill="#7dd3fc" font-size="22" font-family=${MONO}>[HTTP] http://localhost:8000</text>
+        <text x="122" y="356" fill="#7dd3fc" font-size="22" font-family=${MONO}>[WS]   ws://localhost:8765</text>
+        <text x="122" y="398" fill="#4ade80" font-size="22" font-family=${MONO}>[RC522] Sẵn sàng đọc thẻ...</text>
+        <text x="122" y="446" fill="#fde68a" font-size="22" font-family=${MONO}>[GPIO] LED · Còi · Nút A/B/C OK</text>
+      `;
+    }
+
+    // 2 thẻ mô phỏng 2 màn hình đang chạy
+    const pDual = easeOut(prog(lt, 2.8, 0.8));
+    s += `
+      <g opacity="${pDual.toFixed(3)}">
+        <rect x="86" y="600" width="376" height="236" rx="18" fill="#131f38" stroke="#f59e0b" stroke-width="3"/>
+        <text x="274" y="650" text-anchor="middle" fill="#fde68a" font-size="24" font-weight="800" font-family=${FONT}>HDMI 1 · Máy chiếu</text>
+        <rect x="124" y="676" width="300" height="58" rx="10" fill="#0b1222" stroke="#334155" stroke-width="2"/>
+        <text x="274" y="714" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700" font-family=${MONO}>?mode=screen</text>
+        <text x="274" y="786" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family=${FONT}>3D · Thuyết minh · Câu hỏi</text>
+
+        <rect x="490" y="600" width="376" height="236" rx="18" fill="#131f38" stroke="#38bdf8" stroke-width="3"/>
+        <text x="678" y="650" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="800" font-family=${FONT}>HDMI 0 · Màn hologram</text>
+        <rect x="528" y="676" width="300" height="58" rx="10" fill="#0b1222" stroke="#334155" stroke-width="2"/>
+        <text x="678" y="714" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700" font-family=${MONO}>?mode=holo</text>
+        <text x="678" y="786" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family=${FONT}>4 góc nhìn hướng tâm</text>
+      </g>
+    `;
+
+    // Bên phải: Danh sách nghiệm thu lần lượt được tích xanh
+    s += `<rect x="920" y="160" width="920" height="676" rx="24" fill="#131f38" stroke="#24324f" stroke-width="3"/>`;
+    s += `<text x="964" y="222" fill="#ffffff" font-size="32" font-weight="800" font-family=${FONT}>Bảng kiểm tra nghiệm thu</text>`;
+    s += `<text x="964" y="258" fill="#94a3b8" font-size="21" font-weight="600" font-family=${FONT}>Ghi kết quả thực tế vào HANDOFF-LOG.md</text>`;
+
+    checks.forEach((ck, i) => {
+      const y = 294 + i * 102;
+      const done = lt >= ck.at;
+      const pTick = easeOut(prog(lt, ck.at, 0.45));
+      s += `
+        <rect x="956" y="${y}" width="848" height="84" rx="16"
+              fill="${done ? '#052e16' : '#0b1222'}"
+              stroke="${done ? '#22c55e' : '#24324f'}" stroke-width="${done ? 3 : 2}"/>
+        <circle cx="1008" cy="${y + 42}" r="22" fill="${done ? '#22c55e' : '#1e293b'}" stroke="${done ? '#86efac' : '#475569'}" stroke-width="2.5"/>
+        ${done ? `<path d="M 998 ${y + 42} L 1005 ${y + 50} L 1020 ${y + 34}" fill="none" stroke="#052e16"
+                        stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="${pTick.toFixed(2)}"/>` : ''}
+        <text x="1052" y="${y + 51}" fill="${done ? '#f0fdf4' : '#94a3b8'}" font-size="26" font-weight="700" font-family=${FONT}>${ck.text}</text>
+      `;
+    });
+
+    return s;
+  }
+
+  // CẢNH 15 · Kết · 8 giây (t: 230..238)
+  function canh15_Ket(lt) {
+    const p1 = easeOut(prog(lt, 0.2, 1.0));
+    const p2 = easeOut(prog(lt, 1.0, 1.0));
+    const p3 = easeOut(prog(lt, 1.8, 1.0));
+    const glow = 0.78 + 0.22 * Math.sin(lt * 2.4);
+
+    return `
+      <g>
+        <circle cx="960" cy="430" r="390" fill="url(#holo-glow)" opacity="${(p1 * glow * 0.75).toFixed(3)}"/>
+
+        <!-- Biểu tượng kim tự tháp + Logo HistoBox -->
+        <g opacity="${p1.toFixed(3)}" transform="translate(960, 275)">
+          <polygon points="-76,-48 76,-48 20,58 -20,58" fill="url(#mica-grad)" stroke="#38bdf8" stroke-width="3.5"/>
+          <circle cx="0" cy="-2" r="10" fill="#fde047" opacity="${glow.toFixed(2)}"/>
+          <text x="0" y="175" text-anchor="middle" fill="#ffffff" font-size="108" font-weight="800" letter-spacing="-2" font-family=${FONT}>
+            Histo<tspan fill="#f59e0b">Box</tspan>
+          </text>
+        </g>
+
+        <!-- Dòng đường dẫn tài liệu chi tiết -->
+        <g opacity="${p2.toFixed(3)}">
+          <rect x="520" y="530" width="880" height="78" rx="18" fill="#131f38" stroke="#38bdf8" stroke-width="2.5"/>
+          <text x="960" y="581" text-anchor="middle" fill="#e0f2fe" font-size="32" font-weight="700" font-family=${MONO}>
+            Chi tiết: docs/07-lap-rap-phan-cung.md
+          </text>
+        </g>
+
+        <!-- Dòng ghi chú trung thực tình trạng thử nghiệm -->
+        <g opacity="${p3.toFixed(3)}">
+          <text x="960" y="688" text-anchor="middle" fill="#94a3b8" font-size="26" font-weight="600" font-family=${FONT}>
+            Video hoạt hình minh họa · sơ đồ chưa lắp thử trên thiết bị thật
+          </text>
+        </g>
+      </g>
+    `;
+  }
+
+  /* =========================================================================
+   * 4. BẢNG KỊCH BẢN 15 CẢNH & MỐC PHỤ ĐỀ (tổng đúng 238 giây)
+   * ========================================================================= */
+  const SCENES = [
+    {
+      id: 1, start: 0, dur: 6, title: '', step: '',
+      draw: canh01_MoDau,
+      subs: [
+        [0, 'Video này hướng dẫn lắp Hộp HistoBox từng bước. Lắp xong phần nào, thử ngay phần đó.']
+      ]
+    },
+    {
+      id: 2, start: 6, dur: 16, title: 'An toàn – đọc trước khi lắp', step: '',
+      draw: canh02_AnToan,
+      subs: [
+        [0,  'Quy tắc 1: rút nguồn Pi trước khi cắm hoặc rút bất kỳ dây nào.'],
+        [5,  'Quy tắc 2: đầu đọc RC522 chỉ dùng 3,3 V, cắm 5 V là hỏng.'],
+        [10, 'Quy tắc 3: không bao giờ nối chân 5 V vào chân GPIO. Dò dây hai lần trước khi cắm điện.']
+      ]
+    },
+    {
+      id: 3, start: 22, dur: 14, title: 'Danh sách linh kiện', step: '',
+      draw: canh03_LinhKien,
+      subs: [
+        [0, 'Chuẩn bị linh kiện theo danh sách trong file docs/07.'],
+        [7, 'Lưu ý: mua RC522 loại 13,56 MHz, còi loại chủ động, và thêm một điện trở 1 kΩ cho transistor.']
+      ]
+    },
+    {
+      id: 4, start: 36, dur: 14, title: 'Tìm chân số 1 trên Raspberry Pi', step: '',
+      draw: canh04_TimChan1,
+      subs: [
+        [0, 'Cầm Pi sao cho hàng chân ở mép trên, cổng USB quay sang phải.'],
+        [6, 'Chân 1 ở góc trái hàng dưới. Hàng dưới là chân lẻ, hàng trên là chân chẵn.']
+      ]
+    },
+    {
+      id: 5, start: 50, dur: 14, title: 'Cài thẻ nhớ, bật SPI', step: 'Bước 1/6',
+      draw: canh05_Buoc1_CaiSPI,
+      subs: [
+        [0,  'Cài Raspberry Pi OS 64-bit, tên người dùng pi.'],
+        [5,  'Chạy raspi-config, bật SPI và chọn giao diện X11, rồi khởi động lại.'],
+        [10, 'Thấy /dev/spidev0.0 là đã bật SPI thành công.']
+      ]
+    },
+    {
+      id: 6, start: 64, dur: 36, title: 'Nối đầu đọc RC522', step: 'Bước 2/6',
+      draw: canh06_Buoc2_NoiRC522,
+      subs: [
+        [0,  'Hàn hàng chân vào RC522, rồi nối 7 dây sang Pi. Chân IRQ để trống.'],
+        [6,  'SDA vào chân 24, SCK vào chân 23.'],
+        [14, 'MOSI vào chân 19, MISO vào chân 21, RST vào chân 22.'],
+        [26, 'GND vào chân 6. Cuối cùng 3.3V vào chân 1, tuyệt đối không dùng 5 V.']
+      ]
+    },
+    {
+      id: 7, start: 100, dur: 12, title: 'Thử đầu đọc RC522', step: '',
+      draw: canh07_ThuDauDoc,
+      subs: [
+        [0, 'Chạy reader_service.py với tham số --register.'],
+        [5, 'Đặt chip sát mặt RC522, cách tối đa 2 cm. Mỗi lần đặt phải in ra đúng một mã.']
+      ]
+    },
+    {
+      id: 8, start: 112, dur: 16, title: 'Đăng ký thẻ vào cards_map.json', step: 'Bước 3/6',
+      draw: canh08_Buoc3_DangKyThe,
+      subs: [
+        [0,  'Dán chip vào thẻ đã in, cùng một vị trí trên mọi thẻ.'],
+        [5,  'Đặt từng thẻ, chép mã in ra vào pi/cards_map.json.'],
+        [11, 'Kiểm tra không có hai thẻ trùng mã. Trùng thì thay chip dự phòng. Chưa khóa chip bằng NFC Tools.']
+      ]
+    },
+    {
+      id: 9, start: 128, dur: 18, title: 'Đèn LED RGB (chung cực âm)', step: 'Bước 4/6',
+      draw: canh09_Buoc4_LED,
+      subs: [
+        [0,  'Chân dài nhất của LED là chân chung, nối vào GND chân 39.'],
+        [6,  'Mỗi màu đi qua một điện trở 220 Ω: đỏ chân 29, xanh lá chân 31, xanh dương chân 37.'],
+        [13, 'Nếu LED loại chung cực dương: chân dài nối 3,3 V và sửa LED_COMMON_ANODE = True.']
+      ]
+    },
+    {
+      id: 10, start: 146, dur: 20, title: 'Còi chủ động qua transistor S8050', step: 'Bước 4/6',
+      draw: canh10_Buoc4_Coi,
+      subs: [
+        [0,  'Chân GPIO không đủ dòng cho còi, nên dùng transistor S8050 làm công tắc.'],
+        [7,  '5 V chân 2 vào cực dương còi. Cực âm còi vào chân C. Chân 16 qua điện trở 1 kΩ vào chân B. Chân E vào GND chân 20.'],
+        [15, 'Thứ tự chân thường là E–B–C, nhưng hãy tra bảng dữ liệu của đúng mã in trên thân.']
+      ]
+    },
+    {
+      id: 11, start: 166, dur: 12, title: 'Ba nút nhấn A, B, C', step: 'Bước 4/6',
+      draw: canh11_Buoc4_Nut,
+      subs: [
+        [0, 'Nút A vào chân 11, B vào chân 13, C vào chân 15. Chân còn lại của cả ba nối chung vào GND chân 14.'],
+        [7, 'Không cần điện trở. Chạy đoạn lệnh thử trong docs/07, mục 6.4.']
+      ]
+    },
+    {
+      id: 12, start: 178, dur: 20, title: 'Kim tự tháp mica hologram', step: 'Bước 5/6',
+      draw: canh12_Buoc5_Mica,
+      subs: [
+        [0,  'Cắt 4 tấm mica hình thang: cạnh lớn 21 cm, cạnh nhỏ 3,5 cm, cao 14,85 cm.'],
+        [7,  'Ghép thành kim tự tháp, úp ngược: đầu nhỏ chạm đúng tâm màn hình.'],
+        [14, 'Che mái đen phía trên. Phòng càng tối, hologram càng rõ.']
+      ]
+    },
+    {
+      id: 13, start: 198, dur: 16, title: 'Bố trí linh kiện trong hộp', step: 'Bước 5/6',
+      draw: canh13_Buoc5_BoTriHop,
+      subs: [
+        [0, 'RC522 dán ngay dưới khe thẻ, mặt ăng-ten hướng lên. Không để kim loại đè lên.'],
+        [8, 'HDMI 0 sát cổng nguồn ra màn hình hologram, HDMI 1 ra máy chiếu.']
+      ]
+    },
+    {
+      id: 14, start: 214, dur: 16, title: 'Chạy toàn bộ & nghiệm thu', step: 'Bước 6/6',
+      draw: canh14_Buoc6_NghiemThu,
+      subs: [
+        [0, 'Chạy dịch vụ đọc thẻ và mở 2 màn hình: mode=screen và mode=holo.'],
+        [8, 'Kiểm tra theo bảng nghiệm thu, ghi kết quả vào HANDOFF-LOG.md.']
+      ]
+    },
+    {
+      id: 15, start: 230, dur: 8, title: '', step: '',
+      draw: canh15_Ket,
+      subs: [
+        [0, 'Chúc các bạn lắp ráp thành công! Gặp lỗi, xem bảng lỗi hay gặp ở cuối file docs/07.']
+      ]
+    }
+  ];
+
+  /* =========================================================================
+   * 5. HÀM RENDER THUẦN TÚY THEO BIẾN THỜI GIAN t & VÒNG LẶP TỰ CHẠY
+   * ========================================================================= */
+  const elStage = document.getElementById('stage');
+  const elSvg = document.getElementById('canvas-svg');
+  const elTitle = document.getElementById('scene-title');
+  const elTitleText = document.getElementById('scene-title-text');
+  const elStep = document.getElementById('step-badge');
+  const elSub = document.getElementById('subtitle');
+  const elProgress = document.getElementById('progress-fill');
+
+  // Co giãn sân khấu 1920x1080 vừa khít cửa sổ, giữ nguyên tỉ lệ 16:9
+  function fitStage() {
+    const sx = window.innerWidth / 1920;
+    const sy = window.innerHeight / 1080;
+    const scale = Math.min(sx, sy);
+    elStage.style.transform = `scale(${scale})`;
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // Tìm cảnh tương ứng với thời điểm t (giây)
+  function findScene(t) {
+    for (let i = SCENES.length - 1; i >= 0; i--) {
+      if (t >= SCENES[i].start) return SCENES[i];
+    }
+    return SCENES[0];
+  }
+
+  // Lấy dòng phụ đề đúng mốc giây trong cảnh
+  function findSubtitle(scene, lt) {
+    let text = scene.subs[0][1];
+    for (let i = 0; i < scene.subs.length; i++) {
+      if (lt >= scene.subs[i][0]) text = scene.subs[i][1];
+    }
+    return text;
+  }
+
+  // Hàm vẽ thuần: toàn bộ khung hình được tính hoàn toàn từ t (0..238)
+  function render(rawT) {
+    const t = clamp(Number(rawT) || 0, 0, DURATION);
+    const scene = findScene(t);
+    const lt = clamp(t - scene.start, 0, scene.dur);
+
+    // Cập nhật tiêu đề cảnh
+    if (scene.title) {
+      elTitle.hidden = false;
+      elTitleText.textContent = scene.title;
+    } else {
+      elTitle.hidden = true;
+    }
+
+    // Cập nhật nhãn "Bước x/6" ở góc trên phải
+    if (scene.step) {
+      elStep.hidden = false;
+      elStep.textContent = scene.step;
+    } else {
+      elStep.hidden = true;
+    }
+
+    // Cập nhật phụ đề & thanh tiến độ
+    elSub.textContent = findSubtitle(scene, lt);
+    elProgress.style.width = `${(t / DURATION) * 100}%`;
+
+    // Vẽ toàn bộ hình SVG của cảnh hiện tại
+    elSvg.innerHTML = drawBackdropGrid() + scene.draw(lt);
+
+    // Đánh dấu hoàn tất khi đạt hết thời lượng 238 giây
+    if (t >= DURATION) {
+      window.__videoDone = true;
+    }
+  }
+  window.render = render;
+
+  // Đọc tham số URL ?t=<giây> để bắt đầu từ mốc bất kỳ
+  const params = new URLSearchParams(window.location.search);
+  const parsedOffset = parseFloat(params.get('t'));
+  const offset = Number.isFinite(parsedOffset) ? clamp(parsedOffset, 0, DURATION) : 0;
+  const startStamp = performance.now();
+
+  // Vẽ ngay khung đầu tiên và tự động chạy không cần bấm
+  render(offset);
+
+  function tick(now) {
+    const t = (now - startStamp) / 1000 + offset;
+    if (t >= DURATION) {
+      render(DURATION);
+      window.__videoDone = true;
+      return; // Giữ nguyên khung hình cuối
+    }
+    render(t);
+    requestAnimationFrame(tick);
+  }
+  if (offset < DURATION) {
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

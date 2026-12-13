@@ -93,6 +93,8 @@ h1 { font-size: clamp(30px, 3.4vw, 52px); line-height: 1.08; letter-spacing: -.0
 .sim h3 { margin: 0 0 8px; font-size: 16px; }
 .sim-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
 .sim-row button { padding: 6px 12px; min-height: 36px; }
+.sim-card-btn { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px !important; }
+.sim-card-btn img { width: 32px; height: 45px; object-fit: cover; border-radius: 4px; border: 1px solid var(--gold); }
 .sim a { color: var(--cyan); }
 .sim select, .sim input { font: inherit; background: #0c162b; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; margin-left: 6px; }
 .sim-meta label { display: flex; align-items: center; flex: 1 1 180px; }

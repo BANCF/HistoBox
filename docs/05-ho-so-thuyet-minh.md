@@ -24,7 +24,7 @@ Cấu trúc theo Phụ lục 01: bìa · trang 1 thành viên (vai trò, phần 
 2. **Vấn đề và khách hàng** (3–5 dòng): học sinh THCS thấy Lịch sử khô, khó nhớ mốc thời gian, khó hình dung nhân vật, sự kiện, di tích; giáo viên thiếu học liệu trực quan giá rẻ. Khách hàng: trường THCS, gia đình, khu di tích.
 3. **Giải pháp và khác biệt** (3–5 dòng): thẻ lịch sử gắn chip; cắm vào hộp HistoBox là mô hình 3D hiện thành hologram, giọng học sinh kể chuyện, rồi ra câu hỏi; luật "Bộ ba lịch sử" nối nhân vật, sự kiện, di tích; ở nhà chạm thẻ bằng điện thoại, không cài gì.
 4. **Mức độ hoàn thiện**: đánh dấu "prototype / sản phẩm thử nghiệm"; sau 22/12 ghi thêm "đã thử với học sinh lớp 7".
-5. **Công nghệ cốt lõi**: chip NFC NTAG213, Raspberry Pi + đầu đọc RC522, Web App chạy trên trình duyệt, mô hình 3D, ảo ảnh Pepper's ghost (hologram mô phỏng), gói thẻ có trích nguồn.
+5. **Công nghệ cốt lõi**: chip NFC NTAG215, Raspberry Pi + đầu đọc RC522, Web App chạy trên trình duyệt, mô hình 3D, ảo ảnh Pepper's ghost (hologram mô phỏng), gói thẻ có trích nguồn.
 6. **Tác động và nhân rộng**: học sinh hứng thú, nhớ lâu hơn (số liệu thử nghiệm); giáo dục di sản địa phương; hộp khoảng 3 triệu, bản điện thoại gần như miễn phí; thêm gói thẻ mới theo bài, lớp, địa phương.
 
 ### Mô hình kinh doanh Canvas (gợi ý)

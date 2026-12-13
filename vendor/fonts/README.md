@@ -16,3 +16,20 @@ Bộ phông **Be Vietnam Pro** phục vụ hiển thị tiếng Việt có dấu
 | `BeVietnamPro-ExtraBold.woff2` | 800 (rất đậm) | WOFF2 | 41.312 byte (~40,3 KB) |
 | `fonts.css` | Khai báo `@font-face` dùng đường dẫn tương đối | CSS | — |
 | `OFL.txt` | Giấy phép gốc SIL OFL 1.1 | Văn bản | 4.397 byte |
+
+# Phông chữ Noto Serif (chữ có chân cho thẻ in)
+
+Dùng cho tên triều đại, tên thẻ và đoạn mô tả nghiêng trên thẻ in (`tools/card-studio.html`), theo `docs/02` mục 4b.
+
+- **Nguồn tải:** <https://github.com/google/fonts/tree/main/ofl/notoserif> (kho phông chính thức của Google Fonts, tải ngày 12/12/2026)
+- **Tác giả:** The Noto Project Authors (<https://github.com/notofonts/latin-greek-cyrillic>)
+- **Giấy phép:** SIL Open Font License, Version 1.1 (toàn văn trong [OFL-NotoSerif.txt](./OFL-NotoSerif.txt))
+
+| File | Nội dung | Định dạng | Dung lượng |
+|---|---|---|---|
+| `NotoSerif-Variable.ttf` | Chữ đứng, mọi độ đậm 100–900 | TTF biến thiên | 1.887.192 byte (~1,8 MB) |
+| `NotoSerif-Italic-Variable.ttf` | Chữ nghiêng, mọi độ đậm 100–900 | TTF biến thiên | 2.448.496 byte (~2,3 MB) |
+| `OFL-NotoSerif.txt` | Giấy phép gốc SIL OFL 1.1 | Văn bản | 4.396 byte |
+
+Web App (`index.html`) có nạp `fonts.css` nhưng không dùng Noto Serif nên trình duyệt không tải 2 file này; Pi không bị chậm thêm.
+

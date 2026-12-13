@@ -115,3 +115,174 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - Giải thích cho học sinh (3–5 câu, để HS4 hiểu và trình bày): Mô hình 3D tải từ mạng hoặc quét thật thường nặng hàng chục MB và có hàng trăm nghìn tam giác, khiến máy tính nhỏ Raspberry Pi 4 tải chậm hoặc giật hình. Công cụ `tools/optimize-model.sh` tự động gộp phần trùng, giảm số tam giác xuống dưới 45 nghìn, thu nhỏ ảnh bề mặt tối đa 1024 px rồi nén hình học bằng chuẩn Meshopt để file gọn nhẹ hơn nhiều. Khi mở trang web, bộ giải nén `meshopt_decoder.module.js` đặt sẵn trong thư mục `vendor/` giúp Three.js mở file `.glb` ngay cả khi không có Internet. Ngoài ra, mỗi thẻ có thêm tùy chọn `holo_scale` để phóng to hoặc thu nhỏ mô hình cho vừa đẹp bên trong kim tự tháp mica.
 - Việc tiếp theo / cần ai làm gì: Thầy Bằng tải file Cọc Bạch Đằng từ Sketchfab, chạy `tools/optimize-model.sh`, điền `model` + `credit` vào `TRAN-SK01`, đo FPS thực tế trên Raspberry Pi 4 khi có máy, rồi duyệt gộp nhánh `viec/T04-mo-hinh-3d`.
 - Nhận xét của thầy Bằng:
+
+---
+
+## 10/12/2026 · Thẻ & Mô phỏng · Công cụ tạo thẻ offline, quy chuẩn thẻ & mô phỏng cắm thẻ Sát Thát · Antigravity
+- Trạng thái: Chờ duyệt
+- Đã làm:
+  1. **Xử lý phôi thẻ 300 DPI & tài nguyên Sát Thát (`assets/img/`):** làm sạch vết vá nền giấy dó trên phôi `front-frame-69x94mm.png`, chép `back-69x94mm.png`, tách tranh `sat-that-art.png`, `hung-vuong-art.png`, tách chữ thư pháp `殺韃` phát sáng nền trong suốt `sat-that-holo.png` cho chiếu Hologram, và xuất thẻ thành phẩm `assets/img/cards/TRAN-SK02.png`, `VL-NV01.png`, `back.png`; đóng gói thêm `tools/card-kit-assets.js` để mở thẳng qua `file://` không bị chặn CORS khi xuất ảnh.
+  2. **Bộ sinh mã QR offline (`vendor/qrcode/qrcode-gen.js`, MIT):** chuẩn ISO/IEC 18004 (Byte UTF-8, Reed-Solomon GF(256) đã đối chiếu đúng test vector chuẩn, 8 mặt nạ tối ưu, vẽ canvas và xuất SVG).
+  3. **Xưởng tạo thẻ & dàn trang in A4 không mạng (`tools/card-studio.html`):** đọc `data/*.json` hoặc bộ 5 thẻ mẫu sẵn; tách 3 biểu tượng riêng cho `NV`/`SK`/`DT`; đồng bộ mã `card_id` góc phải dưới; tự sinh mã QR thật góc trái dưới; hỗ trợ tải ảnh minh họa hoặc tự gõ thư pháp; xuất từng thẻ PNG 300 DPI (`69×94 mm` tràn lề hoặc `63×88 mm` bo góc) và dàn trang **A4 (3×3 = 9 thẻ/trang)** có vạch cắt, mặt sau đảo cột khớp in 2 mặt.
+  4. **Cập nhật quy chuẩn thiết kế thẻ & trường dữ liệu:** bổ sung mục **4b** và các trường tùy chọn (`era`, `century`, `seal`, `teaser`, `art_image`, `card_image`, `holo_image`) vào `docs/02-dac-ta-he-thong.md` (cập nhật vị trí QR lên mặt trước); mở rộng `tools/validate_pack.py` kiểm tra các trường mới; thêm metadata in thẻ vào `data/tran.json` (không sửa nội dung lịch sử) và tạo gói trình diễn `data/demo-satthat.json`.
+  5. **Hỗ trợ chiếu ảnh Hologram 2D & mô phỏng cắm thẻ thật Sát Thát:** nâng cấp `js/scene.js` tự chiếu `holo_image` / `art_image` thành tấm hologram phát sáng quay 360° kèm vòng đế trên cả 3 chế độ (`screen`, `holo`, `phone`); hiện ảnh thẻ thật trong bảng giả lập `#sim` (`js/app.js`, `css/app.css`, `index.html`); tạo trang mô phỏng độc lập offline `tools/demo-cam-the.html` cho phép kéo thả/cắm thẻ thật Sát Thát vào khe RC522, bật LED + tiếng bíp, chiếu chữ `殺韃` nổi trong kim tự tháp mica và mở chế độ **Chiếu 4 mặt thật (Pepper's Ghost)** toàn màn hình.
+- File đã sửa / thêm mới: `vendor/qrcode/qrcode-gen.js`, `vendor/qrcode/LICENSE.txt`, `assets/img/card-kit/*`, `assets/img/art/*`, `assets/img/cards/*`, `tools/card-kit-assets.js`, `tools/card-studio.html`, `tools/demo-cam-the.html`, `tools/validate_pack.py`, `tools/README.md`, `docs/02-dac-ta-he-thong.md`, `data/tran.json`, `data/demo-satthat.json`, `js/scene.js`, `js/app.js`, `index.html`, `css/app.css`, `AI-LOG.md`, `HANDOFF-LOG.md`.
+- Cách kiểm tra (thầy Bằng làm theo):
+  1. Nháy đúp mở thẳng `tools/card-studio.html` (không cần mạng/server): thử chọn thẻ `Sát Thát`, đổi chữ/URL gốc, mở `data/tran.json`, bấm tải ảnh thẻ 300 DPI và xuất trang A4 mặt trước / mặt sau.
+  2. Nháy đúp mở thẳng `tools/demo-cam-the.html`: kéo thả (hoặc bấm nút) cắm thẻ **Sát Thát** vào khe HistoBox → kiểm tra thẻ chìm 1/3 vào khe, LED chuyển xanh lá + tiếng bíp, chữ `殺韃` phát sáng trong kim tự tháp, bấm **Sang câu hỏi** rồi nhấn nút **B** trên thân hộp, bấm **Chiếu 4 mặt thật** để xem 4 ô lật gương.
+  3. Chạy `python tools/validate_pack.py data/tran.json` và `python tools/validate_pack.py data/demo-satthat.json` → cả hai báo `OK`.
+  4. Chạy `python -m http.server 8000` rồi mở `http://localhost:8000/?ws=off&pack=data/demo-satthat.json` và `http://localhost:8000/?mode=holo&ws=off&pack=data/demo-satthat.json&id=TRAN-SK02` để xem chiếu 3D/Hologram `殺韃` ngay trong Web App chính.
+- Đã thử (tự động bằng Playwright/Chromium, 0 lỗi console, 0 lỗi trang, 0 request mạng ngoài): `tools/card-studio.html` (`file://`, nạp `data/tran.json`, xuất PNG không dính lỗi CORS), `tools/demo-cam-the.html` (`file://`, cắm thẻ, trả lời đúng nút B, chiếu 4 mặt Pepper's Ghost), Web App chính (`screen` + `holo` với `data/demo-satthat.json`), và đối chiếu bộ sinh QR với test vector chuẩn ISO/IEC 18004 (Reed-Solomon + BCH Format Info).
+- Chưa thử trên thiết bị thật: in giấy A4 2 mặt thực tế tại tiệm in, quét QR trên thẻ in thật bằng camera điện thoại thật, đặt kim tự tháp mica thật lên màn hình và chạy trên Raspberry Pi 4 thật.
+- Giải thích cho học sinh (3–5 câu, để HS4 hiểu và trình bày): Thay vì ghép tay từng thẻ trên phần mềm thiết kế, công cụ `tools/card-studio.html` tự đọc danh sách thẻ từ file JSON, ghép ảnh vào phôi 300 DPI, tự sinh mã QR chuẩn ISO/IEC 18004 mà không cần mạng và sắp sẵn 9 thẻ lên trang A4 có vạch cắt. Khi một thẻ chưa có mô hình 3D `.glb`, chương trình `js/scene.js` vẫn có thể chiếu trực tiếp ảnh nền trong suốt (`holo_image`, như chữ Sát Thát `殺韃`) lên sân khấu 3D và 4 ô hologram lật gương. Ngoài ra, trang `tools/demo-cam-the.html` mô phỏng trực quan thao tác kéo thẻ thật cắm vào khe đọc RC522, bật đèn LED, còi bíp và chiếu chữ Sát Thát trong kim tự tháp mica để cả nhóm trình diễn và quay video dự thi ngay cả khi chưa có hộp phần cứng.
+- Việc tiếp theo / cần ai làm gì: Thầy Bằng kiểm tra trên trình duyệt và duyệt nhánh `viec/the-va-mo-phong-cam-the`; khi có danh sách 9 thẻ gói Trần (`T03`), nạp file JSON vào `tools/card-studio.html` để xuất bộ A4 đi in thử.
+- Nhận xét của thầy Bằng:
+
+## 11/12/2026 · Phần cứng · Hướng dẫn lắp ráp + video, tổng kết trạng thái · Claude + Antigravity
+- Trạng thái: Chờ duyệt (chưa commit, đang nằm chung nhánh `viec/the-va-mo-phong-cam-the` với việc "Thẻ & Mô phỏng" ở mục trên)
+- Đã làm:
+  1. `docs/07-lap-rap-phan-cung.md`: hướng dẫn lắp ráp từng bước cho thầy Bằng và HS3 – an toàn, danh sách linh kiện, bảng 40 chân Pi, nối RC522, đăng ký thẻ, LED RGB, còi qua S8050, 3 nút, kim tự tháp mica (hình thang 21 / 3,5 / cao 14,85 cm, úp ngược), bố trí hộp, chạy và nghiệm thu, bảng lỗi hay gặp. Sơ đồ chân khớp `pi/reader_service.py`.
+  2. Video `docs/video/huong-dan-lap-rap.mp4` (3 phút 59 giây, 1920×1080, H.264, 15 MB, chỉ phụ đề, không giọng): Claude viết kịch bản `docs/video/kich-ban-lap-rap.md` (15 cảnh); Antigravity dựng hoạt hình `docs/video/lap-rap.html` (HTML + SVG thuần, `?t=<giây>` để tua); Claude soát từng dây ở cuối các cảnh đấu dây và quay thành MP4 bằng Playwright + ffmpeg.
+  3. Cài thêm trên máy thầy: gói Python `imageio-ffmpeg` (có sẵn ffmpeg) để xuất MP4.
+  4. Chạy thử Web App với gói `data/demo-satthat.json` (màn chiếu + hologram `TRAN-SK02`): 0 lỗi console.
+- File đã thêm: `docs/07-lap-rap-phan-cung.md`, `docs/video/kich-ban-lap-rap.md`, `docs/video/lap-rap.html`, `docs/video/huong-dan-lap-rap.mp4`, `docs/video/_kiem-tra/` (ảnh tự kiểm tra của Antigravity, có thể xóa).
+- Cách kiểm tra (thầy Bằng làm theo): mở `docs/video/huong-dan-lap-rap.mp4`; đối chiếu bảng chân trong video với `docs/07` mục 2. Muốn sửa video: sửa `docs/video/lap-rap.html` rồi nhờ Claude quay lại.
+- Chưa thử trên thiết bị thật: toàn bộ hướng dẫn lắp ráp và video là theo thiết kế, CHƯA lắp thử. Thứ tự chân S8050 (E–B–C) phải tra bảng dữ liệu theo mã in trên thân. Điện trở 1 kΩ cho chân B là linh kiện mới bổ sung, chưa có trong bảng giá `docs/02` mục 6.
+- Giải thích cho học sinh: File docs/07 là "bản vẽ lắp ráp": mỗi dây từ module nào cắm vào chân số mấy của Pi, lắp xong phần nào thì chạy lệnh thử phần đó. Video minh họa lại đúng các bước ấy bằng hình động để cả nhóm xem trước khi cầm linh kiện thật. Số chân trong video và trong code phải giống hệt nhau; nếu đổi chân thì sửa cả ba nơi: code, docs/07 và trang lap-rap.html.
+
+## 12/12/2026 · Thẻ · Làm lại công cụ tạo thẻ cho thẻ PVC NTAG215 54 × 85,6 mm · Claude
+- Trạng thái: Chờ duyệt (chưa commit, nằm chung nhánh `viec/the-va-mo-phong-cam-the`)
+- Lý do: thầy Bằng đổi sang thẻ PVC NTAG215 cỡ thẻ ATM; bản cũ của `tools/card-studio.html` xuất khổ 63 × 88 mm, cắt mất viền hai bên, chữ mô tả không chân, QR nằm trong ô trắng và trỏ sai địa chỉ, khác thiết kế gốc (`satthat.png`, `hungvuong.png`).
+- Đã làm:
+  1. Viết lại toàn bộ phần vẽ thẻ trong `tools/card-studio.html` theo `docs/02` mục 4b: decal cắt 53 × 84,6 mm (626 × 999 px, bo góc R2,7), file in có tràn lề 1,5 mm = 56 × 87,6 mm (662 × 1035 px), dọc. Bố cục từ trên xuống: loại thẻ | "Chủ đề" | Thế kỷ → Triều đại → khung tranh + dấu → Tên thẻ → hoa sen → QR 14 mm in thẳng trên giấy + mô tả chữ có chân nghiêng → `card_id`.
+  2. Họa tiết cắt ghép từ phôi gốc 300 DPI, giữ đúng kích thước thật; viền rút ngắn bằng cách bỏ đúng số chu kỳ hoa văn (đo được 35 px ngang, 38 px dọc) nên không méo, không đứt. Mặt sau thu đều phần ruột, giữ đủ bản đồ, Hoàng Sa, Trường Sa.
+  3. Dàn A4 decal 3 × 3, ô cách nhau 4 mm, vạch cắt nằm ngoài tràn lề, mặt trước và mặt sau in 2 tờ riêng (bỏ lật gương). Đổi tên file xuất (`_MatTruoc_56x87.6mm_300DPI.png`, `_WebApp_53x84.6mm.png`, `HistoBox_MatSau_56x87.6mm_300DPI.png`). Công cụ báo cỡ chữ mô tả thực tế (pt).
+  4. Xuất lại `assets/img/cards/TRAN-SK02.png`, `VL-NV01.png`, `back.png` (626 × 999, QR trỏ `https://bancf.github.io/HistoBox/?id=...`), cập nhật 2 ảnh nhúng trong `tools/card-kit-assets.js`; `tools/demo-cam-the.html` đổi tỉ lệ thẻ và nhãn NTAG215.
+  5. Cập nhật `docs/02` mục 4b (662 × 1035 px, cỡ chữ, phông, cách ghép họa tiết) và `tools/README.md`.
+- Cách kiểm tra: mở `tools/card-studio.html` bằng trình duyệt; xem 5 thẻ mẫu và mặt sau; bấm "Xuất A4 Mặt trước", in thử 1 tờ giấy thường ở Actual size, đo đường cắt đúng 53 × 84,6 mm; đặt lên phôi PVC xem vừa chưa; quét QR bằng điện thoại.
+- Đã kiểm tra: Playwright, 0 lỗi console; kích thước file xuất đúng (662 × 1035, 626 × 999, A4 2480 × 3508); soi phóng to các chỗ ghép viền.
+- Bổ sung cùng ngày (thầy Bằng duyệt tải phông): thêm phông **Noto Serif** (bản biến thiên, chữ đứng + nghiêng, SIL OFL 1.1, tải từ `github.com/google/fonts/ofl/notoserif`) vào `vendor/fonts/` + khai báo trong `fonts.css` + `README.md`; công cụ chủ động nạp phông trước khi vẽ canvas. Đã xuất lại 3 ảnh `assets/img/cards/*` bằng phông mới.
+- Bổ sung lần 2 cùng ngày (thầy Bằng: bản trên "lệch hẳn" so với `filemau.png`, `mattruoc.png`, `matsau.png`): bỏ cách cắt ghép phôi 69 × 94; tách phôi khung và mặt sau thẳng từ `filemau.png` (3 ô 686 × 1059 = khổ thẻ 58 × 89,6 mm có tràn lề 2 mm), khoét ô tranh trong suốt (chỉ khoét ô vuông xám, giữ hoa văn góc). Tọa độ chữ lấy theo ảnh mẫu (hằng `L`), sửa 2 chỗ lệch của ảnh mẫu: QR thẳng hàng với khung mô tả và chữ mô tả nằm gọn trong khung; chữ mô tả đứng như `mattruoc.png`; QR 12 mm như ảnh mẫu. Đã so chồng từng 50 px với ô mặt trước của `filemau.png`. Bỏ 2 phôi 69 × 94 khỏi `tools/card-kit-assets.js` (file gốc vẫn ở `assets/img/card-kit/`). Xuất lại `assets/img/cards/*`.
+- Bổ sung lần 3 (thầy Bằng: mặt sau bị thu bé, trống đồng phải sát viền như `matsau.png`): mặt sau vẽ lại từ `matsau.png` ở tỉ lệ 1:1, cắt bớt hai bên thay vì thu nhỏ; ô góc chỉ giữ hoa văn vàng để không lộ mảng nền lệch màu. Bỏ phôi `back-ntag215-58x89.6mm.png` (bản thu nhỏ tách từ filemau). → Thầy Bằng không duyệt bản cắt hai bên (hỏng bố cục, cụt chữ Hoàng Sa). Lần 4: dùng NGUYÊN `matsau.png`, co đều cho vừa bề ngang, lề đỏ dư trên/dưới; tắt mặc định biểu tượng NFC. VIỆC MAI: thầy Bằng sửa tiếp thiết kế (có thể vẽ lại mặt sau đúng tỉ lệ 686 × 1059 px).
+- Chưa kiểm tra: CHƯA in thử trên decal thật và CHƯA quét QR bằng điện thoại (máy này không có bộ giải mã QR). QR 12 mm nhỏ hơn mức 14 mm khuyến nghị trước đó, cần quét thử khi in. Chữ mô tả khoảng 4,6 pt với mô tả 130 ký tự (ngang ảnh mẫu), cần in thử xem có đọc được không.
+- Giải thích cho học sinh: Thẻ in ở 300 điểm ảnh mỗi inch, nên 1 mm = 11,8 điểm ảnh. Thẻ mới hẹp hơn mẫu cũ, nên thay vì bóp méo cả tấm, công cụ cắt các góc và hoa văn ra rồi ghép lại, bỏ bớt vài "mắt" hoa văn lặp ở giữa cạnh cho vừa. Phần tràn lề 1,5 mm là phần màu in lố ra ngoài đường cắt để cắt lệch một chút cũng không lộ viền trắng.
+
+### Cập nhật 13/12/2026 – Claude: Lán Mường Phăng, cờ sáu chữ vàng, cánh tay Sát Thát (CHỜ THẦY XEM, CHỜ GV SỬ DUYỆT)
+- 3 mô hình mới, đều kiểu giống thật, đặt trong `assets/models/nguon/_blender/` kèm ảnh `*-xem-truoc.png`:
+  - `lan-muong-phang.glb` (Võ Nguyên Giáp): lán tranh, tảng đá có cửa hầm, cây lá thật; 12.760 tam giác, 1,55 MB.
+  - `co-sau-chu-vang.glb`: cờ đỏ thêu 破強敵報皇恩, bay phấp phới (hoạt cảnh khóa hình lặp 2 giây); 6.058 tam giác, 0,48 MB.
+  - `canh-tay-sat-that.glb`: cẳng tay lấy từ bản quét người thật "Generic Man" (Scanlab, CC BY 4.0, Claude tải về có phép thầy), xăm 殺韃; 37.300 tam giác, 0,34 MB.
+- Script chạy lại được: `tools/blender/lan_muong_phang.py`, `co_sau_chu_vang.py`, `canh_tay_sat_that.py`. Bảng dữ kiện: `docs/tai-nguyen/*-su-lieu.md`. Nguồn: `NGUON.md`, `_vat-lieu/NGUON-CC0.txt`. Bảng tổng: `KIEM-SOAT.md`.
+- Đã thử: holo + điện thoại qua `data/_xem-sa-ban.json` (XEM-DT02, XEM-SK02, XEM-SK03), không lỗi. Chưa gắn thẻ nào, chưa thử trên thiết bị thật.
+- Thêm **trống đồng Đông Sơn** (`assets/models/nguon/trong-dong-dong-son-nen.glb`, Sketchfab ndnguyen3d, CC BY 4.0): bản gốc màu xanh đen + vàng kiểu đồ lưu niệm, đã tô lại màu đồng thau có gỉ (`tools/blender/trong_dong_that.py`); 9.712 tam giác, 1,14 MB. Thẻ xem thử XEM-DT03. Chưa thử trong app.
+
+### Cập nhật 13/12/2026 – Claude: sa bàn Bạch Đằng kiểu giống thật (CHỜ THẦY XEM)
+- Bản nhẹ (mô hình xoay) dựng lại bằng ảnh thật CC0: cỏ, bùn lòng sông, đá vôi; tán rừng và sú vẹt vẽ theo kiểu ảnh chụp từ trên cao; nước phù sa có gợn sóng; thuyền vân gỗ, buồm cót tre; bộ binh là hình người nhỏ.
+- Mọi vật liệu được nướng về vài ảnh (`nuong_tai_cho()` mới trong `tools/blender/vat_lieu_that.py`): 44.625 tam giác, 1,56 MB sau nén, 0 lần thuyền nằm trên cạn.
+- Chưa làm: video 36 s chưa dựng lại bằng vật liệu mới. Chưa xem trên web app (máy chủ web chưa bật lại), chưa thử trên thiết bị thật.
+
+### Cập nhật 13/12/2026 – Claude: chuyển mô hình 3D sang kiểu giống thật, thêm tượng Bác Hồ (CHỜ THẦY XEM)
+- Theo lời thầy: mọi mô phỏng 3D phải giống thật, không hoạt hình. Tải 8 bộ ảnh bề mặt CC0 của Poly Haven (gạch, đá, vữa, ngói, sân lát, cỏ; 84 MB) vào `assets/models/nguon/_vat-lieu/`, nguồn ghi ở `NGUON-CC0.txt`.
+- Thư viện mới `tools/blender/vat_lieu_that.py`: vật liệu PBR từ ảnh thật, sau đó nướng (bake) màu, bóng che khuất (AO), pháp tuyến và độ nhám vào một ảnh 2048 để chạy nhẹ trên Pi.
+- Dựng lại bằng vật liệu thật: `thap-pho-minh.glb` (6.900 tam giác, 0,79 MB) và `doan-mon.glb` (khoảng 3.000 tam giác, 0,81 MB). File `.blend` cùng thư mục vẫn là bản cũ; khi cần, chạy lại script để có bản mới.
+- `js/scene.js`: đổi ánh sáng sang ACES, dùng môi trường bầu trời tự sinh (không tải HDRI), chỉnh lại đèn. TRAN-NV01 vẫn hiển thị bình thường.
+- Tượng Bác Hồ: bản quét của Mr. Mushi trên Sketchfab, **CC BY-NC-SA 4.0, chỉ dùng minh họa**. File gốc `assets/models/nguon/tuong-bac-ho-goc.glb`, bản nén `tuong-bac-ho-nen.glb` (43.194 tam giác, 0,67 MB). Ghi công trong `NGUON.md`. Bia ghi tiếng Anh, GV Sử cần xác nhận địa điểm.
+- Còn dở: sa bàn Bạch Đằng vẫn là kiểu cũ, cần làm lại theo hướng giống thật. Đại tướng Võ Nguyên Giáp chưa làm. Đã kiểm tra trên trình duyệt (holo và điện thoại, không lỗi); chưa thử trên thiết bị thật.
+
+### Cập nhật 13/12/2026 – Claude: Tháp Phổ Minh (dựng lại) và Đoan Môn – Hoàng thành Thăng Long (CHỜ THẦY XEM, CHỜ GV SỬ DUYỆT)
+- Tra nguồn và ảnh thật trước khi dựng. Tháp Phổ Minh bản 1 sai màu (gạch đỏ – thực tế xám sẫm phong hóa) và sai tỉ lệ; bản 2: cao đúng 19,51 m, tầng 1 đá có trụ góc + 13 tầng gạch, bệ 2 lớp cánh sen, đỉnh bút lông (đỉnh hiện nay), sân trũng 8,6 m có lan can. 2.292 tam giác, 0,14 MB. Bảng dữ kiện: `docs/tai-nguyen/thap-pho-minh-su-lieu.md`. Bản 1 lưu ở `assets/models/nguon/_blender/thap_pho_minh_ban1.py`.
+- Đoan Môn (`tools/blender/doan_mon.py`): dài 46,5 m chữ U, 5 cửa vòm, lầu 2 tầng 8 mái. LƯU Ý: Hoàng thành không còn công trình thời Trần trên mặt đất; mô hình là dáng hiện nay (Lê sơ, tu bổ thời Nguyễn) tại đúng vị trí cổng Lý – Trần. 1.268 tam giác, 0,07 MB. Bảng dữ kiện: `docs/tai-nguyen/doan-mon-su-lieu.md`.
+- Cả hai chưa gắn thẻ; xem thử qua file tạm `data/_xem-sa-ban.json` (XEM-DT01, XEM-DD01). Chưa thử trên thiết bị thật.
+- Cài 11 skill Blender (MIT, github.com/arjun988/blender-skills) vào `~/.claude/skills/` theo yêu cầu thầy (không cài phần MCP của repo).
+
+### Cập nhật 13/12/2026 – Claude: làm đẹp mô hình xoay sa bàn Bạch Đằng (CHỜ THẦY XEM)
+- Thầy chê mô hình xoay còn xấu; video 36 giây tạm hoãn (đã dừng render, file `assets/video/sa-ban-bach-dang.mp4` vẫn là bản cũ có lỗi thuyền trên cạn – chưa dùng).
+- Bản nhẹ: sa bàn bo tròn (siêu elip) có vách cắt lớp đất và đế gỗ sẫm; khung cắt mở lên phía Bắc để giữ núi đá Tràng Kênh; núi đá vôi dựng dạng tháp, đỉnh phủ cây; dải rừng sú vẹt dọc hai bờ; cây tán tròn 3 sắc xanh mọc thành mảng; màu tươi hơn; thuyền, cờ, bè lửa phóng to 1,5 lần; cọc to hơn. 43.488 tam giác, 0,72 MB.
+- Góc nhìn hologram đề xuất: `holo_elev` 0.5, `holo_scale` 1.8 (1.9 trở lên bị cắt ở đường chéo). Chưa thử trên thiết bị thật.
+
+### Cập nhật 13/12/2026 – Claude: sửa lỗi thuyền đi trên cạn ở sa bàn Bạch Đằng
+- Lỗi do thầy phát hiện: đường tim sông vẽ tay cắt qua đất ở nhiều đoạn, đội hình thuyền rộng hơn lòng sông, khóa chuyển động thưa nên thuyền cắt góc qua bờ.
+- Sửa trong `tools/blender/sa_ban_bach_dang.py`: máy tự dò đường thủy trên mặt nạ nước OSM (A*, ưu tiên giữa dòng) cho sông chính, sông Giá, đường thuyền Nguyên tản vào bãi cọc và đường bè lửa; giới hạn độ lệch đội hình trong lòng sông; khóa dày hơn; thêm bước tự sửa (chèn khóa kéo về nước) và tự kiểm tra mọi thuyền mỗi 2 khung. Kết quả: 0 lần nằm trên cạn ở cả bản video lẫn bản nhẹ.
+- Đã xuất lại mô hình nhẹ (37.200 tam giác, 0,56 MB); đang render lại video. Chưa thử trên thiết bị thật.
+
+### Cập nhật 13/12/2026 – Claude: sa bàn Bạch Đằng bản 2 theo hướng C (video + mô hình xoay) – CHỜ THẦY VÀ GV SỬ DUYỆT
+- Thầy duyệt hướng C. Căn cứ: bảng dữ kiện có trích nguồn `docs/tai-nguyen/sa-ban-bach-dang-su-lieu.md` + sơ đồ bố cục `docs/tai-nguyen/sa-ban-bach-dang-bo-cuc.png` (nền sông OpenStreetMap ODbL, bản đồ trận đánh Lưu Ly CC BY 3.0). GV Sử cần ghi ý kiến vào cột cuối bảng.
+- Địa hình thật: `tools/blender/lay_dia_hinh_bach_dang.py` trích dòng sông, núi, bãi cọc từ OSM (dữ liệu gốc ở `assets/models/nguon/_osm/`, không lên git) → `tools/blender/du-lieu/bach-dang-nuoc.png`, `bach-dang-moc.json`.
+- `tools/blender/sa_ban_bach_dang.py` viết lại (bản 1 lưu ở `assets/models/nguon/_blender/sa_ban_bach_dang_ban1.py`): 3 bãi cọc đúng vị trí khảo cổ (Má Ngựa ước lượng), cọc nghiêng 30–45° phủ cỏ, núi đá vôi Tràng Kênh theo độ cao thật (phóng đại), 72 thuyền Nguyên, 5 cánh quân Đại Việt, bè lửa, thuyền bị bắt cắm cờ đỏ, phụ đề từng pha. Ba chế độ: `video` (36 giây, 720×720, nền đen), `anh` (ảnh duyệt), `nhe` (mô hình xoay được: 37.440 tam giác, 0,58 MB sau nén, chỉ lấy trận địa chính).
+- Web App: trường mới `holo_video` (`js/scene.js`): chiếu video trước, hologram 4 ô có lật gương, mỗi ô cắt theo tam giác mặt kim tự tháp (shader) để 4 ô không chồng nhau, phụ đề đặt ở mép trên khung hình; hết video hoặc chạm sân khấu thì sang mô hình. Đã cập nhật `docs/02`, `tools/validate_pack.py`. Thử bằng Chrome (Playwright, kênh chrome): 0 lỗi. Chưa thử trên Pi (Pi 4 giải mã H.264 bằng phần mềm – cần đo).
+- Sản phẩm (CHƯA gắn vào thẻ): `assets/video/sa-ban-bach-dang.mp4`, `assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb`. Khi được duyệt: TRAN-SK01 thêm `holo_video`, `model`, `holo_elev: 0.75`, `holo_scale: 1.6`.
+
+### Cập nhật 13/12/2026 – Claude: đối chiếu sử liệu sa bàn Bạch Đằng – ĐỀ XUẤT làm lại (CHỜ THẦY DUYỆT)
+- Thầy nhận xét bản đầu đơn điệu, dễ sai sử. Đã đối chiếu 4 nguồn (Wikipedia, Bảo tàng Lịch sử Quốc gia, BQL Vịnh Hạ Long, Znews). Sai lệch chính của bản đầu: bãi cọc đặt ngang dòng chính (3 bãi khảo cổ Yên Giang, Vạn Muối, Má Ngựa nằm ở cửa sông Chanh, Rút, Kênh); cọc gần như thẳng (thực tế nghiêng 30–45°, cách nhau ~1 m, gỗ lim/táu dài 1,5–3 m); chỉ 9 thuyền Nguyên (thực tế 400+ thuyền bị bắt); lửa tự bốc (nguồn ghi thuyền chở cỏ khô, củi trôi theo dòng); thiếu vị trí các cánh quân (Trần Hưng Đạo ở Điền Công, hai vua từ Hiệp Sơn, Nguyễn Khoái phía dưới sông, bộ binh Tràng Kênh, đảo Hà Nam); địa hình đồi tròn chung chung.
+- Bản đầu giữ lại để tham khảo, KHÔNG dùng. Đề xuất bản mới (3 hướng: mô hình xoay được, video dựng sẵn, hoặc kết hợp) đã gửi thầy trong phiên chat; chờ thầy chọn + GV Sử duyệt bố cục trước khi dựng.
+
+### Cập nhật 13/12/2026 – Claude: sa bàn trận Bạch Đằng 1288 có chuyển động (CHỜ THẦY/GV SỬ DUYỆT)
+- Thầy Bằng yêu cầu dựng sa bàn chi tiết, có chuyển động các mũi tiến công. Script `tools/blender/sa_ban_bach_dang.py` (tự dựng bằng code, không dùng mô hình người khác): khung gỗ, địa hình hai bờ có núi đá và rừng, 3 bãi cọc đầu bịt sắt, 9 thuyền chiến Nguyên, 13 thuyền nhẹ Đại Việt, 16 cờ phục binh. Chuyển động 20 giây lặp lại: nhử địch lúc triều lên → triều rút, lộ bãi cọc, thuyền Nguyên mắc cọc → cờ phục binh dựng lên, 4 mũi tiến công đỏ (hai bờ, thượng nguồn, cửa biển) → thuyền Nguyên cháy, 3 chiếc chìm. Sau nén: 19.910 tam giác, 0,35 MB (đạt ngưỡng).
+- File: `assets/models/nguon/_blender/sa-ban-bach-dang.glb` (+ `.blend`, ảnh xem trước trong `anh-sa-ban-bach-dang/`). CHƯA gắn vào thẻ nào, chưa thay mô hình của TRAN-SK01: chờ thầy quyết. Nếu gắn: thêm `"holo_elev": 0.75, "holo_scale": 1.6`, `trust: "minh_hoa"`.
+- Web App (`js/scene.js`): phát chuyển động có sẵn trong `.glb` (AnimationMixer, lặp mãi); trường tùy chọn mới `holo_elev` (camera nhìn chếch xuống cho sa bàn). Thẻ không khai báo giữ nguyên góc nhìn cũ (đã chạy lại TRAN-NV01, TRAN-SK01: 0 lỗi). Đã cập nhật `docs/02` và `tools/validate_pack.py`.
+- Địa hình, vị trí bãi cọc, số thuyền là ƯỚC LƯỢNG để kể diễn biến: GV Sử cần duyệt. Chưa đo FPS trên Pi (chưa thử trên thiết bị thật): sa bàn có 100 đoạn chuyển động, cần đo khi có Pi.
+- Blender MCP: đã cài add-on (localhost:9876) và khai báo máy chủ `blender` trong cấu hình Claude Code cấp người dùng; cần khởi động lại phiên Claude Code + Blender mới dùng được.
+
+### Cập nhật 13/12/2026 – Claude: dựng mô hình bằng Blender (thử Tháp Phổ Minh)
+- Thầy chê nguồn 3D chưa đủ ấn tượng. Tìm thêm trên Sketchfab (xếp theo lượt thích) và Smithsonian: không có mô hình thời Trần nổi bật hơn; mô hình ấn tượng nhất là rồng đồng Huế (thời Nguyễn) – không hợp gói Trần.
+- Thầy cài Blender 5.3.1 (`F:/Blender/blender.exe`). Claude viết `tools/blender/thap_pho_minh.py` (dựng bằng code, chú thích tiếng Việt): 14 tầng, cao ~20,8 m, ~6.400 tam giác, gạch/đá vẽ bằng code. Chạy: `blender -b -P tools/blender/thap_pho_minh.py -- <ra.glb> [anh.png] [file.blend]`. File `.blend` để mở bằng giao diện: `assets/models/nguon/_blender/thap-pho-minh.blend` (không lên git). Xem thử trong Web App bằng dữ liệu tạm: holo + điện thoại hiện đúng, 0 lỗi. CHƯA gắn vào thẻ nào; kích thước tầng là ước lượng, cần GV Sử xem.
+
+### Cập nhật 13/12/2026 – Claude: đề xuất 9 thẻ + nguồn 3D (CHỜ THẦY/GV SỬ DUYỆT)
+- Đề xuất (chưa tạo thẻ, chưa viết nội dung): Bộ ba 1 Bạch Đằng (NV01 Trần Hưng Đạo ✓3D, SK01 Bạch Đằng ✓3D, DT01 Đền Kiếp Bạc – không có 3D); Bộ ba 2 Hào khí Đông A (SK02 Sát Thát – ảnh 2D, TP01 Hịch tướng sĩ – cuộn giấy Kigha CC BY, NV02 Trần Quốc Toản hoặc SK Hội nghị Diên Hồng – không có 3D); Bộ ba 3 Văn hóa thời Trần (DT02 ấm gốm men ngọc TK13–14 artsmia CC0 bản quét bảo tàng, DT03 thạp gốm hoa nâu minhduc29062k3 CC BY, DD01 Hoàng thành Thăng Long – Lá đề vudn54 CC BY hoặc Gạch thời Trần atlantictruong19 CC BY).
+- Không tải được (chỉ xem): tháp gốm hoa nâu, đôi rồng đá chùa Phổ Minh. Không tìm thấy mô hình: Đền Kiếp Bạc, Tháp Phổ Minh, Trần Nhân Tông, Trần Quốc Toản, thuyền chiến thời Trần.
+
+### Cập nhật 13/12/2026 00:05 – Claude: mô hình Trần Hưng Đạo + sắp xếp thư mục
+- **TRAN-NV01 có mô hình 3D:** thầy Bằng tải "Trần Hưng Đạo" (WaitingPony750, Sketchfab, CC BY 4.0) → `assets/models/nguon/tran-hung-dao-goc.glb` (80 MB, 1,5 triệu tam giác). `tools/optimize-model.sh` → `assets/models/TRAN-NV01.glb` (43.198 tam giác, 0,68 MB). `data/tran.json`: điền `model`, `credit` (không đụng nội dung lịch sử). `validate_pack.py` OK. Chụp bằng Playwright ở chế độ holo và điện thoại: hiện đúng, 0 lỗi; ảnh kiểm tra `assets/models/nguon/_kiem-tra-holo-TRAN-NV01.png`. Cỡ bằng cột cọc Bạch Đằng (Web App tự co về chuẩn); độ sáng và `holo_scale` để T10 chỉnh trên mica thật. Chưa đo FPS trên Pi. Mô hình là minh họa, trang phục cần GV Lịch sử xem.
+- Sửa: thư mục tải về `nguon/tran-hung-ao/` không bị `.gitignore` chặn → đổi thành `nguon/tran-hung-dao-goc.glb` + `nguon/_anh-be-mat-tran-hung-dao/` (đều bị chặn đúng quy ước).
+- **Sắp xếp thư mục `BUILD/HistoBox/`** (chỉ di chuyển, không xóa): thiết kế gốc → `thiet-ke/` (phôi NTAG215, 6 nhãn, `anh-mau-goc/`, `kho-cu-69x94mm/`), các .zip → `file-nen-goc/`, bản chụp ngày 11 → `luu-tru/`. 2 phôi 69×94 mm không còn dùng trong kho (`assets/img/card-kit/*-69x94mm.png`) → `luu-tru/phoi-69x94mm-tung-dung-trong-du-an/`. Sơ đồ: `BUILD/HistoBox/DOC-TRUOC-cau-truc-thu-muc.md`. Các đường dẫn cũ ghi trong nhật ký phía dưới là vị trí trước ngày 13/12.
+- Thầy Bằng đồng ý, đã xóa (13/12): 2 file `debug.log` (kho code và thư mục ngoài, log Chromium) và `docs/video/_kiem-tra/` (9 MB ảnh kiểm tra video).
+
+### Cập nhật 12/12/2026 23:30 – Claude: sửa lỗi bộ sinh QR
+- `vendor/qrcode/qrcode-gen.js`: đoạn giữ chỗ thông tin định dạng ghi đè 2 ô vạch thời gian (6, 8) và (8, 6) thành trắng (chuẩn phải đen). Đã bỏ qua ô số 6. Kiểm bằng bộ giải mã QR độc lập viết theo chuẩn (Python, để ở thư mục tạm): 33 mã thử, phiên bản 1–9, đủ 4 mức L/M/Q/H, link dài và chữ tiếng Việt: trước khi sửa đọc đúng nội dung nhưng sai vạch thời gian, sau khi sửa đúng hết. Đã xuất lại `assets/img/cards/TRAN-SK02.png`, `VL-NV01.png` (+ ảnh nhúng `satThatCard`); đọc QR thẳng từ điểm ảnh thẻ xuất ra: đúng link, không lỗi. Chưa quét bằng điện thoại thật.
+- Thầy hỏi cách tự chỉnh QR để in mà không dùng web có quảng cáo: Claude đề xuất ô "Link QR riêng" hoặc trang `tools/tao-qr.html`. **Thầy chốt giữ nguyên:** QR trên thẻ trỏ về Web App (`<URL gốc>?id=<mã thẻ>`), không thêm tính năng.
+
+### Cập nhật 12/12/2026 23:10 – Claude: bộ 6 nhãn phân loại của thầy Bằng
+- Nguồn `BUILD/HistoBox/HistoBox_Bo6NhanPhanLoai_TrongSuot_300DPI/` (6 ảnh 680 × 620, nền trong suốt) → `assets/img/card-kit/nhan/nhan-*.png`, nhúng vào `tools/card-kit-assets.js` (khóa `nhanSuKien`…`nhanTacPham`). Thay icon Sự kiện lẻ (đã xóa `icon-su-kien.png`, khóa `iconSuKien`).
+- Công cụ thẻ có 6 loại: `SK` Sự kiện · `NV` Nhân vật · `DD` Địa danh · `DT` Di sản (giữ mã cũ của di tích để không phải đổi mã thẻ đã có) · `TD` Triều đại · `TP` Tác phẩm. Cả 6 nhãn co cùng tỉ lệ × 0,1367, đặt ở 99, 94; nhãn Sự kiện trùng chỗ icon trong mẫu 04.
+- **Đổi cấu trúc gói thẻ (mục 3.5 AGENTS):** `tools/validate_pack.py` nhận thêm `DD`, `TD`, `TP`; `js/app.js` hiện tên 6 loại (DT hiện "Di sản"); đã cập nhật `docs/02`, `README.md`, `tools/README.md`, `.agent/workflows/them-the.md`. Chạy kiểm tra `data/tran.json`, `data/demo-satthat.json`: OK; thử mã `TP` hợp lệ, mã `XX` bị báo lỗi đúng. Xuất lại `assets/img/cards/*`. Chưa in thử.
+- Thầy Bằng chốt (12/12): thẻ di tích mã `DT` mang nhãn **Di sản**.
+
+### Cập nhật 12/12/2026 22:50 – Claude: thay phôi chuẩn NTAG215 của thầy Bằng
+- Nguồn: `BUILD/HistoBox/HistoBox_NTAG215_PhoiChuan_300DPI/` (686 × 1059 px). Chép vào `assets/img/card-kit/`: phôi 01 → `front-frame-ntag215-58x89.6mm.png` (trùng từng điểm ảnh với khung cũ, ô tranh vẫn 129, 304 → 556, 627 nên giữ tọa độ `L`), phôi 03 → `back-ntag215-58x89.6mm.png`, icon → `icon-su-kien.png`. Đã nhúng lại vào `tools/card-kit-assets.js` (khóa mới `backCardNTAG`, `iconSuKien`; bỏ `backCardGoc`).
+- Mặt sau vẽ thẳng phôi 03 1:1, hết lề đỏ dư. Mặt trước so với mẫu 04 (Sát Thát): thẻ Sự kiện dùng icon thầy vẽ; chữ mô tả nghiêng 18,5 px căn giữa dọc; QR 132 px (11,2 mm) ở 111, 784; mã thẻ 19 px màu #7c2c1f. Đã xuất lại `assets/img/cards/*` và 2 ảnh nhúng. Chạy Playwright: 0 lỗi. Chưa in thử, chưa quét QR bằng điện thoại.
+- Mẫu 04 ghi mã "T-001", công cụ vẫn in `card_id` (vd TRAN-SK02) vì Web App dùng mã này. Thầy muốn kiểu mã ngắn thì báo.
+
+### Việc dở – thầy Bằng sửa tiếp ngày 13/12/2026 (ghi 12/12/2026, Claude)
+**Trạng thái công cụ thẻ hiện tại** (`tools/card-studio.html`, chưa commit, nhánh `viec/the-va-mo-phong-cam-the`):
+- Mặt trước: phôi `assets/img/card-kit/front-frame-ntag215-58x89.6mm.png` tách từ ô giữa `filemau.png`; tọa độ chữ theo ô trái `filemau.png` (hằng `L`). Đã so chồng, khớp. Tranh mẫu cắt lệch phải để hiện đủ dấu đỏ.
+- Mặt sau: dùng NGUYÊN `matsau.png` (= `assets/img/card-kit/back-69x94mm.png`), co đều × 0,843, lề đỏ dư trên/dưới khoảng 5 mm. Biểu tượng NFC mặc định tắt.
+- File in: decal 53 × 84,6 mm (cắt), tràn lề 1,5 mm = 662 × 1035 px, là phần giữa của bản thiết kế 686 × 1059 px (thẻ 54 × 85,6 + tràn lề 2 mm). A4 3 × 3, 2 tờ riêng trước/sau.
+- Phông Noto Serif (SIL OFL) đã có trong `vendor/fonts/`.
+
+**Thầy Bằng sẽ sửa:**
+- [ ] Thiết kế mặt trước / mặt sau (file gốc ở `BUILD/HistoBox/`: `filemau.png`, `mattruoc.png`, `matsau.png`).
+- [x] (Đã xong 12/12 22:50 bằng phôi chuẩn) Nếu muốn mặt sau hết lề đỏ dư: vẽ mặt sau đúng khổ **686 × 1059 px** (58 × 89,6 mm, 300 DPI). Mặt trước nếu đổi phôi khung cũng giữ khổ này và ô tranh trong suốt; báo Claude để thay file và chỉnh tọa độ `L`.
+
+**Còn phải làm sau khi thầy chốt thiết kế:**
+- [ ] Xuất lại `assets/img/cards/*` + 2 ảnh nhúng trong `tools/card-kit-assets.js` (Claude làm, khoảng 5 phút).
+- [ ] In thử 1 tờ A4 giấy thường ở Actual size: đo đường cắt 53 × 84,6 mm, đặt lên phôi PVC.
+- [ ] Quét QR (12 mm) bằng điện thoại; bật GitHub Pages trước để địa chỉ `https://bancf.github.io/HistoBox/?id=...` mở được.
+- [ ] Xem chữ mô tả (khoảng 4,6 pt với 130 ký tự) in ra có đọc được không; nếu nhỏ thì học sinh viết ngắn lại.
+- [ ] Quyết định commit nhánh `viec/the-va-mo-phong-cam-the` (video 15 MB có đưa lên git không, xóa `docs/video/_kiem-tra/` và `debug.log` không).
+
+### Tổng kết trạng thái đến 11/12/2026
+**Đã xong và đã gộp vào `main` (chưa push lên GitHub):** T02 kiểm tra gói thẻ · T05 canh giờ phụ đề · T07 số liệu + `tools/stats.html` · T11 phông chữ không mạng · T04 tối ưu mô hình 3D + Cọc Bạch Đằng cho `TRAN-SK01` (còn đo FPS trên Pi).
+
+**Đang dở – cần hoàn thành (theo thứ tự ưu tiên):**
+1. ✅ *(11/12, 23h: đã chốt `https://bancf.github.io/HistoBox/`, kho `github.com/BANCF/HistoBox` công khai, đã push `main`; đã sửa địa chỉ mặc định trong `tools/card-studio.html`, `README.md`, `docs/02`. Còn: bật GitHub Pages; xuất lại ảnh thẻ cũ trong `assets/img/cards/` vì QR cũ trỏ `pascal-edu.github.io`.)* **Chốt địa chỉ GitHub Pages TRƯỚC KHI IN THẺ** (tên tài khoản/kho, ví dụ `https://<tên>.github.io/<kho>/?id=...`). Mã QR in trên thẻ chứa địa chỉ này; in rồi mới đổi là phải in lại. Cần thầy Bằng quyết. Liên quan T08.
+2. **Duyệt nhánh `viec/the-va-mo-phong-cam-the`** (công cụ in thẻ, QR, mô phỏng Sát Thát của Antigravity + docs/07 + video của Claude): thầy chạy thử → Claude commit, gộp `main`. Trước khi commit cần quyết: có đưa video 15 MB lên git không; xóa `docs/video/_kiem-tra/` và `debug.log` (file rác của Chromium).
+3. **Push `main` lên GitHub**: thầy đã dặn đợi chạy thử xong.
+4. **T03 khung 9 thẻ**: chờ thầy gửi danh sách 9 thẻ và 3 bộ ba → rồi dùng `tools/card-studio.html` xuất A4 in thử.
+5. **Khi linh kiện về – T01, T06**: lắp theo `docs/07`, ghi kết quả nghiệm thu; đo FPS hologram trên Pi (khép T04). Đề xuất: viết trước `pi/test_hw.py` (thử đèn, còi, nút, đọc thẻ, đo thời gian báo rút) để linh kiện về là chạy được ngay.
+6. **Ghi/khóa chip NFC**: chỉ làm sau mục 1; khóa rồi không sửa được.
+7. **T10 tinh chỉnh hologram**: cọc Bạch Đằng mảnh và tối trên mica; Antigravity đề xuất `"holo_scale": 1.25` cho `TRAN-SK01`.
+8. **Việc của HS/GV**: lời thuyết minh, câu hỏi, nguồn cho 9 thẻ (GV Lịch sử duyệt 14/12 và 18/12); quyết `trust` của `TRAN-SK01` (`minh_hoa` hay `phuc_dung`).
+9. **Còn treo, chờ thầy quyết (ngoài backlog)**: (a) đầu đọc NFC USB kiểu bàn phím 13,56 MHz làm phương án dự phòng khi chưa có Pi; (b) thời gian trả lời bị tính dài thêm khoảng 4 giây khi thông báo "Bộ ba" che câu hỏi.
+
+**Mốc:** đăng ký tên dự án 18/12 · đóng băng tính năng tối 20/12 · thử nghiệm lớp 7 21–22/12 · nộp hồ sơ 16h00 25/12.
+- Nhận xét của thầy Bằng:
