@@ -133,5 +133,5 @@ Về âm thanh:
 5. **In thẻ, dán chip, đăng ký UID.**
 6. Làm mô hình Đền Kiếp Bạc. (Mường Phăng, cờ sáu chữ vàng, Sát Thát đã xong 13/12.)
 7. Render lại video 36 giây sa bàn kiểu giống thật (đang tạm hoãn).
-8. ✅ Đã commit và push nhánh `viec/the-va-mo-phong-cam-the` lên GitHub (13/12). Chưa gộp vào `main`: cần thầy duyệt.
+8. ✅ Đã gộp vào `main` và push lên GitHub (13/12, thầy duyệt).
 9. Xóa file xem tạm `data/_xem-sa-ban.json` sau khi xem xong.
