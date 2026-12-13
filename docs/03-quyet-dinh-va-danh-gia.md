@@ -8,7 +8,7 @@
 | D3 | Nội dung hiện dưới dạng **hologram mô phỏng** (ảo ảnh Pepper's ghost) bằng **kim tự tháp mica** trên màn hình nằm ngửa. Màn hình: mượn màn máy tính cũ 19–22 inch ở phòng máy. |
 | D4 | Người xem dùng **điện thoại của chính mình**, chạm NFC hoặc quét QR, **không cài gì**. |
 | D5 | Pi xuất 2 màn hình: HDMI 0 hologram, HDMI 1 máy chiếu (phụ đề, câu hỏi, điểm). |
-| D6 | Chip **NTAG213**, ghi URL và khóa bằng app **NFC Tools** trên điện thoại. |
+| D6 | Thẻ **NFC NTAG215 phôi nhựa PVC** trắng mua sẵn (cỡ thẻ ATM 54 × 85,6 mm, dùng dọc); in **decal** 2 mặt dán lên phôi; **mã QR ở mặt trước** như thiết kế gốc, mặt sau đồng nhất; ghi URL và khóa chip bằng app **NFC Tools**. *(11–12/12: đổi từ sticker NTAG213 dán thẻ giấy 63 × 88 mm, cho thẻ cứng cáp. Quy chuẩn: `docs/02` mục 4b.)* |
 | D7 | Đăng ký tên dự án **18/12**, nộp hồ sơ **25/12**. |
 | D8 | Lĩnh vực dự thi: Giáo dục, văn hóa, du lịch, tài chính và dịch vụ. |
 

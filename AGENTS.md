@@ -77,6 +77,6 @@ python3 pi/reader_service.py --mock     # gõ: i TRAN-NV01 · a 1 · r
 
 **Chưa thử trên thiết bị thật:** đọc thẻ RC522 và phát hiện rút thẻ; GPIO; kiosk 2 màn hình; Web NFC.
 
-**Hạn chế đã biết:** thư viện `mfrc522` chỉ đọc tầng 1 UID của chip NTAG213 (0x88 + 3 byte) → phải kiểm tra không trùng khi đăng ký thẻ. Mô hình 3D hiện là mô hình tạm do code dựng. Nội dung 3 thẻ là mẫu do AI soạn, chưa duyệt.
+**Hạn chế đã biết:** thư viện `mfrc522` chỉ đọc tầng 1 UID của chip NTAG215 (0x88 + 3 byte) → phải kiểm tra không trùng khi đăng ký thẻ. Mô hình 3D hiện là mô hình tạm do code dựng. Nội dung 3 thẻ là mẫu do AI soạn, chưa duyệt.
 
 **Việc tiếp theo:** xem `docs/04-ke-hoach-backlog.md`, bắt đầu từ các việc P0.

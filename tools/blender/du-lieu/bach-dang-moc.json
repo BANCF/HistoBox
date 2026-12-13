@@ -1,0 +1,219 @@
+{
+ "khung": {
+  "nam": 20.835,
+  "bac": 20.985,
+  "tay": 106.7,
+  "dong": 106.86,
+  "rong_m": 16638.193509288016,
+  "cao_m": 16585.499999999844,
+  "px": 1024,
+  "py": 1021
+ },
+ "moc": [
+  {
+   "ten": "Di tích Bạch Đằng Giang (Tràng Kênh)",
+   "loai": "di_tich",
+   "x": 422.66879999998304,
+   "y": 148.6215246666642,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 34.0,
+   "x": 410.2143999999586,
+   "y": 178.9166366666696,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 46.0,
+   "x": 175.99935999997263,
+   "y": 174.68833533332798,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 63.0,
+   "x": 185.68127999997554,
+   "y": 80.92377933332641,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 38.0,
+   "x": 169.3395199999977,
+   "y": 77.0371726666545,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 66.0,
+   "x": 146.9548799999788,
+   "y": 62.376293333323005,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 46.0,
+   "x": 248.50944000000328,
+   "y": 173.93824066667378,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 48.0,
+   "x": 253.5903999999445,
+   "y": 176.32533866666347,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 55.0,
+   "x": 302.616959999984,
+   "y": 174.0750546666524,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 77.0,
+   "x": 215.4131199999984,
+   "y": 170.32390066665823,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 40.0,
+   "x": 182.28223999995342,
+   "y": 208.10498466665453,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 50.0,
+   "x": 123.74591999996747,
+   "y": 121.29275800000413,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "núi",
+   "loai": "nui",
+   "cao": 79.0,
+   "x": 152.48191999999432,
+   "y": 100.22136000000823,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Thần Vì",
+   "loai": "nui",
+   "cao": 127.0,
+   "x": 128.1433600000155,
+   "y": 82.98483799999342,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Sa Gạc",
+   "loai": "nui",
+   "cao": 83.0,
+   "x": 140.3251199999461,
+   "y": 129.38860733332172,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Phượng Hoàng",
+   "loai": "nui",
+   "cao": 82.0,
+   "x": 213.99615999999241,
+   "y": 190.01694866667606,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Hoàng Tôn",
+   "loai": "nui",
+   "cao": 108.0,
+   "x": 294.9843200000095,
+   "y": 187.25684533332264,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Hương",
+   "loai": "nui",
+   "cao": 35.0,
+   "x": 16.537599999992732,
+   "y": 260.5054273333383,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Hàm Rồng",
+   "loai": "nui",
+   "cao": 15.0,
+   "x": 247.8425600000317,
+   "y": 288.88174000000396,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Chùa Khuông Lư",
+   "loai": "nui",
+   "cao": 40.0,
+   "x": 80.762239999969,
+   "y": 273.88393066667675,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Hang Ốc",
+   "loai": "nui",
+   "cao": 143.0,
+   "x": 55.992960000004416,
+   "y": 64.09769933332001,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Dẹo Cao",
+   "loai": "nui",
+   "cao": 68.0,
+   "x": 95.262719999939,
+   "y": 153.5808619999883,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Núi Mã",
+   "loai": "nui",
+   "cao": 51.0,
+   "x": 338.4313599999659,
+   "y": 50.936328666670725,
+   "nguon": "OpenStreetMap"
+  },
+  {
+   "ten": "Bãi cọc Yên Giang",
+   "loai": "bai_coc",
+   "x": 546.6539054545253,
+   "y": 339.0149438787821,
+   "nguon": "OpenStreetMap; cửa sông Chanh – BTLSQG"
+  },
+  {
+   "ten": "Bãi cọc đồng Vạn Muối",
+   "loai": "bai_coc",
+   "x": 587.5839999999823,
+   "y": 411.19073333334376,
+   "nguon": "Wikipedia tiếng Việt (tọa độ); cửa sông Rút – BTLSQG"
+  },
+  {
+   "ten": "Bãi cọc đồng Má Ngựa",
+   "loai": "bai_coc",
+   "x": 587.519999999962,
+   "y": 472.3826666666584,
+   "nguon": "ƯỚC LƯỢNG: \"cách Vạn Muối khoảng 1 km về phía Nam\", cửa sông Kênh – BTLSQG, BQL Vịnh Hạ Long"
+  }
+ ],
+ "ghi_chu": "Dữ liệu bản đồ © OpenStreetMap (ODbL). Tọa độ x, y tính theo điểm ảnh của bach-dang-nuoc.png."
+}

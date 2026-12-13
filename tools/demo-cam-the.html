@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HistoBox – Mô phỏng cắm thẻ thật &amp; Chiếu Hologram (Sát Thát)</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>
+  :root {
+    --bg: #080d1a; --panel: #111b31; --card: #0c1426; --line: #233354;
+    --ink: #ecf2fb; --mute: #94a3b8; --gold: #f59e0b; --cyan: #06b6d4;
+    --ok: #22c55e; --bad: #ef4444; --red: #dc2626;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: radial-gradient(circle at 50% 0%, #15213c 0%, var(--bg) 62%);
+    color: var(--ink); min-height: 100vh;
+    font: 15px/1.5 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 12px 20px; border-bottom: 1px solid var(--line);
+    background: rgba(8, 13, 26, 0.88); backdrop-filter: blur(8px);
+  }
+  header h1 { margin: 0; font-size: 19px; font-weight: 800; }
+  header h1 span { color: var(--gold); }
+  .top-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  button, .file-btn {
+    font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform .12s, border-color .15s, background .15s;
+  }
+  button:hover, .file-btn:hover { border-color: var(--cyan); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--gold); color: #1b1100; border-color: var(--gold); font-weight: 800; }
+  button.ok { background: #14532d; border-color: var(--ok); color: #dcfce7; }
+  button.danger { background: #450a0a; border-color: var(--bad); color: #fecaca; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input[type="file"] { display: none; }
+
+  /* Bố cục 3 cột: Bàn thẻ thật | Hộp HistoBox + Kim tự tháp | Màn chiếu lớp học */
+  .grid {
+    display: grid; grid-template-columns: 280px minmax(380px, 1.15fr) minmax(320px, 0.95fr);
+    gap: 18px; padding: 18px; max-width: 1500px; margin: 0 auto; align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .box {
+    background: rgba(17, 27, 49, 0.92); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  }
+  .box-title {
+    margin: 0 0 12px; font-size: 14px; font-weight: 800; letter-spacing: .02em;
+    color: var(--gold); text-transform: uppercase;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .badge-mini {
+    font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0;
+    padding: 3px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--mute);
+  }
+
+  /* ---------------- CỘT 1: BÀN THẺ THẬT ---------------- */
+  .desk { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .card-holder {
+    perspective: 1000px; width: 188px; height: 300px; position: relative;
+  }
+  .phys-card {
+    width: 100%; height: 100%; position: relative;
+    transform-style: preserve-3d; transition: transform .55s cubic-bezier(.22,.8,.36,1), opacity .35s;
+    cursor: grab; user-select: none;
+  }
+  .phys-card:active { cursor: grabbing; }
+  .phys-card.flipped { transform: rotateY(180deg); }
+  .phys-card.in-machine {
+    transform: translateY(-28px) scale(0.84);
+    opacity: 0.28; filter: grayscale(0.4);
+  }
+  .card-face {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    border-radius: 11px; overflow: hidden;
+    box-shadow: 0 16px 34px rgba(0,0,0,.6), 0 0 0 1px rgba(245,158,11,.35);
+    background: #6c120e;
+  }
+  .card-face img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .card-face.back { transform: rotateY(180deg); }
+  .nfc-tag-hint {
+    position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%);
+    width: 58px; height: 58px; border-radius: 50%;
+    border: 2px dashed rgba(6, 182, 212, 0.9); background: rgba(6, 182, 212, 0.16);
+    display: grid; place-items: center; font-size: 10px; font-weight: 800; color: #cffafe;
+    text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s;
+  }
+  .show-nfc .nfc-tag-hint { opacity: 1; }
+  .drag-tip {
+    font-size: 12.5px; color: var(--mute); text-align: center; margin: 0;
+  }
+  .desk-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .desk-btns .full { grid-column: 1 / -1; justify-content: center; }
+
+  /* ---------------- CỘT 2: HỘP HISTOBOX + KIM TỰ THÁP MICA ---------------- */
+  .machine-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .hood {
+    position: relative; width: 100%; max-width: 470px; aspect-ratio: 4 / 3.25;
+    border-radius: 16px 16px 6px 6px; overflow: hidden;
+    background: radial-gradient(circle at 50% 82%, #111827 0%, #02040a 65%, #000 100%);
+    border: 2px solid #26344f;
+    box-shadow: inset 0 0 40px rgba(0,0,0,.9), 0 12px 30px rgba(0,0,0,.5);
+  }
+  .hood.flash-ok { animation: hoodOk 1.2s ease-out; }
+  .hood.flash-bad { animation: hoodBad 1.2s ease-out; }
+  @keyframes hoodOk { 12% { box-shadow: inset 0 0 0 6px var(--ok), 0 0 36px rgba(34,197,94,.55); } }
+  @keyframes hoodBad { 12% { box-shadow: inset 0 0 0 6px var(--bad), 0 0 36px rgba(239,68,68,.55); } }
+
+  #pyramidCanvas { width: 100%; height: 100%; display: block; }
+  .hood-badge {
+    position: absolute; bottom: 10px; left: 12px; font-size: 11.5px; font-weight: 700;
+    color: #cbd5e1; background: rgba(2, 6, 23, 0.78); border: 1px solid #1e293b;
+    padding: 3px 10px; border-radius: 999px; pointer-events: none;
+  }
+  .hood-mode-btns {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 6px;
+  }
+  .hood-mode-btns button { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .hood-mode-btns button:not(.primary) { background: rgba(12,20,38,.9); }
+
+  /* Thân hộp Raspberry Pi + Khe cắm thẻ vật lý */
+  .chassis {
+    width: 100%; max-width: 470px;
+    background: linear-gradient(180deg, #1b2742 0%, #10192d 100%);
+    border: 2px solid #2f4167; border-radius: 14px;
+    padding: 16px 18px 18px; position: relative;
+    box-shadow: 0 16px 36px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .chassis-top {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .chassis-brand { font-weight: 800; font-size: 15px; letter-spacing: .04em; color: #e2e8f0; }
+  .chassis-brand span { color: var(--gold); }
+
+  /* Đèn LED RGB thật theo đặc tả Pi */
+  .led-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mute); }
+  .led {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: #f59e0b; box-shadow: 0 0 12px #f59e0b;
+    animation: ledWait 2s ease-in-out infinite;
+  }
+  .led.ready { background: var(--ok); box-shadow: 0 0 14px var(--ok); animation: none; }
+  .led.correct { background: #38bdf8; box-shadow: 0 0 18px #38bdf8; animation: none; }
+  .led.wrong { background: var(--bad); box-shadow: 0 0 18px var(--bad); animation: none; }
+  @keyframes ledWait { 50% { opacity: .4; box-shadow: 0 0 3px #f59e0b; } }
+
+  /* Khe cắm thẻ + hiệu ứng thẻ thật trượt chìm vào đúng khe */
+  .slot-zone {
+    position: relative; height: 152px; border-radius: 12px;
+    border: 2px dashed #334873; background: rgba(6, 11, 22, 0.72);
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 12px; overflow: hidden; transition: border-color .2s, background .2s;
+  }
+  .slot-zone.drag-over {
+    border-color: var(--gold); background: rgba(245, 158, 11, 0.14);
+  }
+  .slot-zone.has-card { border-style: solid; border-color: rgba(34, 197, 94, 0.65); }
+
+  /* Vùng cắt phía trên khe: phần dưới thẻ chìm khuất hoàn toàn vào trong khe cắm! */
+  .slot-clip {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 42px;
+    overflow: hidden; display: flex; justify-content: center; align-items: flex-end;
+    pointer-events: none; z-index: 2;
+  }
+  .slotted-card {
+    width: 102px; height: 163px; margin-bottom: -62px;
+    border-radius: 8px; overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,.75), 0 0 0 1px rgba(245,158,11,.55);
+    transform: translateY(-170px) scale(0.95); opacity: 0; pointer-events: none;
+    transition: transform .55s cubic-bezier(.18,.88,.32,1.08), opacity .25s;
+  }
+  .slotted-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slot-zone.has-card .slotted-card {
+    /* Trượt xuống để 1/3 dưới có chip NFC chìm khuất trong khe, phần tranh Sát Thát + tiêu đề Trần lộ đẹp bên trên! */
+    transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; cursor: pointer;
+  }
+
+  .slot-lip {
+    position: relative; z-index: 3; width: 148px; height: 14px;
+    border-radius: 7px; background: #02050c;
+    box-shadow: 0 0 0 2.5px var(--gold), 0 0 18px rgba(245,158,11,.55);
+    transition: box-shadow .3s;
+  }
+  .slot-zone.has-card .slot-lip {
+    box-shadow: 0 0 0 2.5px var(--ok), 0 0 22px rgba(34,197,94,.7);
+  }
+  .slot-caption {
+    position: relative; z-index: 3; margin-top: 8px; font-size: 12px; color: var(--mute);
+  }
+
+  /* 3 nút bấm vật lý A, B, C trên thân hộp Pi */
+  .hw-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid #243456;
+  }
+  .hw-btns { display: flex; gap: 10px; }
+  .hw-btn {
+    width: 46px; height: 46px; border-radius: 50%; padding: 0;
+    justify-content: center; font-weight: 800; font-size: 16px;
+    background: radial-gradient(circle at 35% 30%, #334155, #0f172a);
+    border: 2px solid #64748b; box-shadow: 0 4px 0 #020617;
+  }
+  .hw-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .hw-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #020617; }
+  .hw-uid { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--cyan); }
+
+  /* ---------------- CỘT 3: MÀN CHIẾU LỚP HỌC (HDMI 1) ---------------- */
+  .screen-box { display: flex; flex-direction: column; gap: 12px; }
+  .score-pill {
+    display: inline-flex; gap: 8px; align-items: center;
+    background: rgba(245,158,11,.15); border: 1px solid var(--gold);
+    color: #fde68a; border-radius: 999px; padding: 3px 11px; font-size: 12.5px; font-weight: 700;
+  }
+  .idle-screen {
+    min-height: 360px; display: grid; place-content: center; text-align: center;
+    gap: 10px; color: var(--mute); padding: 20px;
+    border: 1px dashed var(--line); border-radius: 12px; background: var(--card);
+  }
+  .idle-screen strong { color: var(--ink); font-size: 18px; }
+  .card-info-view { display: flex; flex-direction: column; gap: 10px; }
+  .type-chip {
+    align-self: flex-start; background: var(--red); color: #fff;
+    font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 6px;
+  }
+  .card-info-view h2 { margin: 0; font-size: 28px; line-height: 1.15; }
+  .card-info-view .sub { margin: -4px 0 0; color: var(--mute); font-size: 14px; }
+  .hotspots { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 7px; }
+  .hotspots li {
+    padding: 8px 12px; border-radius: 9px; background: var(--card);
+    border: 1px solid var(--line); color: var(--mute); font-size: 13.5px; transition: all .3s;
+  }
+  .hotspots li.on { color: var(--ink); border-color: var(--cyan); box-shadow: inset 4px 0 0 var(--cyan); }
+  .subtitles {
+    background: #070d1c; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px; font-size: 15.5px; font-weight: 600; min-height: 76px;
+    display: flex; align-items: center; color: #fef3c7;
+  }
+  .quiz-box { display: grid; gap: 9px; }
+  .quiz-box h3 { margin: 0; font-size: 17px; line-height: 1.35; }
+  .opt {
+    display: flex; align-items: center; gap: 10px; text-align: left; width: 100%;
+    padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--card);
+  }
+  .opt .k {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--line); font-weight: 800; font-size: 13px;
+  }
+  .opt.right { border-color: var(--ok); background: #0d2a1b; }
+  .opt.right .k { background: var(--ok); color: #052e16; }
+  .opt.wrong { border-color: var(--bad); background: #2c0f14; }
+  .q-res { margin: 2px 0 0; font-weight: 700; min-height: 22px; }
+  .q-res.ok { color: var(--ok); }
+  .q-res.bad { color: var(--bad); }
+
+  /* ---------------- MÀN HÌNH CHIẾU HOLOGRAM 4 MẶT THẬT (PEPPER'S GHOST) ---------------- */
+  .holo-overlay {
+    position: fixed; inset: 0; background: #000; z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .holo-overlay[hidden] { display: none; }
+  #realHoloCanvas { width: 100%; height: 100%; display: block; }
+  .holo-bar {
+    position: fixed; top: 12px; right: 14px; z-index: 65; display: flex; gap: 8px;
+  }
+  .holo-bar button { background: rgba(15,23,42,.75); border-color: #334155; font-size: 13px; }
+  .holo-tip {
+    position: fixed; left: 0; right: 0; bottom: 14px; text-align: center;
+    color: #64748b; font-size: 13px; pointer-events: none; padding: 0 16px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HistoBox <span>· Mô phỏng cắm thẻ thật &amp; Chiếu Hologram (Sát Thát)</span></h1>
+  <div class="top-actions">
+    <label class="file-btn" title="Tải ảnh thẻ mặt trước mới (từ Xưởng thẻ) để cắm thử">
+      🎴 Đổi ảnh thẻ thật
+      <input id="inCustomCard" type="file" accept="image/*">
+    </label>
+    <label class="file-btn" title="Tải ảnh PNG nền trong suốt khác để chiếu lên kim tự tháp">
+      ✨ Đổi ảnh chiếu
+      <input id="inCustomHolo" type="file" accept="image/*">
+    </label>
+    <a href="card-studio.html" style="text-decoration:none"><button type="button">🛠 Xưởng tạo thẻ &amp; QR</button></a>
+    <a href="../index.html?ws=off&pack=data/demo-satthat.json" style="text-decoration:none"><button type="button" class="ok">🌐 Mở Web App chính</button></a>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- CỘT 1: BÀN THẺ THẬT -->
+  <section class="box desk">
+    <div class="box-title" style="width:100%">
+      <span>1. Thẻ thật trên bàn</span>
+      <span class="badge-mini">PVC 54×85,6 mm · NTAG215</span>
+    </div>
+
+    <div id="cardHolder" class="card-holder">
+      <div id="physCard" class="phys-card" draggable="true" title="Kéo thả thẻ vào khe HistoBox hoặc bấm nút bên dưới">
+        <div class="card-face front">
+          <img id="imgCardFront" alt="Thẻ lịch sử Sát Thát">
+          <div class="nfc-tag-hint">Chip NTAG215<br>trong thẻ</div>
+        </div>
+        <div class="card-face back">
+          <img id="imgCardBack" alt="Mặt sau HistoBox">
+          <div class="nfc-tag-hint">Vùng chip<br>1/3 dưới</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="drag-tip">Kéo thả thẻ <b>Sát Thát (TRAN-SK02)</b> vào khe đọc màu vàng bên cạnh, hoặc bấm nút cắm thẻ bên dưới.</p>
+
+    <div class="desk-btns">
+      <button id="btnInsert" type="button" class="primary full">⬇ Cắm thẻ Sát Thát vào máy</button>
+      <button id="btnRemove" type="button" class="danger full" disabled>⬆ Rút thẻ ra khỏi khe</button>
+      <button id="btnFlip" type="button">🔄 Lật mặt sau</button>
+      <button id="btnShowNfc" type="button">📡 Soi vị trí chip</button>
+    </div>
+  </section>
+
+  <!-- CỘT 2: HỘP HISTOBOX + KIM TỰ THÁP MICA -->
+  <section class="box machine-wrap">
+    <div class="box-title" style="width:100%">
+      <span>2. Hộp HistoBox &amp; Kim tự tháp Hologram</span>
+      <span class="badge-mini">HDMI 0 · Pepper's Ghost</span>
+    </div>
+
+    <div id="hood" class="hood">
+      <canvas id="pyramidCanvas"></canvas>
+      <div id="hoodBadge" class="hood-badge">Chờ cắm thẻ · Kim tự tháp mica</div>
+      <div class="hood-mode-btns">
+        <button id="btnToggleProj" type="button" title="Chuyển giữa chữ thư pháp phát sáng và ảnh khung tranh">✨ Chữ Sát Thát</button>
+        <button id="btnOpenRealHolo" type="button" class="primary" title="Mở toàn màn hình 4 ô lật gương để đặt kim tự tháp mica thật lên xem">◈ Chiếu 4 mặt thật</button>
+      </div>
+    </div>
+
+    <div class="chassis">
+      <div class="chassis-top">
+        <div class="chassis-brand">HISTO<span>BOX</span> · TRẠM ĐỌC RC522</div>
+        <div class="led-bar">
+          <span id="ledDot" class="led"></span>
+          <span id="ledText">Chờ thẻ (LED vàng)</span>
+        </div>
+      </div>
+
+      <div id="slotZone" class="slot-zone">
+        <div class="slot-clip">
+          <div id="slottedCard" class="slotted-card" title="Bấm vào thẻ để rút ra">
+            <img id="imgSlottedCard" alt="Thẻ đang cắm trong khe">
+          </div>
+        </div>
+        <div class="slot-lip"></div>
+        <div id="slotCaption" class="slot-caption">⬇ Kéo thẻ Sát Thát thả vào khe cắm này ⬇</div>
+      </div>
+
+      <div class="hw-row">
+        <div>
+          <div style="font-size:11.5px;color:var(--mute);margin-bottom:4px;">3 nút trả lời vật lý trên hộp (GPIO)</div>
+          <div class="hw-btns">
+            <button class="hw-btn" data-ans="0" type="button" title="Trả lời A (phím 1/A)">A</button>
+            <button class="hw-btn" data-ans="1" type="button" title="Trả lời B (phím 2/B)">B</button>
+            <button class="hw-btn" data-ans="2" type="button" title="Trả lời C (phím 3/C)">C</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11.5px;color:var(--mute);">Đầu đọc RC522 (13,56 MHz)</div>
+          <div id="hwUid" class="hw-uid">UID: --:--:--:--</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CỘT 3: MÀN CHIẾU LỚP HỌC (HDMI 1) -->
+  <section class="box screen-box">
+    <div class="box-title">
+      <span>3. Màn chiếu lớp học (HDMI 1)</span>
+      <span id="scorePill" class="score-pill">Đội 1: 0 điểm</span>
+    </div>
+
+    <div id="idleScreen" class="idle-screen">
+      <div style="font-size:38px">🎴</div>
+      <strong>Chưa có thẻ trong khe</strong>
+      <span>Hãy cắm thẻ <b>Sát Thát</b> vào hộp HistoBox để máy tự chiếu chữ <b>殺韃</b> lên kim tự tháp, chạy phụ đề và mở câu hỏi.</span>
+    </div>
+
+    <div id="activeScreen" class="card-info-view" hidden>
+      <span class="type-chip">SỰ KIỆN · TRAN-SK02</span>
+      <h2>Sát Thát (殺韃)</h2>
+      <p class="sub">Đại Việt thời Trần · Hào khí Đông A · Năm 1285</p>
+
+      <ul id="hotspots" class="hotspots">
+        <li data-at="1">Điểm nhấn 1: Hai chữ Sát Thát (殺韃) thích trên cánh tay</li>
+        <li data-at="2">Điểm nhấn 2: Quyết tâm kháng chiến chống Nguyên Mông (1285)</li>
+      </ul>
+
+      <div id="subs" class="subtitles">Đang chờ thuyết minh...</div>
+
+      <div class="top-actions" style="margin-left:0">
+        <button id="btnReplay" type="button">🔊 Đọc lại</button>
+        <button id="btnSkip" type="button" class="primary">⏭ Sang câu hỏi</button>
+      </div>
+
+      <div id="quizBox" class="quiz-box" hidden>
+        <h3 id="qText"></h3>
+        <div id="qOpts" style="display:grid;gap:8px;"></div>
+        <p id="qRes" class="q-res"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CHẾ ĐỘ CHIẾU HOLOGRAM 4 MẶT PEPPER'S GHOST THẬT (ĐẶT KIM TỰ THÁP MICA LÊN MÀN HÌNH) -->
+<div id="holoOverlay" class="holo-overlay" hidden>
+  <canvas id="realHoloCanvas"></canvas>
+  <div class="holo-bar">
+    <button id="btnHoloMirror" type="button">Lật gương: Bật (M)</button>
+    <button id="btnHoloScaleDown" type="button">− Thu nhỏ</button>
+    <button id="btnHoloScaleUp" type="button">+ Phóng to</button>
+    <button id="btnHoloClose" type="button" class="danger">✕ Đóng (Esc)</button>
+  </div>
+  <div class="holo-tip">Đặt màn hình nằm ngửa, tăng độ sáng tối đa và úp kim tự tháp mica vào đúng ô dấu + ở giữa</div>
+</div>
+
+<script src="card-kit-assets.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  // Dữ liệu mẫu thẻ Sát Thát (đồng bộ với data/demo-satthat.json)
+  const CARD_DATA = {
+    card_id: 'TRAN-SK02',
+    uid: '88:04:A2:8F',
+    title: 'Sát Thát',
+    narration: [
+      'Hào khí Đông A là tinh thần đoàn kết, quyết chiến chống ngoại xâm của quân dân Đại Việt thời Trần.',
+      'Trước cuộc kháng chiến chống quân Nguyên Mông lần thứ hai năm 1285, tướng sĩ nhà Trần tự thích hai chữ Sát Thát lên cánh tay.',
+      'Hai chữ Sát Thát có nghĩa là quyết giết giặc Thát, thể hiện ý chí sắt đá bảo vệ giang sơn.',
+      'Tinh thần ấy cùng Hội nghị Diên Hồng đã tạo nên sức mạnh giúp quân dân nhà Trần giành thắng lợi vẻ vang.'
+    ],
+    quiz: [
+      {
+        q: "Hai chữ 'Sát Thát' được quân dân nhà Trần thích lên tay mang ý nghĩa gì?",
+        options: ['Cầu bình an mùa màng', 'Quyết tâm giết giặc Mông – Nguyên', 'Kỉ niệm ngày lập triều Trần'],
+        answer: 1
+      },
+      {
+        q: "Sự kiện tướng sĩ nhà Trần thích chữ 'Sát Thát' gắn với cuộc kháng chiến nào?",
+        options: ['Kháng chiến chống quân Nguyên lần 2 (1285)', 'Kháng chiến chống quân Tống (1075)', 'Khởi nghĩa Lam Sơn (1418)'],
+        answer: 0
+      }
+    ]
+  };
+
+  const state = {
+    inserted: false,
+    phase: 'idle', // idle | showing | quiz | answered
+    score: 0,
+    qCount: 0,
+    currentQ: null,
+    projMode: 'holo', // 'holo' (chữ Sát Thát phát sáng) | 'art' (tranh khung thẻ)
+    mirror: true,
+    holoScale: 1.0,
+    realHoloOpen: false,
+    narTimer: null,
+    narIdx: 0,
+    imgs: { front: null, back: null, holo: null, art: null },
+  };
+
+  // ---------------- Âm thanh bíp mô phỏng còi 5V trên Raspberry Pi ----------------
+  let audioCtx = null;
+  function beep(freq = 1200, duration = 0.09, delay = 0) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t0 = audioCtx.currentTime + delay;
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.14, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + duration + 0.02);
+    } catch {}
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Không tải được ảnh'));
+      img.src = src;
+    });
+  }
+
+  async function initAssets() {
+    const A = window.HISTOBOX_CARD_ASSETS || {};
+    const frontSrc = A.satThatCard || '../assets/img/cards/TRAN-SK02.png';
+    const backSrc = A.backCardTrim || '../assets/img/cards/back.png';
+    const holoSrc = A.satThatHolo || '../assets/img/art/sat-that-holo.png';
+    const artSrc = A.satThatArt || '../assets/img/art/sat-that-art.png';
+
+    $('imgCardFront').src = frontSrc;
+    $('imgSlottedCard').src = frontSrc;
+    $('imgCardBack').src = backSrc;
+
+    state.imgs.front = await loadImage(frontSrc);
+    state.imgs.back = await loadImage(backSrc);
+    state.imgs.holo = await loadImage(holoSrc);
+    state.imgs.art = await loadImage(artSrc);
+  }
+
+  // ---------------- Điều khiển LED & Thuyết minh ----------------
+  function setLed(mode, text) {
+    const dot = $('ledDot');
+    dot.className = 'led' + (mode ? ' ' + mode : '');
+    $('ledText').textContent = text;
+  }
+
+  function stopNarration() {
+    clearTimeout(state.narTimer);
+    state.narTimer = null;
+    try { window.speechSynthesis?.cancel(); } catch {}
+  }
+
+  function startNarration() {
+    stopNarration();
+    state.phase = 'showing';
+    state.narIdx = 0;
+    $('quizBox').hidden = true;
+    document.querySelectorAll('#hotspots li').forEach(li => li.classList.remove('on'));
+
+    const step = () => {
+      if (!state.inserted || state.phase !== 'showing') return;
+      if (state.narIdx >= CARD_DATA.narration.length) {
+        showQuiz();
+        return;
+      }
+      const line = CARD_DATA.narration[state.narIdx];
+      $('subs').textContent = line;
+      document.querySelectorAll('#hotspots li').forEach(li => {
+        li.classList.toggle('on', Number(li.dataset.at) <= state.narIdx);
+      });
+
+      // Thử đọc bằng giọng máy tiếng Việt nếu trình duyệt có, đồng thời có hẹn giờ dự phòng
+      let spoke = false;
+      try {
+        if ('speechSynthesis' in window) {
+          const voices = speechSynthesis.getVoices();
+          const vi = voices.find(v => /^vi/i.test(v.lang));
+          if (vi) {
+            const u = new SpeechSynthesisUtterance(line);
+            u.voice = vi; u.lang = vi.lang; u.rate = 1.02;
+            u.onend = () => {
+              if (state.inserted && state.phase === 'showing') {
+                state.narIdx++;
+                state.narTimer = setTimeout(step, 350);
+              }
+            };
+            speechSynthesis.speak(u);
+            spoke = true;
+          }
+        }
+      } catch {}
+
+      if (!spoke) {
+        const ms = Math.max(2400, Math.min(4800, line.length * 46));
+        state.narTimer = setTimeout(() => {
+          state.narIdx++;
+          step();
+        }, ms);
+      }
+    };
+    step();
+  }
+
+  function showQuiz() {
+    stopNarration();
+    state.phase = 'quiz';
+    const q = CARD_DATA.quiz[state.qCount % CARD_DATA.quiz.length];
+    state.qCount++;
+    state.currentQ = q;
+    $('qText').textContent = q.q;
+    const box = $('qOpts');
+    box.textContent = '';
+    q.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt';
+      b.innerHTML = `<span class="k">${'ABC'[i]}</span><span></span>`;
+      b.querySelector('span:last-child').textContent = opt;
+      b.addEventListener('click', () => answerQuiz(i));
+      box.appendChild(b);
+    });
+    $('qRes').textContent = '';
+    $('qRes').className = 'q-res';
+    $('quizBox').hidden = false;
+    $('subs').textContent = 'Chọn đáp án bằng nút A, B, C trên hộp HistoBox hoặc bấm trực tiếp bên dưới.';
+  }
+
+  function answerQuiz(idx) {
+    if (!state.inserted || state.phase !== 'quiz' || !state.currentQ) return;
+    const q = state.currentQ;
+    const ok = idx === q.answer;
+    state.phase = 'answered';
+    document.querySelectorAll('#qOpts .opt').forEach((b, k) => {
+      b.disabled = true;
+      if (k === q.answer) b.classList.add('right');
+      if (k === idx && !ok) b.classList.add('wrong');
+    });
+
+    const hood = $('hood');
+    hood.classList.remove('flash-ok', 'flash-bad');
+    void hood.offsetWidth;
+
+    if (ok) {
+      state.score += 10;
+      $('scorePill').textContent = `Đội 1: ${state.score} điểm`;
+      $('qRes').textContent = 'Chính xác! +10 điểm (2 tiếng bíp + LED xanh)';
+      $('qRes').className = 'q-res ok';
+      setLed('correct', 'Trả lời đúng! (LED xanh + 2 bíp)');
+      hood.classList.add('flash-ok');
+      beep(1480, 0.08, 0);
+      beep(1960, 0.11, 0.11);
+    } else {
+      $('qRes').textContent = `Chưa đúng. Đáp án đúng: ${'ABC'[q.answer]}. ${q.options[q.answer]}`;
+      $('qRes').className = 'q-res bad';
+      setLed('wrong', 'Chưa đúng (LED đỏ + bíp dài)');
+      hood.classList.add('flash-bad');
+      beep(320, 0.32, 0);
+    }
+    $('subs').textContent = 'Rút thẻ ra khỏi khe (hoặc bấm vào thẻ đang cắm) để kết thúc lượt.';
+  }
+
+  // ---------------- Cắm thẻ & Rút thẻ ----------------
+  function insertCard() {
+    if (state.inserted) return;
+    state.inserted = true;
+    $('physCard').classList.add('in-machine');
+    $('slotZone').classList.add('has-card');
+    $('btnInsert').disabled = true;
+    $('btnRemove').disabled = false;
+    $('hwUid').textContent = 'UID: ' + CARD_DATA.uid;
+    $('slotCaption').textContent = '✔ Đã nhận thẻ TRAN-SK02 (Sát Thát) · Bấm thẻ để rút';
+    $('hoodBadge').textContent = 'Đang chiếu Hologram · Sát Thát (殺韃)';
+    $('idleScreen').hidden = true;
+    $('activeScreen').hidden = false;
+    setLed('ready', 'Đã nhận thẻ (LED xanh lá + 1 bíp)');
+    beep(1320, 0.09, 0);
+    startNarration();
+  }
+
+  function removeCard() {
+    if (!state.inserted) return;
+    stopNarration();
+    state.inserted = false;
+    state.phase = 'idle';
+    $('physCard').classList.remove('in-machine');
+    $('slotZone').classList.remove('has-card');
+    $('btnInsert').disabled = false;
+    $('btnRemove').disabled = true;
+    $('hwUid').textContent = 'UID: --:--:--:--';
+    $('slotCaption').textContent = '⬇ Kéo thẻ Sát Thát thả vào khe cắm này ⬇';
+    $('hoodBadge').textContent = 'Chờ cắm thẻ · Kim tự tháp mica';
+    $('idleScreen').hidden = false;
+    $('activeScreen').hidden = true;
+    setLed('', 'Chờ thẻ (LED vàng)');
+    beep(680, 0.06, 0);
+  }
+
+  // ---------------- Kết xuất 1: Kim tự tháp Hologram mô phỏng trong hộp ----------------
+  const pCanvas = $('pyramidCanvas');
+  const pCtx = pCanvas.getContext('2d');
+  const particles = Array.from({ length: 34 }, (_, i) => ({
+    angle: (i / 34) * Math.PI * 2,
+    radius: 0.25 + (i % 7) * 0.11,
+    speed: 0.4 + (i % 5) * 0.14,
+    phase: i * 0.7,
+    size: 1.5 + (i % 3),
+  }));
+
+  let projAlpha = 0; // Mượt mà bật/tắt chùm chiếu khi cắm/rút thẻ
+
+  function resizeCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = pCanvas.getBoundingClientRect();
+    pCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+    pCanvas.height = Math.max(1, Math.round(rect.height * dpr));
+    if (state.realHoloOpen) {
+      const rc = $('realHoloCanvas');
+      rc.width = Math.max(1, Math.round(window.innerWidth * dpr));
+      rc.height = Math.max(1, Math.round(window.innerHeight * dpr));
+    }
+  }
+
+  function drawPyramidView(now) {
+    const t = now * 0.001;
+    const w = pCanvas.width, h = pCanvas.height;
+    const ctx = pCtx;
+    ctx.clearRect(0, 0, w, h);
+
+    // Chuyển mượt độ sáng hologram khi cắm/rút thẻ
+    const targetA = state.inserted ? 1 : 0;
+    projAlpha += (targetA - projAlpha) * 0.08;
+
+    const cx = w * 0.5;
+    const baseY = h * 0.84;
+    const topY = h * 0.13;
+    const baseHalfW = w * 0.34;
+    const topHalfW = w * 0.065;
+
+    // 1. Màn hình nằm ngửa phát sáng ở đáy hộp
+    ctx.save();
+    const screenGrad = ctx.createRadialGradient(cx, baseY, 4, cx, baseY, baseHalfW * 1.15);
+    screenGrad.addColorStop(0, `rgba(245, 158, 11, ${0.14 + projAlpha * 0.42})`);
+    screenGrad.addColorStop(0.55, `rgba(6, 182, 212, ${0.06 + projAlpha * 0.18})`);
+    screenGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = screenGrad;
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY, baseHalfW * 1.15, h * 0.075, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Khung màn hình nằm ngửa dạng phối cảnh hình thang
+    ctx.strokeStyle = `rgba(100, 140, 210, ${0.35 + projAlpha * 0.4})`;
+    ctx.lineWidth = Math.max(1.5, w * 0.003);
+    ctx.beginPath();
+    ctx.moveTo(cx - baseHalfW * 1.12, baseY + h * 0.04);
+    ctx.lineTo(cx - baseHalfW * 0.86, baseY - h * 0.05);
+    ctx.lineTo(cx + baseHalfW * 0.86, baseY - h * 0.05);
+    ctx.lineTo(cx + baseHalfW * 1.12, baseY + h * 0.04);
+    ctx.closePath();
+    ctx.stroke();
+
+    // 2. Chùm tia chiếu hình nón ngược từ màn hình lên kim tự tháp
+    if (projAlpha > 0.01) {
+      const beam = ctx.createLinearGradient(cx, baseY, cx, topY);
+      beam.addColorStop(0, `rgba(245, 158, 11, ${0.34 * projAlpha})`);
+      beam.addColorStop(0.5, `rgba(251, 191, 36, ${0.14 * projAlpha})`);
+      beam.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(cx - baseHalfW * 0.72, baseY);
+      ctx.lineTo(cx - topHalfW * 2.2, topY + h * 0.05);
+      ctx.lineTo(cx + topHalfW * 2.2, topY + h * 0.05);
+      ctx.lineTo(cx + baseHalfW * 0.72, baseY);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3. Hình chiếu SÁT THÁT lơ lửng + xoay 3D giả lập (scaleX theo cos) + bồng bềnh
+    const img = state.projMode === 'holo' ? state.imgs.holo : state.imgs.art;
+    if (projAlpha > 0.01 && img) {
+      const floatY = Math.sin(t * 2.2) * (h * 0.018);
+      // Xoay nhẹ qua lại / quay 360 độ mềm mại để chữ Sát Thát luôn dễ đọc và có chiều sâu 3D
+      const spin = Math.cos(t * 1.05);
+      const scaleX = (Math.abs(spin) < 0.18 ? (spin >= 0 ? 0.18 : -0.18) : spin);
+      const drawH = h * (state.projMode === 'holo' ? 0.56 : 0.42);
+      const drawW = drawH * (img.width / img.height);
+      const holoCy = h * 0.48 + floatY;
+
+      // Vòng năng lượng xoay dưới chân chữ
+      ctx.save();
+      ctx.translate(cx, baseY - h * 0.03);
+      ctx.scale(1, 0.28);
+      ctx.strokeStyle = `rgba(245, 158, 11, ${0.65 * projAlpha})`;
+      ctx.lineWidth = Math.max(2, w * 0.004);
+      ctx.beginPath(); ctx.arc(0, 0, baseHalfW * 0.44, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(6, 182, 212, ${0.45 * projAlpha})`;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, baseHalfW * 0.62, t, t + Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      // Vẽ hình chiếu chữ 殺韃 phát sáng
+      ctx.save();
+      ctx.translate(cx, holoCy);
+      ctx.scale(scaleX, 1);
+      ctx.globalAlpha = projAlpha * 0.96;
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 26 * projAlpha;
+      if (state.projMode === 'art') {
+        // Viền phát sáng cho ảnh khung tranh
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-drawW / 2 - 4, -drawH / 2 - 4, drawW + 8, drawH + 8);
+      }
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      // Lớp sáng cộng thêm (additive) tăng cảm giác ảo ảnh ánh sáng
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = projAlpha * 0.28;
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+
+      // Đốm lửa / hạt ánh sáng bay lên quanh chữ Sát Thát
+      ctx.save();
+      for (const p of particles) {
+        const yNorm = ((t * 0.22 * p.speed + p.phase) % 1);
+        const py = baseY - h * 0.08 - yNorm * (h * 0.58);
+        const rx = Math.cos(p.angle + t * p.speed) * (baseHalfW * 0.55 * p.radius);
+        const alpha = Math.sin(yNorm * Math.PI) * projAlpha * 0.8;
+        ctx.fillStyle = `rgba(253, 224, 71, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(cx + rx, py, p.size * (w / 460), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (projAlpha <= 0.02) {
+      // Trạng thái chờ
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.font = `600 ${Math.round(w * 0.032)}px "Be Vietnam Pro", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText('Cắm thẻ Sát Thát để bật chùm chiếu Hologram', cx, h * 0.5);
+    }
+
+    // 4. Vẽ 4 mặt kính kim tự tháp mica trong suốt phủ lên phía trước
+    ctx.save();
+    // Mặt kính trước hơi ánh xanh lam nhạt
+    const glassGrad = ctx.createLinearGradient(cx - baseHalfW, topY, cx + baseHalfW, baseY);
+    glassGrad.addColorStop(0, 'rgba(186, 230, 253, 0.09)');
+    glassGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.02)');
+    glassGrad.addColorStop(1, 'rgba(186, 230, 253, 0.08)');
+    ctx.fillStyle = glassGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - topHalfW, topY);
+    ctx.lineTo(cx + topHalfW, topY);
+    ctx.lineTo(cx + baseHalfW, baseY);
+    ctx.lineTo(cx - baseHalfW, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Các cạnh ghép mica trong suốt
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.46)';
+    ctx.lineWidth = Math.max(1.5, w * 0.003);
+    ctx.beginPath();
+    // Đáy trước + đỉnh cắt + 4 cạnh bên
+    ctx.moveTo(cx - baseHalfW, baseY); ctx.lineTo(cx - topHalfW, topY);
+    ctx.lineTo(cx + topHalfW, topY); ctx.lineTo(cx + baseHalfW, baseY);
+    ctx.closePath();
+    // 2 cạnh phía sau mờ hơn tạo khối 3D
+    ctx.moveTo(cx - baseHalfW * 0.72, baseY - h * 0.06); ctx.lineTo(cx - topHalfW * 0.75, topY - h * 0.015);
+    ctx.lineTo(cx + topHalfW * 0.75, topY - h * 0.015); ctx.lineTo(cx + baseHalfW * 0.72, baseY - h * 0.06);
+    ctx.stroke();
+
+    // Đường phản quang chéo trên mặt kính mica
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = Math.max(2, w * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(cx - baseHalfW * 0.62, baseY - h * 0.05);
+    ctx.lineTo(cx - topHalfW * 0.35, topY + h * 0.08);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  // ---------------- Kết xuất 2: Chiếu 4 mặt Pepper's Ghost thật (đặt kim tự tháp lên màn) ----------------
+  function drawRealFourViewHolo(now) {
+    if (!state.realHoloOpen) return;
+    const rc = $('realHoloCanvas');
+    const ctx = rc.getContext('2d');
+    const w = rc.width, h = rc.height;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, w, h);
+
+    const S = Math.min(w, h);
+    const gap = S * 0.14;
+    const cell = (S - gap) / 2;
+    const cx = w / 2, cy = h / 2;
+
+    // Dấu + nhỏ ở chính giữa để căn đỉnh kim tự tháp mica
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 10, cy); ctx.lineTo(cx + 10, cy);
+    ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 10);
+    ctx.stroke();
+
+    const img = state.projMode === 'holo' ? state.imgs.holo : state.imgs.art;
+    if (!img) return;
+
+    const t = now * 0.001;
+    const pulse = 1 + Math.sin(t * 2.4) * 0.035;
+    const drawH = cell * 0.78 * state.holoScale * pulse;
+    const drawW = drawH * (img.width / img.height);
+    const offset = gap / 2 + cell / 2;
+
+    // 4 góc nhìn quanh tâm: trên, phải, dưới, trái – chân hình luôn hướng vào tâm
+    const views = [
+      { x: cx,          y: cy - offset, rot: 0 },
+      { x: cx + offset, y: cy,          rot: Math.PI / 2 },
+      { x: cx,          y: cy + offset, rot: Math.PI },
+      { x: cx - offset, y: cy,          rot: -Math.PI / 2 },
+    ];
+    for (const v of views) {
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      ctx.rotate(v.rot);
+      if (state.mirror) ctx.scale(-1, 1); // lật gương để phản chiếu qua mica đọc đúng chữ 殺韃!
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 24;
+      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+    }
+  }
+
+  function loop(now) {
+    drawPyramidView(now);
+    drawRealFourViewHolo(now);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------------- Gắn sự kiện tương tác ----------------
+  $('btnInsert').addEventListener('click', insertCard);
+  $('btnRemove').addEventListener('click', removeCard);
+  $('slottedCard').addEventListener('click', removeCard);
+
+  $('btnFlip').addEventListener('click', () => {
+    $('physCard').classList.toggle('flipped');
+  });
+  $('btnShowNfc').addEventListener('click', () => {
+    $('cardHolder').classList.toggle('show-nfc');
+  });
+
+  // Kéo thả thẻ thật vào khe cắm HistoBox
+  const phys = $('physCard');
+  const slot = $('slotZone');
+  phys.addEventListener('dragstart', e => {
+    if (state.inserted) { e.preventDefault(); return; }
+    e.dataTransfer.setData('text/plain', CARD_DATA.card_id);
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  slot.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (!state.inserted) slot.classList.add('drag-over');
+  });
+  slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+  slot.addEventListener('drop', e => {
+    e.preventDefault();
+    slot.classList.remove('drag-over');
+    if (!state.inserted) insertCard();
+  });
+
+  // Chuyển ảnh chiếu: Chữ Sát Thát phát sáng <-> Ảnh tranh khung thẻ
+  $('btnToggleProj').addEventListener('click', () => {
+    state.projMode = state.projMode === 'holo' ? 'art' : 'holo';
+    $('btnToggleProj').textContent = state.projMode === 'holo' ? '✨ Chữ Sát Thát' : '🖼 Tranh khung thẻ';
+  });
+
+  // Mở/đóng chế độ Chiếu 4 mặt Pepper's Ghost thật
+  function openRealHolo() {
+    if (!state.inserted) insertCard();
+    state.realHoloOpen = true;
+    $('holoOverlay').hidden = false;
+    resizeCanvases();
+  }
+  function closeRealHolo() {
+    state.realHoloOpen = false;
+    $('holoOverlay').hidden = true;
+  }
+  $('btnOpenRealHolo').addEventListener('click', openRealHolo);
+  $('btnHoloClose').addEventListener('click', closeRealHolo);
+  $('btnHoloMirror').addEventListener('click', () => {
+    state.mirror = !state.mirror;
+    $('btnHoloMirror').textContent = `Lật gương: ${state.mirror ? 'Bật' : 'Tắt'} (M)`;
+  });
+  $('btnHoloScaleUp').addEventListener('click', () => { state.holoScale = Math.min(1.5, +(state.holoScale + 0.1).toFixed(2)); });
+  $('btnHoloScaleDown').addEventListener('click', () => { state.holoScale = Math.max(0.5, +(state.holoScale - 0.1).toFixed(2)); });
+
+  // Nút A, B, C vật lý trên hộp và nút điều khiển thuyết minh
+  document.querySelectorAll('.hw-btn').forEach(b => {
+    b.addEventListener('click', () => answerQuiz(Number(b.dataset.ans)));
+  });
+  $('btnReplay').addEventListener('click', () => { if (state.inserted) startNarration(); });
+  $('btnSkip').addEventListener('click', () => { if (state.inserted && state.phase === 'showing') showQuiz(); });
+
+  // Tải ảnh thẻ thật hoặc ảnh chiếu tùy chọn từ máy
+  $('inCustomCard').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      $('imgCardFront').src = r.result;
+      $('imgSlottedCard').src = r.result;
+    };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+  $('inCustomHolo').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      state.imgs.holo = await loadImage(r.result);
+      state.projMode = 'holo';
+      $('btnToggleProj').textContent = '✨ Ảnh tùy chọn';
+    };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+
+  // Phím tắt
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'escape' && state.realHoloOpen) closeRealHolo();
+    else if (k === 'm' && state.realHoloOpen) $('btnHoloMirror').click();
+    else if (['1', '2', '3'].includes(k)) answerQuiz(Number(k) - 1);
+    else if (['a', 'b', 'c'].includes(k)) answerQuiz('abc'.indexOf(k));
+    else if (k === ' ') { e.preventDefault(); $('btnSkip').click(); }
+  });
+
+  window.addEventListener('resize', resizeCanvases);
+  initAssets().then(() => {
+    resizeCanvases();
+    requestAnimationFrame(loop);
+  });
+})();
+</script>
+</body>
+</html>

@@ -10,7 +10,7 @@ const MODE = qs.get('mode') || (qs.get('id') ? 'phone' : 'screen');
 document.body.dataset.mode = MODE;
 
 const $ = id => document.getElementById(id);
-const TYPE_NAME = { NV: 'Nhân vật', SK: 'Sự kiện', DT: 'Di tích' };
+const TYPE_NAME = { NV: 'Nhân vật', SK: 'Sự kiện', DT: 'Di sản', DD: 'Địa danh', TD: 'Triều đại', TP: 'Tác phẩm' };
 const TRUST = {
   quet_that: ['Quét từ hiện vật thật', 'ok'],
   phuc_dung: ['Phục dựng có căn cứ', 'mid'],
@@ -251,6 +251,8 @@ function flashHolo(result) {
 
 // ---------------- Giao diện ----------------
 function bindUI() {
+  // Đang chiếu video dựng sẵn: chạm vào sân khấu để bỏ qua, xem luôn mô hình 3D
+  $('stage')?.addEventListener('click', () => { if (stage?.videoPlaying) stage.skipVideo(); });
   $('btnReplay').addEventListener('click', () => { if (state.current) { state.phase = 'showing'; narrator.start(state.current); } });
   $('btnSkip').addEventListener('click', () => { if (state.phase === 'showing') { narrator.stop(); showQuiz(); } });
   $('btnUnlock').addEventListener('click', () => {
@@ -269,11 +271,22 @@ function bindUI() {
     catch (e) { toast('Máy này chưa cho phép đọc NFC trong trang: ' + e.message, 6000); }
   });
 
-  // Bảng giả lập
+  // Bảng giả lập (hiện thêm ảnh thẻ thật nếu thẻ có khai báo card_image)
   const sc = $('simCards');
   Object.values(state.cards).forEach(c => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = c.card_id + ' · ' + c.title;
+    b.type = 'button';
+    if (c.card_image) {
+      b.className = 'sim-card-btn';
+      const img = document.createElement('img');
+      img.src = c.card_image;
+      img.alt = c.title;
+      const span = document.createElement('span');
+      span.textContent = c.card_id + ' · ' + c.title;
+      b.append(img, span);
+    } else {
+      b.textContent = c.card_id + ' · ' + c.title;
+    }
     b.addEventListener('click', () => transport.simulateInsert(c.card_id));
     sc.appendChild(b);
   });

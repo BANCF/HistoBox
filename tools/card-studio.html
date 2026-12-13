@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HistoBox – Xưởng thiết kế thẻ, mã QR & dàn trang in A4 (Offline)</title>
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<style>
+  :root {
+    --bg: #0f172a; --panel: #131f38; --card: #0c162b; --line: #24324f;
+    --ink: #e8eef7; --mute: #94a3b8; --gold: #f59e0b; --cyan: #06b6d4;
+    --ok: #22c55e; --bad: #ef4444; --nv: #d97706; --sk: #b91c1c; --dt: #047857;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 14px 20px; border-bottom: 1px solid var(--line); background: #0b1222;
+  }
+  header h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  header h1 span { color: var(--gold); }
+  header .sub { color: var(--mute); font-size: 13px; margin-left: auto; }
+  .layout {
+    display: grid; grid-template-columns: 270px minmax(340px, 1fr) 410px;
+    gap: 16px; padding: 16px; max-width: 1520px; margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .box {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px;
+  }
+  .box h2 {
+    margin: 0 0 10px; font-size: 15px; font-weight: 800;
+    color: var(--gold); display: flex; align-items: center; justify-content: space-between;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .file-btn {
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    border-radius: 9px; padding: 8px 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: border-color .15s, background .15s;
+  }
+  button:hover, .file-btn:hover { border-color: var(--cyan); }
+  button.primary { background: var(--gold); color: #1a1200; border-color: var(--gold); font-weight: 800; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.ok { background: #14532d; border-color: var(--ok); color: #dcfce7; }
+  button.small { padding: 5px 9px; font-size: 12.5px; }
+  input[type="file"] { display: none; }
+
+  /* Danh sách thẻ bên trái */
+  .card-list { display: grid; gap: 7px; margin: 10px 0; max-height: 460px; overflow: auto; }
+  .card-item {
+    display: flex; align-items: center; gap: 8px; text-align: left; width: 100%;
+    padding: 8px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line);
+  }
+  .card-item.on { border-color: var(--gold); background: rgba(245,158,11,.12); }
+  .pill {
+    font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 5px; flex: none;
+  }
+  .pill.NV { background: var(--nv); color: #fff; }
+  .pill.SK { background: var(--sk); color: #fff; }
+  .pill.DT { background: var(--dt); color: #fff; }
+  .card-item .meta { min-width: 0; flex: 1; }
+  .card-item .t { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-item .id { font-size: 11.5px; color: var(--mute); }
+
+  /* Biểu mẫu giữa */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12.5px; color: var(--mute); font-weight: 600; display: block; }
+  .field label.split { display: flex; justify-content: space-between; align-items: center; }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 14px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 10px; width: 100%;
+  }
+  .field textarea { resize: vertical; min-height: 76px; }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--cyan); }
+  .hint { font-size: 12px; color: var(--mute); margin: 4px 0 0; }
+  .hint.warn { color: #fbbf24; }
+  .divider { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+  .check-row { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; align-items: center; }
+  .check-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink); }
+
+  /* Xem trước bên phải */
+  .preview-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .stage-box {
+    position: relative; width: 100%; max-width: 372px; aspect-ratio: 662 / 1035;
+    border-radius: 12px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.55);
+    background: #1a0d0b; border: 1px solid var(--line);
+  }
+  #cardCanvas { width: 100%; height: 100%; display: block; }
+  .spec-bar {
+    width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    font-size: 12px; color: var(--mute); background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  }
+  .spec-bar b { color: var(--ink); }
+  .qr-url {
+    width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px;
+    color: var(--cyan); background: var(--card); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 9px; word-break: break-all;
+  }
+  .status {
+    font-size: 13px; color: var(--ok); min-height: 20px; text-align: center;
+  }
+  .a4-panel {
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+    width: 100%; display: grid; gap: 8px;
+  }
+  .a4-panel h3 { margin: 0; font-size: 14px; color: var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>HistoBox <span>· Xưởng tạo thẻ &amp; In A4</span></h1>
+  <div class="btn-row">
+    <label class="file-btn" title="Đọc danh sách thẻ từ file gói thẻ JSON (ví dụ data/tran.json)">
+      📂 Mở gói JSON
+      <input id="inPackJson" type="file" accept=".json,application/json">
+    </label>
+    <button id="btnExportJson" type="button" title="Tải file JSON đã cập nhật thông tin thẻ in">💾 Tải JSON cập nhật</button>
+    <a href="demo-cam-the.html" style="text-decoration:none"><button type="button" class="ok">🎴 Mở mô phỏng cắm thẻ Sát Thát</button></a>
+  </div>
+  <div class="sub">Chạy hoàn toàn offline · Decal dán thẻ PVC NTAG215 · cắt 53×84,6 mm + tràn lề 1,5 mm (300 DPI)</div>
+</header>
+
+<main class="layout">
+  <!-- CỘT 1: DANH SÁCH THẺ -->
+  <section class="box">
+    <h2>
+      Danh sách thẻ (<span id="cardCount">0</span>)
+      <button id="btnAddCard" type="button" class="small">+ Thêm thẻ</button>
+    </h2>
+    <div class="field">
+      <label>URL gốc GitHub Pages (để sinh QR thật)</label>
+      <input id="inBaseUrl" type="url" placeholder="https://bancf.github.io/HistoBox/">
+    </div>
+    <p class="hint">Mỗi thẻ tự tạo QR: <code>&lt;URL gốc&gt;?id=&lt;mã thẻ&gt;</code></p>
+    <div id="cardList" class="card-list"></div>
+    <div class="btn-row">
+      <button id="btnLoadSample" type="button" class="small">Nạp bộ mẫu sẵn (5 thẻ)</button>
+      <button id="btnDupCard" type="button" class="small">Nhân bản thẻ</button>
+      <button id="btnDelCard" type="button" class="small">Xóa thẻ</button>
+    </div>
+  </section>
+
+  <!-- CỘT 2: BIỂU MẪU THIẾT KẾ THẺ -->
+  <section class="box">
+    <h2>Thông tin &amp; nội dung mặt trước</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Mã thẻ (khớp <code>card_id</code>)</label>
+        <input id="fCardId" type="text" placeholder="TRAN-SK02">
+      </div>
+      <div class="field">
+        <label>Loại thẻ (tự đổi icon &amp; màu nhãn)</label>
+        <select id="fType">
+          <option value="SK">SK – Sự kiện</option>
+          <option value="NV">NV – Nhân vật</option>
+          <option value="DD">DD – Địa danh</option>
+          <option value="DT">DT – Di sản (di tích)</option>
+          <option value="TD">TD – Triều đại</option>
+          <option value="TP">TP – Tác phẩm</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Chủ đề / Triều đại (<code>era</code>)</label>
+        <input id="fEra" type="text" placeholder="Trần">
+      </div>
+      <div class="field">
+        <label>Thế kỷ / Niên đại (<code>century</code>)</label>
+        <input id="fCentury" type="text" placeholder="XIII">
+      </div>
+      <div class="field full">
+        <label>Tên thẻ (<code>title</code>)</label>
+        <input id="fTitle" type="text" placeholder="Sát Thát">
+      </div>
+      <div class="field full">
+        <label class="split">
+          <span>Mô tả gợi mở mặt trước (<code>teaser</code>)</span>
+          <span id="teaserLen">0 / 135 ký tự</span>
+        </label>
+        <textarea id="fTeaser" maxlength="220" placeholder="Viết 2–3 dòng gợi mở bối cảnh (tránh ghi thẳng đáp án trắc nghiệm)..."></textarea>
+        <p id="teaserWarn" class="hint">Nên giữ gọn khoảng 90–135 ký tự (3–4 dòng) để chữ to, dễ đọc khi in 53×84,6 mm.</p>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <h2>Khung tranh minh họa (giữa thẻ)</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label>Nguồn hình khung tranh</label>
+        <select id="fArtMode">
+          <option value="preset_satthat">Ảnh mẫu: Sát Thát (殺韃)</option>
+          <option value="preset_hungvuong">Ảnh mẫu: Hùng Vương</option>
+          <option value="calligraphy">Tự vẽ thư pháp trên nền sóng cổ</option>
+          <option value="upload">Tải ảnh từ máy tính...</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Con dấu đỏ góc tranh (<code>seal</code>)</label>
+        <input id="fSeal" type="text" placeholder="Trần (để trống nếu tranh có sẵn)">
+      </div>
+
+      <div id="rowUpload" class="field full" hidden>
+        <label>Chọn ảnh minh họa (PNG/JPG)</label>
+        <div class="btn-row">
+          <label class="file-btn">🖼️ Chọn ảnh từ máy<input id="inArtFile" type="file" accept="image/*"></label>
+          <span id="artFileName" class="hint">Chưa chọn ảnh mới</span>
+        </div>
+      </div>
+
+      <div id="rowCalli" class="field full" hidden>
+        <label>Chữ thư pháp (mỗi dòng 1 chữ, VD: 殺 xuống dòng 韃)</label>
+        <textarea id="fCalliText" style="min-height:54px">殺&#10;韃</textarea>
+      </div>
+
+      <div class="field">
+        <label class="split"><span>Thu phóng ảnh</span><span id="zoomVal">100%</span></label>
+        <input id="fArtZoom" type="range" min="60" max="180" value="100">
+      </div>
+      <div class="field">
+        <label class="split"><span>Dịch dọc ảnh</span><span id="offYVal">0 px</span></label>
+        <input id="fArtOffY" type="range" min="-100" max="100" value="0">
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div class="check-row">
+      <label><input id="optShowGuides" type="checkbox" checked> Hiện đường cắt + vùng an toàn (chỉ xem trước)</label>
+      <label><input id="optDrawSeal" type="checkbox"> Vẽ thêm con dấu đỏ</label>
+      <label><input id="optBackNfc" type="checkbox"> Thêm biểu tượng NFC ở mặt sau (bản gốc không có)</label>
+    </div>
+  </section>
+
+  <!-- CỘT 3: XEM TRƯỚC & XUẤT IN 300 DPI -->
+  <section class="box preview-wrap">
+    <h2 style="width:100%">
+      Xem trước 300 DPI
+      <div class="btn-row">
+        <button id="btnSideFront" type="button" class="small primary">Mặt trước</button>
+        <button id="btnSideBack" type="button" class="small">Mặt sau</button>
+      </div>
+    </h2>
+
+    <div class="stage-box">
+      <canvas id="cardCanvas" width="662" height="1035"></canvas>
+    </div>
+
+    <div class="spec-bar">
+      <div>Decal cắt: <b>53 × 84,6 mm</b> (phôi 54 × 85,6)</div>
+      <div>File in (tràn lề): <b>56 × 87,6 mm</b></div>
+      <div>Độ phân giải: <b>662 × 1035 px (300 DPI)</b></div>
+      <div>Mã QR thật: <b id="qrSpec">M · 15×15 mm</b></div>
+    </div>
+    <div id="qrUrlPreview" class="qr-url"></div>
+
+    <div class="btn-row" style="width:100%; justify-content:center;">
+      <button id="btnDlFrontBleed" type="button" class="primary">⬇ Tải Mặt trước (56×87,6 mm)</button>
+      <button id="btnDlFrontTrim" type="button">⬇ Tải ảnh thẻ cho Web App (53×84,6 mm)</button>
+      <button id="btnDlBack" type="button">⬇ Tải Mặt sau (56×87,6 mm)</button>
+      <button id="btnDlQrOnly" type="button" class="small">⬇ Tải riêng QR (SVG)</button>
+    </div>
+
+    <div class="a4-panel">
+      <h3>🖨️ Dàn trang in A4 tự động (tối đa 9 thẻ / trang, 300 DPI)</h3>
+      <p class="hint" style="margin:0">
+        Lưới 3×3 đúng kích thước thật, có vạch cắt ở góc đường cắt <b>53×84,6 mm</b>. In <b>mặt trước và mặt sau trên 2 tờ decal riêng</b> (không cần in 2 mặt), chọn <b>Actual size / 100%</b>, tắt <i>Fit to page</i>. Cắt theo vạch rồi dán lên phôi thẻ PVC trắng 54×85,6 mm (decal nhỏ hơn phôi 0,5 mm mỗi cạnh).
+      </p>
+      <div class="btn-row">
+        <button id="btnA4Front" type="button" class="primary">⬇ Xuất A4 Mặt trước (PNG 300 DPI)</button>
+        <button id="btnA4Back" type="button">⬇ Xuất A4 Mặt sau (PNG 300 DPI)</button>
+        <button id="btnPrintA4" type="button" class="ok">🖨️ In / Lưu PDF A4</button>
+      </div>
+    </div>
+    <div id="statusMsg" class="status"></div>
+  </section>
+</main>
+
+<!-- Nạp mã QR offline và phôi thẻ 300 DPI đóng gói sẵn (không cần mạng, chạy tốt qua file://) -->
+<script src="../vendor/qrcode/qrcode-gen.js"></script>
+<script src="card-kit-assets.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // ===== QUY CHUẨN THẺ (docs/02 mục 4b) – tất cả tính ở 300 DPI, 1 mm = 11,811 px =====
+  // Phôi thẻ PVC NTAG215 54 × 85,6 mm, dùng DỌC. Decal in dán lên phôi:
+  //   thành phẩm (đường cắt) 53 × 84,6 mm = 626 × 999 px, bo góc R2,7 mm
+  //   tràn lề 1,5 mm mỗi cạnh   → file in 56 × 87,6 mm = 662 × 1035 px
+  const PX_PER_MM = 300 / 25.4;
+  const BLEED_PX = 18;                    // 1,5 mm
+  const TRIM_W = 626;                     // 53 mm
+  const TRIM_H = 999;                     // 84,6 mm
+  const CARD_W = TRIM_W + BLEED_PX * 2;   // 662 px
+  const CARD_H = TRIM_H + BLEED_PX * 2;   // 1035 px
+  const TRIM_R = Math.round(2.7 * PX_PER_MM);  // bo góc 32 px
+  const SAFE_PX = Math.round(2.5 * PX_PER_MM); // vùng an toàn 30 px tính từ đường cắt
+
+  // Bản thiết kế gốc (filemau.png của thầy Bằng) vẽ ở khổ thẻ 54 × 85,6 mm + tràn lề 2 mm
+  // = 58 × 89,6 mm = 686 × 1059 px. Mọi tọa độ bên dưới tính trên khổ này;
+  // file in decal chỉ là phần giữa của nó, lùi vào DESIGN_OFF px mỗi cạnh.
+  const DESIGN_W = 686;
+  const DESIGN_H = 1059;
+  const DESIGN_OFF = (DESIGN_W - CARD_W) / 2;  // 12 px (= 1 mm)
+  const CARD_EDGE = { x: 24, y: 24, w: 638, h: 1011, r: 38 };  // mép phôi PVC trên bản thiết kế
+
+  // Phông: chữ lớn và chữ mô tả dùng Noto Serif (vendor/fonts); nhãn nhỏ dùng Be Vietnam Pro
+  const SERIF = '"Noto Serif", "Palatino Linotype", "Book Antiqua", Cambria, "Times New Roman", serif';
+  const SANS = '"Be Vietnam Pro", system-ui, sans-serif';
+
+  // Vị trí các thành phần trên mặt trước (khớp filemau.png; khung, bảng "Chủ đề",
+  // khung tranh, đường hoa sen và khung mô tả đã nằm sẵn trong phôi front-frame-ntag215)
+  const L = {
+    cx: 343,                                             // trục giữa thẻ
+    window: { x: 129, y: 304, w: 428, h: 324, r: 12 },   // ô trong suốt của khung tranh
+    badge: { x: 141, y: 144, scale: 1.0 },               // nhãn loại thẻ góc trái (NV, DT vẽ bằng code)
+    // Nhãn phân loại của thầy: ảnh 680 × 620, co đều 0,1367 (nét nhãn rộng 85 px như icon trong mẫu 04)
+    badgeImg: { x: 99, y: 94.4, scale: 85 / 622 },
+    century: { x: 540, yTop: 122, yMain: 150, ySub: 174, main: 33, sub: 16 },
+    topic: { y: 228, size: 82, maxW: 480 },              // Chủ đề / Triều đại
+    seal: { x: 492, y: 556, size: 52 },                  // con dấu đỏ góc dưới phải khung tranh
+    title: { y: 688, size: 44, maxW: 480 },              // tên thẻ
+    qr: { x: 111, y: 784, size: 132 },                   // QR 11,2 mm, đúng chỗ trong mẫu 04 của thầy
+    box: { x: 266, y: 779, w: 313, h: 142 },             // khung mô tả có sẵn trong phôi
+    code: { x: 573, y: 950, size: 19 },                  // mã thẻ góc dưới phải (y = chân chữ, theo mẫu 04)
+  };
+  const ART_WIN = L.window;
+
+  // Cấu hình 6 loại thẻ theo bộ nhãn phân loại của thầy Bằng (HistoBox_Bo6NhanPhanLoai_TrongSuot_300DPI)
+  //   nhan: tên khóa ảnh nhãn trong card-kit-assets.js · file: ảnh nhãn trong assets/img/card-kit/nhan/
+  const TYPE_META = {
+    SK: { label: 'SỰ KIỆN',   nhan: 'nhanSuKien',   file: 'nhan-su-kien.png',   accent: '#8b2615', soft: '#fee2e2' },
+    NV: { label: 'NHÂN VẬT',  nhan: 'nhanNhanVat',  file: 'nhan-nhan-vat.png',  accent: '#92400e', soft: '#fef3c7' },
+    DD: { label: 'ĐỊA DANH',  nhan: 'nhanDiaDanh',  file: 'nhan-dia-danh.png',  accent: '#14532d', soft: '#dcfce7' },
+    DT: { label: 'DI SẢN',    nhan: 'nhanDiSan',    file: 'nhan-di-san.png',    accent: '#14532d', soft: '#dcfce7' },  // mã DT giữ như cũ (di tích)
+    TD: { label: 'TRIỀU ĐẠI', nhan: 'nhanTrieuDai', file: 'nhan-trieu-dai.png', accent: '#7c2d12', soft: '#ffedd5' },
+    TP: { label: 'TÁC PHẨM',  nhan: 'nhanTacPham',  file: 'nhan-tac-pham.png',  accent: '#1e3a8a', soft: '#dbeafe' },
+  };
+
+  // Bộ 5 thẻ mẫu sẵn (gồm Sát Thát + 3 thẻ gói Trần + mẫu mở rộng Hùng Vương)
+  function createSampleDeck() {
+    return [
+      {
+        card_id: 'TRAN-SK02',
+        type: 'SK',
+        era: 'Trần',
+        century: 'XIII',
+        title: 'Sát Thát',
+        seal: 'Trần',
+        teaser: "Hào khí Đông A – Quân dân nhà Trần thích hai chữ 'Sát Thát' (Giết giặc Thát) vào tay, thề quyết chiến chống quân Nguyên Mông (1285).",
+        artMode: 'preset_satthat',
+        calliText: '殺\n韃',
+        drawSeal: false,
+        artZoom: 100,
+        artOffY: 0,
+        customArtData: null,
+        _raw: null,
+      },
+      {
+        card_id: 'TRAN-NV01',
+        type: 'NV',
+        era: 'Trần',
+        century: 'XIII',
+        title: 'Trần Hưng Đạo',
+        seal: 'Trần',
+        teaser: 'Vị Quốc công Tiết chế tài ba của nhà Trần, người thắp lên hào khí Đông A trong các cuộc kháng chiến chống quân Mông – Nguyên.',
+        artMode: 'calligraphy',
+        calliText: '興\n道',
+        drawSeal: true,
+        artZoom: 100,
+        artOffY: 0,
+        customArtData: null,
+        _raw: null,
+      },
+      {
+        card_id: 'TRAN-SK01',
+        type: 'SK',
+        era: 'Trần',
+        century: 'XIII',
+        title: 'Chiến thắng Bạch Đằng',
+        seal: 'Trần',
+        teaser: 'Trận thủy chiến lừng lẫy năm 1288 trên dòng Bạch Đằng Giang, khép lại mưu đồ xâm lược của đạo quân Nguyên Mông hùng mạnh.',
+        artMode: 'calligraphy',
+        calliText: '白\n藤',
+        drawSeal: true,
+        artZoom: 100,
+        artOffY: 0,
+        customArtData: null,
+        _raw: null,
+      },
+      {
+        card_id: 'TRAN-DT01',
+        type: 'DT',
+        era: 'Trần',
+        century: 'XIII–XIV',
+        title: 'Đền Kiếp Bạc',
+        seal: 'Trần',
+        teaser: 'Nơi in dấu căn cứ quân sự Vạn Kiếp xưa và lưu giữ lễ hội truyền thống tưởng nhớ Hưng Đạo Đại Vương bên dãy núi Rồng.',
+        artMode: 'calligraphy',
+        calliText: '劫\n泊',
+        drawSeal: true,
+        artZoom: 100,
+        artOffY: 0,
+        customArtData: null,
+        _raw: null,
+      },
+      {
+        card_id: 'VL-NV01',
+        type: 'NV',
+        era: 'Văn Lang',
+        century: 'VII–II TCN',
+        title: 'Hùng Vương',
+        seal: 'Hùng Vương',
+        teaser: 'Hùng Vương là danh hiệu của các thủ lĩnh tối cao trị vì nhà nước Văn Lang – nhà nước đầu tiên trong lịch sử người Việt cổ (thế kỷ VII – II TCN).',
+        artMode: 'preset_hungvuong',
+        calliText: '雄\n王',
+        drawSeal: false,
+        artZoom: 100,
+        artOffY: 0,
+        customArtData: null,
+        _raw: null,
+      },
+    ];
+  }
+
+  const $ = id => document.getElementById(id);
+  const state = {
+    packRaw: null,
+    cards: createSampleDeck(),
+    selected: 0,
+    side: 'front', // 'front' | 'back'
+    baseUrl: loadSavedBaseUrl(),
+    images: {},
+  };
+
+  function loadSavedBaseUrl() {
+    try {
+      return localStorage.getItem('histobox_card_base_url') || 'https://bancf.github.io/HistoBox/';
+    } catch {
+      return 'https://bancf.github.io/HistoBox/';
+    }
+  }
+  function saveBaseUrl(url) {
+    try { localStorage.setItem('histobox_card_base_url', url); } catch {}
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Không tải được ảnh'));
+      img.src = src;
+    });
+  }
+
+  // Nạp các phôi ảnh 300 DPI từ gói card-kit-assets.js (fallback đường dẫn tương đối nếu cần)
+  async function initAssets() {
+    const A = window.HISTOBOX_CARD_ASSETS || {};
+    state.images.frontFrame = await loadImage(A.frontFrameCR80 || '../assets/img/card-kit/front-frame-ntag215-58x89.6mm.png');
+    state.images.backCard = await loadImage(A.backCardNTAG || '../assets/img/card-kit/back-ntag215-58x89.6mm.png');
+    // Bộ 6 nhãn phân loại thầy vẽ (680 × 620 px, nền trong suốt); thiếu nhãn nào thì vẽ biểu tượng bằng code
+    state.images.typeLabels = {};
+    for (const [code, m] of Object.entries(TYPE_META)) {
+      state.images.typeLabels[code] = await loadImage(A[m.nhan] || `../assets/img/card-kit/nhan/${m.file}`).catch(() => null);
+    }
+    state.images.satThatArt = await loadImage(A.satThatArt || '../assets/img/art/sat-that-art.png');
+    state.images.hungVuongArt = await loadImage(A.hungVuongArt || '../assets/img/art/hung-vuong-art.png');
+    // Canvas không tự tải phông: phải yêu cầu tải trước các kiểu chữ sẽ vẽ, rồi mới vẽ thẻ
+    if (document.fonts) {
+      await Promise.all([
+        '700 20px "Noto Serif"', '400 20px "Noto Serif"', 'italic 400 20px "Noto Serif"',
+        '700 16px "Be Vietnam Pro"',
+      ].map(f => document.fonts.load(f).catch(() => null)));
+      await document.fonts.ready;
+      if (!document.fonts.check('700 20px "Noto Serif"')) {
+        console.warn('Không nạp được Noto Serif, dùng phông serif có sẵn của máy.');
+      }
+    }
+    $('inBaseUrl').value = state.baseUrl;
+    renderCardList();
+    syncFormFromCard();
+    renderPreview();
+    setStatus('Sẵn sàng thiết kế & xuất file in 300 DPI (chạy hoàn toàn không mạng).');
+  }
+
+  function currentCard() {
+    return state.cards[state.selected] || state.cards[0];
+  }
+
+  function buildCardUrl(cardId) {
+    const base = (state.baseUrl || 'https://bancf.github.io/HistoBox/').trim();
+    const sep = base.includes('?') ? '&' : (base.endsWith('/') ? '?' : '/?');
+    return `${base}${sep}id=${encodeURIComponent((cardId || 'TRAN-SK01').trim())}`;
+  }
+
+  function setStatus(msg, isError = false) {
+    const el = $('statusMsg');
+    el.textContent = msg;
+    el.style.color = isError ? 'var(--bad)' : 'var(--ok)';
+  }
+
+  // ---------------- Vẽ các thành phần chữ / biểu tượng ----------------
+  // Tất cả hàm dưới đây vẽ trên hệ tọa độ bản thiết kế 686 × 1059 (xem DESIGN_W/H).
+
+  // 1. Nhãn loại thẻ góc trái: biểu tượng + bảng tên hình lục giác dẹt (giống filemau.png)
+  function drawTypeBadge(ctx, type) {
+    const meta = TYPE_META[type] || TYPE_META.SK;
+    // Dán nguyên nhãn thầy vẽ, cả 6 nhãn cùng một tỉ lệ; nhãn Sự kiện trùng chỗ icon trong mẫu 04
+    const labelImg = state.images.typeLabels && state.images.typeLabels[TYPE_META[type] ? type : 'SK'];
+    if (labelImg) {
+      const { x, y, scale } = L.badgeImg;
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';    // co 680 px xuống ~93 px cho nét mịn
+      ctx.drawImage(labelImg, x, y, labelImg.width * scale, labelImg.height * scale);
+      ctx.restore();
+      return;
+    }
+    const { x, y, scale } = L.badge;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#8b5d24';
+    ctx.fillStyle = '#8b5d24';
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (type === 'NV') {
+      // Mũ cánh chuồn (nhân vật)
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-24, -20); ctx.quadraticCurveTo(-34, -30, -21, -33); ctx.lineTo(-13, -27);
+      ctx.moveTo(24, -20); ctx.quadraticCurveTo(34, -30, 21, -33); ctx.lineTo(13, -27);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-15, -17); ctx.lineTo(-13, -34); ctx.quadraticCurveTo(0, -42, 13, -34); ctx.lineTo(15, -17);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f6ecd6';
+      ctx.beginPath(); ctx.arc(0, -28, 3.6, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'DT') {
+      // Mái đình hai tầng (di tích)
+      ctx.beginPath();
+      ctx.moveTo(-20, -31); ctx.quadraticCurveTo(0, -44, 20, -31); ctx.quadraticCurveTo(0, -35, -20, -31);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-32, -21); ctx.quadraticCurveTo(-17, -30, 0, -30); ctx.quadraticCurveTo(17, -30, 32, -21);
+      ctx.lineTo(23, -19); ctx.lineTo(-23, -19); ctx.closePath(); ctx.fill();
+      ctx.fillRect(-14, -19, 3.5, 6); ctx.fillRect(-1.75, -19, 3.5, 6); ctx.fillRect(10.5, -19, 3.5, 6);
+    } else {
+      // Hai ngọn giáo bắt chéo sau bảng tên + ngọn lửa (sự kiện)
+      ctx.beginPath();
+      ctx.moveTo(-25, -29); ctx.lineTo(25, 27);
+      ctx.moveTo(25, -29); ctx.lineTo(-25, 27);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-28, -32); ctx.lineTo(-19, -26); ctx.lineTo(-24, -21); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(28, -32); ctx.lineTo(19, -26); ctx.lineTo(24, -21); ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, -38);
+      ctx.bezierCurveTo(9, -26, 8, -16, 0, -13);
+      ctx.bezierCurveTo(-8, -16, -9, -26, 0, -38);
+      ctx.fill();
+    }
+
+    // Bảng tên hình lục giác dẹt, rộng vừa chữ
+    ctx.font = `700 15px ${SERIF}`;
+    const w = Math.max(76, ctx.measureText(meta.label).width + 20), h = 28;
+    ctx.fillStyle = '#f6ecd6';
+    ctx.strokeStyle = '#8b5d24';
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 + 6, -h / 2 + 2);
+    ctx.lineTo(w / 2 - 6, -h / 2 + 2);
+    ctx.lineTo(w / 2, 2);
+    ctx.lineTo(w / 2 - 6, h / 2 + 2);
+    ctx.lineTo(-w / 2 + 6, h / 2 + 2);
+    ctx.lineTo(-w / 2, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#6e451e';
+    ctx.font = `700 15px ${SERIF}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(meta.label, 0, 3, w - 14);
+    ctx.restore();
+  }
+
+  // 2. "THẾ KỶ" + số La Mã góc phải; phần chữ sau dấu cách (VD "TCN") xuống dòng nhỏ
+  function drawCentury(ctx, centuryText) {
+    const raw = (centuryText || '').trim();
+    if (!raw) return;
+    const c = L.century;
+    const parts = raw.split(/\s+/);
+    const main = parts[0];
+    const sub = parts.slice(1).join(' ');
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7a4c21';
+    ctx.font = `700 ${c.sub}px ${SERIF}`;
+    ctx.fillText('THẾ KỶ', c.x, c.yTop);
+    ctx.fillStyle = '#6e451e';
+    fitFont(ctx, main, 700, c.main, 20, 118);
+    ctx.fillText(main, c.x, c.yMain);
+    if (sub) {
+      ctx.fillStyle = '#7a4c21';
+      ctx.font = `700 ${c.sub}px ${SERIF}`;
+      ctx.fillText(sub, c.x, c.ySub, 105);
+    }
+    ctx.restore();
+  }
+
+  // Co cỡ chữ cho vừa bề rộng tối đa
+  function fitFont(ctx, text, weight, start, min, maxW, family = SERIF) {
+    let fs = start;
+    ctx.font = `${weight} ${fs}px ${family}`;
+    while (ctx.measureText(text).width > maxW && fs > min) {
+      fs -= 2;
+      ctx.font = `${weight} ${fs}px ${family}`;
+    }
+    return fs;
+  }
+
+  // 3. Chủ đề / Triều đại (VD: Trần): đỏ son, viền giấy sáng, bóng vàng phía dưới
+  function drawEraTitle(ctx, era) {
+    const txt = (era || '').trim();
+    if (!txt) return;
+    ctx.save();
+    fitFont(ctx, txt, 700, L.topic.size, 38, L.topic.maxW);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(201, 151, 68, 0.72)';
+    ctx.shadowOffsetY = 3;
+    ctx.strokeStyle = '#f6ecd6';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(txt, L.cx, L.topic.y);
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#9e1e18';
+    ctx.fillText(txt, L.cx, L.topic.y);
+    ctx.restore();
+  }
+
+  // 4. Nền thư pháp sóng nước & mây (khi chọn chế độ "Tự vẽ thư pháp")
+  function drawCalligraphyArtwork(ctx, card) {
+    const { x, y, w, h } = ART_WIN;
+    const k = w / 527; // các số đo dưới đây vốn tính cho ô 527 px
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 2, y - 2, w + 4, h + 4);
+    ctx.clip();
+
+    const grad = ctx.createRadialGradient(x + w / 2, y + h * 0.45, 30 * k, x + w / 2, y + h / 2, w * 0.72);
+    grad.addColorStop(0, '#f7efdc');
+    grad.addColorStop(1, '#e8d9bc');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+
+    ctx.strokeStyle = 'rgba(138, 108, 70, 0.42)';
+    ctx.lineWidth = 2.2;
+    const drawCloud = (cx, cy, s) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+      ctx.beginPath();
+      ctx.moveTo(-60, 12);
+      ctx.bezierCurveTo(-50, -10, -25, -18, -8, -6);
+      ctx.bezierCurveTo(2, -26, 32, -24, 38, -2);
+      ctx.bezierCurveTo(56, -6, 66, 8, 52, 16);
+      ctx.bezierCurveTo(22, 22, -28, 22, -60, 12);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCloud(x + 92 * k, y + 84 * k, k);
+    drawCloud(x + w - 95 * k, y + 72 * k, 0.92 * k);
+
+    for (let layer = 0; layer < 4; layer++) {
+      ctx.beginPath();
+      const baseY = y + h - (85 - layer * 24) * k;
+      ctx.moveTo(x - 10, baseY);
+      for (let px = -10; px <= w + 20; px += 48 * k) {
+        ctx.quadraticCurveTo(x + px + 24 * k, baseY - (18 - (layer % 2) * 5) * k, x + px + 48 * k, baseY);
+      }
+      ctx.lineTo(x + w + 20, y + h + 10);
+      ctx.lineTo(x - 10, y + h + 10);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(180, 152, 112, ${0.12 + layer * 0.05})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(128, 98, 62, ${0.32 + layer * 0.08})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    const lines = (card.calliText || '殺\n韃').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const zoom = (card.artZoom || 100) / 100;
+    const offY = Number(card.artOffY || 0);
+    const baseFs = (lines.length <= 1 ? 190 : (lines.length === 2 ? 128 : 88)) * k;
+    const fs = Math.round(baseFs * zoom);
+    ctx.fillStyle = '#1b140f';
+    ctx.font = `700 ${fs}px "KaiTi", "STKaiti", "DFKai-SB", "Noto Serif CJK SC", "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lineStep = fs * 1.08;
+    const startY = y + h / 2 - ((lines.length - 1) * lineStep) / 2 + offY;
+    lines.forEach((ln, i) => ctx.fillText(ln, x + w / 2, startY + i * lineStep));
+    ctx.restore();
+  }
+
+  // 5. Con dấu đỏ ở góc dưới phải khung tranh
+  function drawRedSeal(ctx, sealText) {
+    const txt = (sealText || '').trim();
+    if (!txt) return;
+    const { x: sx, y: sy, size } = L.seal;
+    ctx.save();
+    ctx.fillStyle = 'rgba(246, 238, 220, 0.85)';
+    ctx.strokeStyle = '#a31c18';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(sx, sy, size, size, 5); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(sx + 4, sy + 4, size - 8, size - 8, 3); ctx.stroke();
+    ctx.fillStyle = '#a31c18';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const words = txt.split(/\s+/);
+    if (words.length >= 2 && txt.length > 5) {
+      ctx.font = `700 15px ${SERIF}`;
+      ctx.fillText(words[0], sx + size / 2, sy + size * 0.35, size - 10);
+      ctx.fillText(words.slice(1).join(' '), sx + size / 2, sy + size * 0.68, size - 10);
+    } else {
+      ctx.font = `700 ${txt.length <= 4 ? 20 : 15}px ${SERIF}`;
+      ctx.fillText(txt, sx + size / 2, sy + size / 2 + 1, size - 10);
+    }
+    ctx.restore();
+  }
+
+  // 6. Tên thẻ (VD: Sát Thát) – serif đậm màu mực
+  function drawCardTitle(ctx, title) {
+    const txt = (title || 'Chưa đặt tên').trim();
+    ctx.save();
+    fitFont(ctx, txt, 700, L.title.size, 24, L.title.maxW);
+    ctx.fillStyle = '#231a14';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, L.cx, L.title.y);
+    ctx.restore();
+  }
+
+  // 7. Đoạn mô tả gợi mở: chữ nghiêng có chân (như mẫu 04), tự xuống dòng và tự co cho vừa khung mô tả.
+  //    Trả về cỡ chữ đã dùng để báo khi chữ quá nhỏ.
+  function drawTeaserText(ctx, text) {
+    const raw = (text || '').replace(/\s+/g, ' ').trim();
+    if (!raw) return 0;
+    const padX = 8, padY = 10;          // mẫu 04: chữ cách mép khung 8 px
+    const x = L.box.x + padX, maxW = L.box.w - padX * 2;
+    const top = L.box.y + padY, maxH = L.box.h - padY * 2;
+    const wrap = size => {
+      ctx.font = `italic 400 ${size}px ${SERIF}`;
+      const out = [];
+      let cur = '';
+      for (const w of raw.split(' ')) {
+        const test = cur ? cur + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && cur) { out.push(cur); cur = w; } else { cur = test; }
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+    let fs = 18.5, lines = wrap(fs);   // mẫu 04: chữ nghiêng ~18,5 px, cách dòng ~24,6 px
+    while (fs > 14 && lines.length * fs * 1.33 > maxH) { fs -= 0.5; lines = wrap(fs); }
+    const lh = fs * 1.33;
+    // Căn giữa theo chiều dọc trong khung (bù nửa khoảng dòng thừa phía dưới)
+    const startY = top + Math.max(0, (maxH - lines.length * lh) / 2) + (lh - fs) / 2;
+    ctx.save();
+    ctx.fillStyle = '#261e17';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    lines.forEach((ln, i) => ctx.fillText(ln, x, startY + i * lh));
+    ctx.restore();
+    return fs;
+  }
+
+  // 8. Ảnh minh họa nằm SAU ô trong suốt của khung tranh
+  function drawArtworkLayer(ctx, card) {
+    if (card.artMode === 'calligraphy') { drawCalligraphyArtwork(ctx, card); return; }
+    let img = null;
+    if (card.artMode === 'preset_satthat') img = state.images.satThatArt;
+    else if (card.artMode === 'preset_hungvuong') img = state.images.hungVuongArt;
+    else if (card.artMode === 'upload' && card._customImg) img = card._customImg;
+    if (!img) { drawCalligraphyArtwork(ctx, card); return; }
+
+    // Phủ kín ô (cover), tràn ra 2 px để khung che mép
+    const x = ART_WIN.x - 2, y = ART_WIN.y - 2, w = ART_WIN.w + 4, h = ART_WIN.h + 4;
+    const zoom = (card.artZoom || 100) / 100;
+    const offY = Number(card.artOffY || 0);
+    const scale = Math.max(w / img.width, h / img.height) * zoom;
+    const dw = img.width * scale, dh = img.height * scale;
+    // focusX: phần thừa bề ngang bị cắt lệch về bên nào (0 = giữ mép trái, 1 = giữ mép phải).
+    // Hai tranh mẫu có dấu đỏ ở góc phải và hoa văn góc thừa: giữ lệch về mép phải để hiện đủ dấu.
+    const focusX = (card.artMode === 'preset_satthat' || card.artMode === 'preset_hungvuong') ? 0.68 : 0.5;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.fillStyle = '#f3e7ce';
+    ctx.fillRect(x, y, w, h);
+    ctx.drawImage(img, x - (dw - w) * focusX, y + (h - dh) / 2 + offY, dw, dh);
+    ctx.restore();
+  }
+
+  // Khung hướng dẫn (chỉ hiện khi xem trước): mép phôi PVC, đường cắt decal, vùng an toàn
+  function drawGuides(ctx) {
+    const t = DESIGN_OFF + BLEED_PX; // đường cắt decal trên bản thiết kế: 30 px
+    ctx.save();
+    ctx.setLineDash([4, 6]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(CARD_EDGE.x, CARD_EDGE.y, CARD_EDGE.w, CARD_EDGE.h, CARD_EDGE.r); ctx.stroke();
+    ctx.strokeStyle = 'rgba(6, 182, 212, 0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.roundRect(t, t, TRIM_W, TRIM_H, TRIM_R); ctx.stroke();
+    ctx.strokeStyle = 'rgba(236, 72, 153, 0.8)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 6]);
+    ctx.strokeRect(t + SAFE_PX, t + SAFE_PX, TRIM_W - 2 * SAFE_PX, TRIM_H - 2 * SAFE_PX);
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(6, 182, 212, 0.95)';
+    ctx.font = `700 14px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Cắt decal 53×84,6 mm · nét trắng = mép thẻ 54×85,6', DESIGN_W / 2, DESIGN_OFF + 1);
+    ctx.restore();
+  }
+
+  // Chuẩn bị canvas file in decal (662 × 1035) và dời gốc tọa độ về bản thiết kế 686 × 1059
+  function beginCardCanvas(canvas) {
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, CARD_W, CARD_H);
+    ctx.save();
+    ctx.translate(-DESIGN_OFF, -DESIGN_OFF);
+    return ctx;
+  }
+
+  // 9. Vẽ toàn bộ MẶT TRƯỚC (file in decal 56 × 87,6 mm = 662 × 1035 px)
+  function renderCardFrontToCanvas(canvas, card, opts = {}) {
+    const ctx = beginCardCanvas(canvas);
+
+    // Lớp 1: tranh minh họa, rồi phôi khung (ô tranh trong suốt) đè lên
+    drawArtworkLayer(ctx, card);
+    ctx.drawImage(state.images.frontFrame, 0, 0, DESIGN_W, DESIGN_H);
+    if (card.drawSeal && card.seal) drawRedSeal(ctx, card.seal);
+
+    // Lớp 2: nhãn loại thẻ, Thế kỷ, Chủ đề/Triều đại, tên thẻ ("Chủ đề" và hoa sen có sẵn trong phôi)
+    drawTypeBadge(ctx, card.type);
+    drawCentury(ctx, card.century);
+    drawEraTitle(ctx, card.era);
+    drawCardTitle(ctx, card.title);
+
+    // Lớp 3: mã QR in thẳng trên nền giấy (không ô trắng), mức sửa lỗi M
+    const url = buildCardUrl(card.card_id);
+    const qr = window.HistoQR.encode(url, 'M');
+    window.HistoQR.drawToCanvas(ctx, qr, L.qr.x, L.qr.y, L.qr.size, { quiet: 0, fg: '#1c140e', bg: 'transparent' });
+
+    // Lớp 4: chữ mô tả trong khung + mã thẻ
+    const teaserFs = drawTeaserText(ctx, card.teaser);
+    ctx.save();
+    ctx.fillStyle = '#7c2c1f';                // màu mã thẻ đo trên mẫu 04
+    ctx.font = `400 ${L.code.size}px ${SERIF}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';          // L.code.y là chân chữ
+    ctx.fillText((card.card_id || 'TRAN-SK01').trim(), L.code.x, L.code.y);
+    ctx.restore();
+
+    if (opts.showGuides) drawGuides(ctx);
+    ctx.restore();
+    return { url, qr, teaserFs };
+  }
+
+  // 10. Vẽ MẶT SAU: dùng NGUYÊN phôi mặt sau thầy Bằng làm đúng khổ
+  //     (03_NTAG215_MatSau_Bleed_58x89.6mm_300DPI.png = back-ntag215-58x89.6mm.png, 686 × 1059 px).
+  //     Phôi đã đúng khổ bản thiết kế nên vẽ thẳng 1:1, không co, không cắt, không thêm lề.
+  function renderCardBackToCanvas(canvas, opts = {}) {
+    const ctx = beginCardCanvas(canvas);
+    const img = state.images.backCard;
+    ctx.drawImage(img, 0, 0, DESIGN_W, DESIGN_H);
+
+    // Biểu tượng NFC nhỏ ở giữa dưới để người dùng biết chỗ chạm điện thoại
+    if (opts.showNfcBadge) {
+      ctx.save();
+      const bx = DESIGN_W / 2, by = 930;
+      ctx.fillStyle = 'rgba(55, 12, 10, 0.75)';
+      ctx.strokeStyle = 'rgba(232, 192, 114, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(bx - 50, by - 17, 100, 34, 17); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#f3d189';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      for (let r = 5; r <= 13; r += 4) { ctx.beginPath(); ctx.arc(bx - 28, by, r, -0.7, 0.7); ctx.stroke(); }
+      ctx.fillStyle = '#f8e3ad';
+      ctx.font = `700 16px ${SANS}`;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('NFC', bx - 9, by + 1);
+      ctx.restore();
+    }
+
+    if (opts.showGuides) drawGuides(ctx);
+    ctx.restore();
+  }
+
+  function renderPreview() {
+    const card = currentCard();
+    if (!card || !state.images.frontFrame) return;
+    const canvas = $('cardCanvas');
+    const showGuides = $('optShowGuides').checked;
+    const showNfcBadge = $('optBackNfc').checked;
+
+    if (state.side === 'front') {
+      const r = renderCardFrontToCanvas(canvas, card, { showGuides });
+      const { url, qr } = r;
+      $('qrUrlPreview').textContent = 'URL QR thật: ' + url;
+      $('qrSpec').textContent = `v${qr.version} (${qr.size}×${qr.size}) · ECC ${qr.ecl} · QR ${(L.qr.size / PX_PER_MM).toFixed(1)} mm · chữ mô tả ${r.teaserFs ? (r.teaserFs * 72 / 300).toFixed(1) : '–'} pt`;
+    } else {
+      renderCardBackToCanvas(canvas, { showGuides, showNfcBadge });
+      $('qrUrlPreview').textContent = 'Mặt sau dùng chung cho toàn bộ các thẻ trong bộ HistoBox.';
+    }
+  }
+
+  // ---------------- Dàn trang in A4 (3x3 = 9 thẻ/trang @ 300 DPI) ----------------
+  function buildA4SheetCanvas(side) {
+    // Khổ A4 @ 300 DPI: 210 x 297 mm -> 2480 x 3508 px
+    const A4_W = 2480;
+    const A4_H = 3508;
+    const a4 = document.createElement('canvas');
+    a4.width = A4_W;
+    a4.height = A4_H;
+    const ctx = a4.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A4_W, A4_H);
+
+    // Lưới 3 cột × 3 hàng. Mỗi ô là file in có tràn lề 56 × 87,6 mm (662 × 1035 px),
+    // giữa hai ô cách nhau 4 mm (47 px) để có chỗ vẽ vạch cắt.
+    const cols = 3, rows = 3;
+    const gap = Math.round(4 * PX_PER_MM) + 2 * BLEED_PX; // khoảng cách giữa 2 đường cắt kề nhau
+    const gridW = cols * TRIM_W + (cols - 1) * gap;
+    const gridH = rows * TRIM_H + (rows - 1) * gap;
+    const startX = Math.round((A4_W - gridW) / 2);
+    const startY = Math.round((A4_H - gridH) / 2);
+
+    const tmp = document.createElement('canvas');
+    const backCanvas = document.createElement('canvas');
+    if (side === 'back') {
+      renderCardBackToCanvas(backCanvas, { showGuides: false, showNfcBadge: $('optBackNfc').checked });
+    }
+
+    const count = Math.min(state.cards.length, 9);
+    for (let i = 0; i < count; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      // Mặt trước và mặt sau in trên 2 tờ decal riêng nên KHÔNG cần lật gương
+      const trimX = startX + c * (TRIM_W + gap);
+      const trimY = startY + r * (TRIM_H + gap);
+      const bleedX = trimX - BLEED_PX;
+      const bleedY = trimY - BLEED_PX;
+
+      if (side === 'front') {
+        renderCardFrontToCanvas(tmp, state.cards[i], { showGuides: false });
+        ctx.drawImage(tmp, bleedX, bleedY);
+      } else {
+        ctx.drawImage(backCanvas, bleedX, bleedY);
+      }
+
+      // Vạch cắt (crop marks) đen mảnh ở 4 góc đường cắt 53 × 84,6 mm, nằm ngoài vùng tràn lề
+      drawCropMarks(ctx, trimX, trimY, TRIM_W, TRIM_H);
+    }
+
+    // Chú thích mép trên trang A4
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 24px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    const label = side === 'front'
+      ? `HistoBox – Decal A4 MẶT TRƯỚC (${count} thẻ · cắt 53×84,6 mm, bo góc R2,7 · 300 DPI · in Actual size 100%)`
+      : `HistoBox – Decal A4 MẶT SAU (${count} thẻ · cắt 53×84,6 mm, bo góc R2,7 · 300 DPI · in Actual size 100%)`;
+    ctx.fillText(label, A4_W / 2, 46);
+    return a4;
+  }
+
+  function drawCropMarks(ctx, x, y, w, h) {
+    const len = 18;
+    const off = BLEED_PX + 4; // bắt đầu ngoài mép tràn lề để vạch không in lên decal
+    ctx.save();
+    ctx.strokeStyle = '#111111';
+    ctx.lineWidth = 1.6;
+    const corners = [
+      [x, y, -1, -1],
+      [x + w, y, 1, -1],
+      [x, y + h, -1, 1],
+      [x + w, y + h, 1, 1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * off, cy);
+      ctx.lineTo(cx + dx * (off + len), cy);
+      ctx.moveTo(cx, cy + dy * off);
+      ctx.lineTo(cx, cy + dy * (off + len));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function downloadCanvas(canvas, filename) {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // Cắt bỏ tràn lề 3 mm + bo góc 3 mm để dùng hiển thị Web App / mô phỏng cắm thẻ
+  function exportTrimmedCardCanvas(card) {
+    const full = document.createElement('canvas');
+    renderCardFrontToCanvas(full, card, { showGuides: false });
+    const out = document.createElement('canvas');
+    out.width = TRIM_W;
+    out.height = TRIM_H;
+    const ctx = out.getContext('2d');
+    const radius = TRIM_R; // bo góc R2,7 mm như decal thành phẩm
+    ctx.beginPath();
+    ctx.roundRect(0, 0, TRIM_W, TRIM_H, radius);
+    ctx.clip();
+    ctx.drawImage(full, -BLEED_PX, -BLEED_PX);
+    return out;
+  }
+
+  // ---------------- Giao diện danh sách & biểu mẫu ----------------
+  function renderCardList() {
+    $('cardCount').textContent = state.cards.length;
+    const box = $('cardList');
+    box.textContent = '';
+    state.cards.forEach((c, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'card-item' + (idx === state.selected ? ' on' : '');
+      b.innerHTML = `<span class="pill ${c.type}">${c.type}</span><span class="meta"><div class="t"></div><div class="id"></div></span>`;
+      b.querySelector('.t').textContent = c.title || '(Chưa đặt tên)';
+      b.querySelector('.id').textContent = `${c.card_id} · ${c.era || ''}`;
+      b.addEventListener('click', () => {
+        state.selected = idx;
+        renderCardList();
+        syncFormFromCard();
+        renderPreview();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function syncFormFromCard() {
+    const c = currentCard();
+    if (!c) return;
+    $('fCardId').value = c.card_id || '';
+    $('fType').value = c.type || 'SK';
+    $('fEra').value = c.era || '';
+    $('fCentury').value = c.century || '';
+    $('fTitle').value = c.title || '';
+    $('fTeaser').value = c.teaser || '';
+    $('fArtMode').value = c.artMode || 'calligraphy';
+    $('fSeal').value = c.seal || '';
+    $('fCalliText').value = c.calliText || '';
+    $('fArtZoom').value = c.artZoom || 100;
+    $('fArtOffY').value = c.artOffY || 0;
+    $('zoomVal').textContent = (c.artZoom || 100) + '%';
+    $('offYVal').textContent = (c.artOffY || 0) + ' px';
+    $('optDrawSeal').checked = !!c.drawSeal;
+    updateArtModeRows();
+    updateTeaserCounter();
+  }
+
+  function updateArtModeRows() {
+    const mode = $('fArtMode').value;
+    $('rowUpload').hidden = mode !== 'upload';
+    $('rowCalli').hidden = mode !== 'calligraphy';
+  }
+
+  function updateTeaserCounter() {
+    const len = ($('fTeaser').value || '').trim().length;
+    $('teaserLen').textContent = `${len} / 135 ký tự`;
+    const warn = $('teaserWarn');
+    if (len > 155) {
+      warn.className = 'hint warn';
+      warn.textContent = 'Đoạn mô tả hơi dài, chữ sẽ tự co nhỏ (có thể dưới 6 pt, khó đọc) để vừa khung.';
+    } else {
+      warn.className = 'hint';
+      warn.textContent = 'Nên viết gợi mở bối cảnh (90–135 ký tự), tránh lộ đáp án câu hỏi trắc nghiệm.';
+    }
+  }
+
+  function syncCardFromForm() {
+    const c = currentCard();
+    if (!c) return;
+    c.card_id = $('fCardId').value.trim();
+    c.type = $('fType').value;
+    c.era = $('fEra').value;
+    c.century = $('fCentury').value;
+    c.title = $('fTitle').value;
+    c.teaser = $('fTeaser').value;
+    c.artMode = $('fArtMode').value;
+    c.seal = $('fSeal').value;
+    c.calliText = $('fCalliText').value;
+    c.artZoom = Number($('fArtZoom').value);
+    c.artOffY = Number($('fArtOffY').value);
+    c.drawSeal = $('optDrawSeal').checked;
+    $('zoomVal').textContent = c.artZoom + '%';
+    $('offYVal').textContent = c.artOffY + ' px';
+    updateArtModeRows();
+    updateTeaserCounter();
+    renderCardList();
+    renderPreview();
+  }
+
+  // Nạp file gói thẻ JSON (như data/tran.json)
+  function importPackJson(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '').replace(/^\uFEFF/, ''));
+        if (!Array.isArray(data.cards) || !data.cards.length) {
+          throw new Error('File JSON không có danh sách "cards".');
+        }
+        state.packRaw = data;
+        const defaultEra = (data.title || '').includes('Trần') ? 'Trần' : (data.pack || 'Lịch sử');
+        state.cards = data.cards.map(raw => {
+          const isSatThat = (raw.title || '').toLowerCase().includes('sát thát');
+          const firstNar = Array.isArray(raw.narration) && raw.narration.length
+            ? (typeof raw.narration[0] === 'string' ? raw.narration[0] : (raw.narration[0].text || ''))
+            : '';
+          return {
+            card_id: raw.card_id || 'CARD-01',
+            type: raw.type || 'SK',
+            era: raw.era || defaultEra,
+            century: raw.century || (raw.year_sort ? guessCentury(raw.year_sort) : 'XIII'),
+            title: raw.title || '',
+            seal: raw.seal || defaultEra,
+            teaser: raw.teaser || firstNar,
+            artMode: isSatThat ? 'preset_satthat' : 'calligraphy',
+            calliText: isSatThat ? '殺\n韃' : (raw.title || '').split(/\s+/).slice(0, 2).join('\n'),
+            drawSeal: !isSatThat,
+            artZoom: 100,
+            artOffY: 0,
+            customArtData: null,
+            _raw: raw,
+          };
+        });
+        state.selected = 0;
+        renderCardList();
+        syncFormFromCard();
+        renderPreview();
+        setStatus(`Đã nạp ${state.cards.length} thẻ từ ${file.name}.`);
+      } catch (err) {
+        setStatus('Lỗi đọc file JSON: ' + err.message, true);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function guessCentury(year) {
+    const y = Number(year);
+    if (!Number.isFinite(y) || y === 0) return 'XIII';
+    const c = Math.ceil(Math.abs(y) / 100);
+    const romans = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+    return (romans[c] || String(c)) + (y < 0 ? ' TCN' : '');
+  }
+
+  // Xuất lại file JSON đã bổ sung trường thiết kế thẻ (giữ nguyên toàn bộ trường lịch sử gốc)
+  function exportUpdatedJson() {
+    const out = state.packRaw
+      ? JSON.parse(JSON.stringify(state.packRaw))
+      : { pack: 'TRAN', title: 'Đại Việt thời Trần', version: '0.2.0', sample: true, cards: [], combos: [] };
+
+    out.cards = state.cards.map(c => {
+      const base = c._raw ? JSON.parse(JSON.stringify(c._raw)) : {
+        card_id: c.card_id,
+        type: c.type,
+        title: c.title,
+        subtitle: `${TYPE_META[c.type]?.label || c.type} · ${c.era}`,
+        years: '',
+        year_sort: 1285,
+        placeholder: ({ NV: 'sword', SK: 'stakes', DT: 'temple', DD: 'temple', TD: 'sword', TP: 'stakes' })[c.type] || 'stakes',
+        model: '',
+        audio: '',
+        trust: 'minh_hoa',
+        credit: '',
+        narration: ['TODO-HS: Viết lời thuyết minh'],
+        hotspots: [],
+        quiz: [{ q: 'TODO-HS', options: ['TODO-HS A', 'TODO-HS B', 'TODO-HS C'], answer: 0 }],
+        related: [],
+        sources: ['TODO-HS'],
+      };
+      base.card_id = c.card_id;
+      base.type = c.type;
+      base.title = c.title;
+      base.era = c.era;
+      base.century = c.century;
+      if (c.seal) base.seal = c.seal;
+      if (c.teaser) base.teaser = c.teaser;
+      return base;
+    });
+
+    const blob = new Blob([JSON.stringify(out, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (out.pack || 'histobox-pack').toLowerCase() + '-the.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    setStatus('Đã tải file JSON gói thẻ đã cập nhật trường thiết kế.');
+  }
+
+  // Mở cửa sổ in A4 (2 trang: Mặt trước + Mặt sau)
+  function openA4PrintWindow() {
+    const frontUrl = buildA4SheetCanvas('front').toDataURL('image/png');
+    const backUrl = buildA4SheetCanvas('back').toDataURL('image/png');
+    const w = window.open('', '_blank');
+    if (!w) {
+      setStatus('Trình duyệt chặn cửa sổ in. Hãy dùng nút Xuất A4 Mặt trước / Mặt sau (PNG).', true);
+      return;
+    }
+    w.document.write(`<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>In A4 HistoBox</title>
+      <style>
+        @page { size: A4 portrait; margin: 0; }
+        body { margin: 0; background: #fff; }
+        .page { width: 210mm; height: 297mm; page-break-after: always; display: flex; align-items: center; justify-content: center; }
+        .page:last-child { page-break-after: auto; }
+        img { width: 210mm; height: 297mm; display: block; }
+      </style></head><body>
+      <div class="page"><img src="${frontUrl}" alt="Mặt trước A4"></div>
+      <div class="page"><img src="${backUrl}" alt="Mặt sau A4"></div>
+      <script>window.onload = () => setTimeout(() => window.print(), 250);<\/script>
+      </body></html>`);
+    w.document.close();
+  }
+
+  // ---------------- Gắn sự kiện ----------------
+  ['fCardId', 'fType', 'fEra', 'fCentury', 'fTitle', 'fTeaser', 'fArtMode', 'fSeal', 'fCalliText', 'fArtZoom', 'fArtOffY', 'optDrawSeal']
+    .forEach(id => $(id).addEventListener('input', syncCardFromForm));
+
+  $('optShowGuides').addEventListener('change', renderPreview);
+  $('optBackNfc').addEventListener('change', renderPreview);
+
+  $('inBaseUrl').addEventListener('input', () => {
+    state.baseUrl = $('inBaseUrl').value.trim();
+    saveBaseUrl(state.baseUrl);
+    renderPreview();
+  });
+
+  $('inPackJson').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) importPackJson(file);
+    e.target.value = '';
+  });
+
+  $('inArtFile').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const c = currentCard();
+        c.customArtData = reader.result;
+        c._customImg = await loadImage(reader.result);
+        c.artMode = 'upload';
+        $('fArtMode').value = 'upload';
+        $('artFileName').textContent = file.name;
+        renderPreview();
+        setStatus('Đã nạp ảnh minh họa: ' + file.name);
+      } catch {
+        setStatus('Không đọc được ảnh minh họa này.', true);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  });
+
+  $('btnSideFront').addEventListener('click', () => {
+    state.side = 'front';
+    $('btnSideFront').classList.add('primary');
+    $('btnSideBack').classList.remove('primary');
+    renderPreview();
+  });
+  $('btnSideBack').addEventListener('click', () => {
+    state.side = 'back';
+    $('btnSideBack').classList.add('primary');
+    $('btnSideFront').classList.remove('primary');
+    renderPreview();
+  });
+
+  $('btnAddCard').addEventListener('click', () => {
+    const n = String(state.cards.length + 1).padStart(2, '0');
+    state.cards.push({
+      card_id: `TRAN-SK${n}`, type: 'SK', era: 'Trần', century: 'XIII',
+      title: 'Thẻ mới ' + n, seal: 'Trần',
+      teaser: 'Viết 2–3 dòng gợi mở bối cảnh lịch sử cho thẻ này.',
+      artMode: 'calligraphy', calliText: '史\n越', drawSeal: true,
+      artZoom: 100, artOffY: 0, customArtData: null, _raw: null,
+    });
+    state.selected = state.cards.length - 1;
+    renderCardList(); syncFormFromCard(); renderPreview();
+  });
+
+  $('btnDupCard').addEventListener('click', () => {
+    const c = currentCard();
+    if (!c) return;
+    const copy = Object.assign({}, c, { card_id: c.card_id + '-COPY', _raw: null });
+    state.cards.splice(state.selected + 1, 0, copy);
+    state.selected += 1;
+    renderCardList(); syncFormFromCard(); renderPreview();
+  });
+
+  $('btnDelCard').addEventListener('click', () => {
+    if (state.cards.length <= 1) { setStatus('Cần giữ lại ít nhất 1 thẻ.', true); return; }
+    state.cards.splice(state.selected, 1);
+    state.selected = Math.max(0, state.selected - 1);
+    renderCardList(); syncFormFromCard(); renderPreview();
+  });
+
+  $('btnLoadSample').addEventListener('click', () => {
+    state.packRaw = null;
+    state.cards = createSampleDeck();
+    state.selected = 0;
+    renderCardList(); syncFormFromCard(); renderPreview();
+    setStatus('Đã nạp lại 5 thẻ mẫu sẵn (bao gồm Sát Thát và Hùng Vương).');
+  });
+
+  $('btnExportJson').addEventListener('click', exportUpdatedJson);
+
+  $('btnDlFrontBleed').addEventListener('click', () => {
+    const c = currentCard();
+    const out = document.createElement('canvas');
+    renderCardFrontToCanvas(out, c, { showGuides: false });
+    downloadCanvas(out, `${c.card_id || 'card'}_MatTruoc_56x87.6mm_300DPI.png`);
+    setStatus(`Đã tải mặt trước 300 DPI cho thẻ ${c.card_id}.`);
+  });
+
+  $('btnDlFrontTrim').addEventListener('click', () => {
+    const c = currentCard();
+    const out = exportTrimmedCardCanvas(c);
+    downloadCanvas(out, `${c.card_id || 'card'}_WebApp_53x84.6mm.png`);
+    setStatus(`Đã tải ảnh thẻ thành phẩm 53×84,6 mm cho thẻ ${c.card_id}.`);
+  });
+
+  $('btnDlBack').addEventListener('click', () => {
+    const out = document.createElement('canvas');
+    renderCardBackToCanvas(out, { showGuides: false, showNfcBadge: $('optBackNfc').checked });
+    downloadCanvas(out, 'HistoBox_MatSau_56x87.6mm_300DPI.png');
+    setStatus('Đã tải mặt sau chuẩn 300 DPI.');
+  });
+
+  $('btnDlQrOnly').addEventListener('click', () => {
+    const c = currentCard();
+    const url = buildCardUrl(c.card_id);
+    const qr = window.HistoQR.encode(url, 'M');
+    const svg = window.HistoQR.toSvg(qr, { quiet: 2, fg: '#140f0b', bg: '#ffffff' });
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${c.card_id || 'card'}_QR.svg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    setStatus(`Đã tải mã QR vector SVG cho ${c.card_id}.`);
+  });
+
+  $('btnA4Front').addEventListener('click', () => {
+    setStatus('Đang kết xuất trang A4 mặt trước 300 DPI...');
+    setTimeout(() => {
+      const a4 = buildA4SheetCanvas('front');
+      downloadCanvas(a4, 'HistoBox_A4_MatTruoc_300DPI.png');
+      setStatus(`Đã xuất trang A4 mặt trước (${Math.min(state.cards.length, 9)} thẻ).`);
+    }, 30);
+  });
+
+  $('btnA4Back').addEventListener('click', () => {
+    setStatus('Đang kết xuất trang A4 mặt sau 300 DPI (căn khớp in 2 mặt)...');
+    setTimeout(() => {
+      const a4 = buildA4SheetCanvas('back');
+      downloadCanvas(a4, 'HistoBox_A4_MatSau_300DPI.png');
+      setStatus(`Đã xuất trang A4 mặt sau (${Math.min(state.cards.length, 9)} thẻ).`);
+    }, 30);
+  });
+
+  $('btnPrintA4').addEventListener('click', openA4PrintWindow);
+
+  initAssets().catch(err => setStatus('Lỗi nạp phôi thẻ: ' + err.message, true));
+})();
+</script>
+</body>
+</html>

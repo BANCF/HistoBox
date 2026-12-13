@@ -147,7 +147,7 @@ class CardReader:
             r.MFRC522_ToCard(r.PCD_TRANSCEIVE, buf)
         except Exception:
             pass
-        # Lưu ý: thư viện chỉ đọc tầng 1 của UID. Với chip NTAG213 (UID 7 byte) đây là
+        # Lưu ý: thư viện chỉ đọc tầng 1 của UID. Với chip NTAG215 (UID 7 byte) đây là
         # 0x88 + 3 byte đầu. Đủ để phân biệt 15–30 thẻ; khi đăng ký thẻ, kiểm tra không trùng.
         return ":".join(f"{b:02X}" for b in uid[:4])
 

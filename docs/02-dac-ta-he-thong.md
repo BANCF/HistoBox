@@ -7,7 +7,7 @@ Tài liệu này là **nguồn chuẩn**. Code mâu thuẫn với tài liệu th
 ```mermaid
 flowchart LR
   subgraph BAN[Trên bàn chơi]
-    THE[Thẻ lịch sử<br/>chip NFC NTAG213]
+    THE[Thẻ lịch sử<br/>chip NFC NTAG215]
     BC[Bàn cờ A3, xúc xắc]
   end
   subgraph HOP[Hộp HistoBox - Raspberry Pi 4]
@@ -92,11 +92,20 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
   "version": "0.1.0", "sample": true, "reviewed_by": "",
   "uid_map": {},                         // tùy chọn: UID → card_id cho Web NFC khi chip không có bản ghi URL
   "cards": [{
-    "card_id": "TRAN-NV01",              // <GÓI>-<NV|SK|DT><2 số>
+    "card_id": "TRAN-NV01",              // <GÓI>-<NV|SK|DT|DD|TD|TP><2 số>
     "type": "NV", "title": "...", "subtitle": "...", "years": "? – 1300", "year_sort": 1288,
     "placeholder": "sword",              // sword | stakes | temple – mô hình tạm khi chưa có .glb
     "model": "assets/models/TRAN-NV01.glb",
     "holo_scale": 1,                     // tùy chọn: tỉ lệ phóng to/thu nhỏ mô hình (số > 0, mặc định 1)
+    "holo_elev": 0.75,                   // tùy chọn: độ cao camera (0–2, mặc định 0.12 = nhìn gần ngang); sa bàn dùng 0.75
+    "holo_video": "assets/video/TRAN-SK01.mp4", // tùy chọn: video dựng sẵn (mp4 H.264, nền đen) chiếu trước mô hình
+    "era": "Trần",                       // tùy chọn: chủ đề / triều đại in trên thẻ
+    "century": "XIII",                   // tùy chọn: thế kỷ / niên đại in góc trên phải
+    "seal": "Trần",                      // tùy chọn: chữ trong con dấu đỏ góc tranh
+    "teaser": "...",                     // tùy chọn: 2–3 dòng gợi mở mặt trước (tránh lộ đáp án quiz)
+    "art_image": "assets/img/art/...",   // tùy chọn: tranh minh họa khung giữa thẻ in (và dự phòng chiếu 2D)
+    "card_image": "assets/img/cards/TRAN-NV01.png", // tùy chọn: ảnh thẻ thành phẩm 53×84,6 mm (dùng cho giả lập, điện thoại)
+    "holo_image": "assets/img/art/...",  // tùy chọn: ảnh PNG nền trong suốt để chiếu trực tiếp lên Hologram khi chưa có .glb
     "audio": "assets/audio/TRAN-NV01.mp3",
     "trust": "phuc_dung",                // quet_that | phuc_dung | minh_hoa
     "credit": "Tên mô hình – Tác giả, Sketchfab, CC BY 4.0",
@@ -108,7 +117,32 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
   "combos": [{"id": "C1", "name": "...", "cards": ["TRAN-NV01", "TRAN-SK01", "TRAN-DT01"], "bonus": 30}]
 }
 ```
-Mô hình `.glb`: dưới 2 MB, dưới 50 nghìn tam giác, ảnh bề mặt tối đa 1024 px, nén bằng **Meshopt** (không dùng Draco) qua `tools/optimize-model.sh` hoặc `tools/optimize-model.ps1`. Bộ giải nén `vendor/three/addons/libs/meshopt_decoder.module.js` (giấy phép MIT, chạy không mạng) được bật sẵn trong `GLTFLoader` (`js/scene.js`). Kích thước được tự co về cao 2 đơn vị, chân đặt ở gốc tọa độ; nếu thẻ khai báo `holo_scale` (số > 0, mặc định 1) thì mô hình được nhân thêm tỉ lệ này sau khi đo bán kính chuẩn của camera hologram để phóng to/thu nhỏ thực sự.
+Mô hình `.glb`: dưới 2 MB, dưới 50 nghìn tam giác, ảnh bề mặt tối đa 1024 px, nén bằng **Meshopt** (không dùng Draco) qua `tools/optimize-model.sh` hoặc `tools/optimize-model.ps1`. Bộ giải nén `vendor/three/addons/libs/meshopt_decoder.module.js` (giấy phép MIT, chạy không mạng) được bật sẵn trong `GLTFLoader` (`js/scene.js`). Kích thước được tự co về cao 2 đơn vị, chân đặt ở gốc tọa độ; nếu thẻ khai báo `holo_scale` (số > 0, mặc định 1) thì mô hình được nhân thêm tỉ lệ này sau khi đo bán kính chuẩn của camera hologram để phóng to/thu nhỏ thực sự. Với thẻ chưa có `.glb` nhưng khai báo `holo_image` (ảnh PNG nền trong suốt) hoặc `art_image`, `js/scene.js` tự chiếu ảnh đó dưới dạng tấm hologram phát sáng hai mặt quay 360° trên cả sân khấu 3D lẫn 4 ô Pepper's ghost.
+
+**Mô hình có chuyển động:** nếu file `.glb` chứa các đoạn chuyển động (glTF animation, ví dụ sa bàn trận Bạch Đằng dựng bằng `tools/blender/sa_ban_bach_dang.py`), `js/scene.js` phát tất cả các đoạn cùng lúc và lặp lại mãi (`THREE.AnimationMixer`). Các đoạn nên dài bằng nhau để lặp khớp.
+
+**Video dựng sẵn (`holo_video`):** khi cắm thẻ, `js/scene.js` chiếu video trước (tắt tiếng để trình duyệt cho tự phát; thuyết minh vẫn phát riêng): hologram chiếu cùng video vào 4 ô, lật gương như mô hình, mỗi ô chỉ giữ phần trong tam giác mặt kim tự tháp (giữa 2 đường chéo qua tâm) nên chữ trong video nên đặt ở mép trên khung hình; màn chiếu/điện thoại chiếu giữa khung. Hết video (hoặc chạm vào sân khấu để bỏ qua) thì chuyển sang mô hình 3D xoay được. Video nên vuông, nền đen, 720×720, H.264, dưới 15 MB (Pi 4 giải mã bằng phần mềm). Mô hình nằm bẹt như sa bàn khai báo thêm `holo_elev` (vd. 0.75) để camera hologram, màn chiếu và điện thoại nhìn chếch từ trên xuống; thẻ không khai báo giữ góc nhìn cũ.
+
+### 4b. Quy chuẩn thiết kế và in thẻ lịch sử (HistoBox Card Spec, bản 12/12/2026)
+- **Phôi thẻ:** thẻ nhựa PVC trắng trơn có sẵn chip **NFC NTAG215**, cỡ thẻ ATM (CR80) **54 × 85,6 mm**, góc bo R ≈ 3,2 mm. Thẻ dùng **dọc**. Chip nằm trong thẻ, không cần dán chip.
+- **Cách in:** in **decal** trên máy in thường, cắt rời rồi dán lên 2 mặt phôi. Decal nhỏ hơn phôi 0,5 mm mỗi cạnh để mép không bong:
+  - Kích thước thành phẩm (đường cắt) của decal: **53 × 84,6 mm**, góc bo R 2,7 mm → **626 × 999 px** ở 300 DPI.
+  - File in có **tràn lề 1,5 mm** mỗi cạnh: **56 × 87,6 mm** → **662 × 1035 px**.
+  - **Vùng an toàn:** chữ, mã QR, mã thẻ nằm cách đường cắt ít nhất **2,5 mm**.
+  - Cỡ chữ: nhãn nhỏ (loại thẻ, "THẾ KỶ") 21 px ≈ 5 pt; chữ mô tả nghiêng tối đa 18,5 px (4,4 pt) như mẫu 04, tự co khi dài (công cụ báo cỡ chữ thực tế). Viết ngắn (90–110 ký tự) thì chữ to hơn.
+- **Bản thiết kế gốc:** bộ phôi chuẩn của thầy Bằng `HistoBox_NTAG215_PhoiChuan_300DPI` (12/12/2026; bản gốc để ngoài kho code, ở `BUILD/HistoBox/thiet-ke/`), vẽ ở khổ thẻ 54 × 85,6 mm + tràn lề 2 mm = **58 × 89,6 mm (686 × 1059 px)**. Chép vào dự án: `assets/img/card-kit/front-frame-ntag215-58x89.6mm.png` (= phôi 01, khung có ô tranh trong suốt 129, 304 → 556, 627), `assets/img/card-kit/back-ntag215-58x89.6mm.png` (= phôi 03, **mặt sau** vẽ 1:1, không co, không cắt, không thêm lề). Mẫu đối chiếu: phôi 04 (thẻ Sát Thát). Biểu tượng NFC mặt sau mặc định tắt vì bản gốc không có. File in decal là phần giữa 662 × 1035 px của bản thiết kế (lùi vào 1 mm mỗi cạnh).
+- **Mặt trước (tọa độ trên bản 686 × 1059, xem hằng `L` trong `tools/card-studio.html`):** nền giấy dó, viền đỏ son thếp vàng hoa văn chữ Vạn, từ trên xuống:
+  1. Hàng đầu: nhãn loại thẻ góc trái, dùng nguyên bộ 6 nhãn thầy Bằng vẽ (`HistoBox_Bo6NhanPhanLoai_TrongSuot_300DPI` → `assets/img/card-kit/nhan/`, 680 × 620 px, co đều × 0,1367, đặt ở 99, 94): `SK` Sự kiện · `NV` Nhân vật · `DD` Địa danh · `DT` Di sản (mã cũ của di tích, giữ nguyên) · `TD` Triều đại · `TP` Tác phẩm, ô "Chủ đề" ở giữa, "THẾ KỶ" + `century` góc phải.
+  2. Tên triều đại/gói (`era`) chữ có chân, đậm, đỏ son, cỡ lớn.
+  3. Khung tranh giữa (`art_image` hoặc chữ thư pháp), con dấu đỏ (`seal`) góc dưới phải khung.
+  4. Tên thẻ (`title`) chữ có chân, đậm, màu mực đen.
+  5. Đường hoa sen phân cách.
+  6. Chân thẻ: **mã QR in thẳng trên nền giấy** (không ô trắng) ở góc dưới trái, cạnh **11,2 mm** (132 px, đặt ở 111, 784 đúng như mẫu 04), mức sửa lỗi M, vùng trống quanh QR ≥ 1,5 mm, trỏ tới `https://bancf.github.io/HistoBox/?id=<card_id>`; bên phải là hộp mô tả gợi mở (`teaser`, 90–135 ký tự, **chữ có chân nghiêng, căn giữa theo chiều dọc** như mẫu 04, không lộ đáp án `quiz`); mã thẻ `card_id` góc dưới phải.
+- **Mặt sau đồng nhất 100% cho cả bộ:** trống đồng Đông Sơn + bản đồ Việt Nam (có Hoàng Sa, Trường Sa, Biển Đông) + chữ `HistoBox` + biểu tượng sóng NFC nhỏ. Không có QR, không có chữ riêng của từng thẻ, để úp thẻ không nhận ra thẻ nào.
+- **Phông chữ:** chữ có chân (tên triều đại, tên thẻ, mô tả) dùng **Noto Serif** chép sẵn trong `vendor/fonts/` (giấy phép SIL OFL 1.1), nên máy nào in ra cũng giống nhau và chạy không mạng. Chữ nhãn phụ dùng Be Vietnam Pro trong `vendor/fonts/`.
+- **Họa tiết:** không vẽ lại khung bằng code; công cụ đặt tranh vào ô trong suốt rồi phủ phôi khung lên, sau đó viết chữ, QR, mã thẻ theo tọa độ của ảnh mẫu. Hai tranh mẫu (Sát Thát, Hùng Vương) được cắt lệch về mép phải để hiện đủ dấu đỏ.
+- **Dàn trang A4 decal:** 3 × 3 = **9 thẻ/trang**, ô 56 × 87,6 mm (gồm tràn lề), cách nhau 4 mm, có vạch cắt ở 4 góc đường cắt 53 × 84,6 mm. Trang mặt trước và trang mặt sau in riêng (decal dán từng mặt nên không cần căn in 2 mặt). In **Actual size / 100 %**, không co giãn.
+- **Công cụ sản xuất:** `tools/card-studio.html` (chạy không mạng, mở thẳng bằng `file://`) đọc `data/*.json`, xem trước, xuất PNG 300 DPI từng thẻ (mặt trước, mặt sau, ảnh thẻ cho Web App `card_image`), và xuất trang A4 mặt trước / mặt sau.
 
 ## 5. Dịch vụ trên Pi (`pi/reader_service.py`)
 - Đọc RC522 mỗi 0,15 giây: đánh thức thẻ (WUPA), chống va chạm, chọn thẻ, cho nghỉ (HALT). Mất thẻ 3 vòng liên tiếp → `remove`.
@@ -136,7 +170,7 @@ Tổng khoảng 3–3,5 triệu đồng một hộp, chưa gồm màn hình mư�
 | Nguồn 5 V 3 A USB-C chính hãng | cổng USB-C | nguồn ổn định, tránh treo máy | 150–250 nghìn |
 | Thẻ nhớ microSD 32 GB (A1) | khe thẻ nhớ | hệ điều hành, Web App, nội dung | 100–150 nghìn |
 | Vỏ Pi có quạt tản nhiệt | — | chống nóng khi chạy 3D lâu | 100–200 nghìn |
-| Đầu đọc RC522 13,56 MHz | SPI: SDA→GPIO8, SCK→11, MOSI→10, MISO→9, RST→25; nguồn 3,3 V | đọc thẻ NTAG213 trong khe | 30–50 nghìn |
+| Đầu đọc RC522 13,56 MHz | SPI: SDA→GPIO8, SCK→11, MOSI→10, MISO→9, RST→25; nguồn 3,3 V | đọc thẻ NTAG215 trong khe | 30–50 nghìn |
 | LED RGB + 3 điện trở 220 Ω | GPIO 5, 6, 26 | vàng: chờ; xanh: đúng; đỏ: sai | khoảng 10 nghìn |
 | Còi chủ động 5 V + transistor S8050 | GPIO 23 | bíp khi nhận thẻ | khoảng 10 nghìn |
 | Loa mini có ampli | jack 3,5 mm, nguồn USB | phát giọng đọc | 100–200 nghìn |
@@ -146,11 +180,11 @@ Tổng khoảng 3–3,5 triệu đồng một hộp, chưa gồm màn hình mư�
 | Khung hộp, mái che đen, khe thẻ | — | che sáng, giữ kim tự tháp, giấu dây | 150–300 nghìn |
 | Máy chiếu của lớp | HDMI 1 | phụ đề, câu hỏi, bảng điểm | có sẵn |
 | Dây cắm, mạch hàn, ốc | GPIO | đấu nối gọn trong hộp | 50–100 nghìn |
-| 15 chip NTAG213 Ø 25 mm + in thẻ | — | 9 thẻ thi và thẻ dự phòng | 100–200 nghìn |
+| 15 thẻ PVC NFC NTAG215 trắng 54 × 85,6 mm + giấy decal A4 in 2 mặt | — | 9 thẻ thi và thẻ dự phòng | kiểm giá khi mua |
 | Kim tự tháp mica nhỏ cho điện thoại | — | đáy 6 cm, đỉnh 1 cm, cao 3,5 cm; phát cho khách | 20–50 nghìn mỗi cái |
 | 3 nút nhấn (A, B, C) | GPIO 17, 27, 22 (chân 11, 13, 15), chân kia nối GND | trả lời câu hỏi ngay trên hộp | khoảng 5 nghìn mỗi nút · **chờ thầy Bằng duyệt** |
 
 ## 7. Bản trên mạng cho điện thoại
-- Đăng kho lên GitHub Pages. Chip NFC ghi bản ghi URL `https://<tên>.github.io/<kho>/?id=TRAN-NV01` bằng app **NFC Tools**, rồi khóa chip. Mặt sau thẻ in QR cùng địa chỉ.
+- Đăng kho lên GitHub Pages. Chip NFC ghi bản ghi URL `https://bancf.github.io/HistoBox/?id=TRAN-NV01` (kho `github.com/BANCF/HistoBox`; chữ hoa thường phải đúng) bằng app **NFC Tools**, rồi khóa chip. Mặt trước thẻ (góc dưới trái) in mã QR cùng địa chỉ; mặt sau giữ đồng nhất cho cả bộ thẻ để không lộ thẻ khi rút úp.
 - Điện thoại: Android tự mở link khi chạm; iPhone XS trở lên hiện thông báo để bấm. Web NFC (đọc ngay trong trang) chỉ có trên Chrome Android.
 - Trang điện thoại tự xử lý: nút "Xem hologram" vừa vào hologram vừa phát tiếng (trình duyệt chặn tự phát), Wake Lock giữ màn sáng, xin toàn màn hình.

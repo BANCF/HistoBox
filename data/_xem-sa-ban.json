@@ -1,0 +1,259 @@
+{
+  "pack": "XEM",
+  "title": "Xem thử mô hình (file tạm, xóa sau khi xem)",
+  "cards": [
+    {
+      "card_id": "XEM-SK01",
+      "type": "SK",
+      "title": "Sa bàn trận Bạch Đằng 1288",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "stakes",
+      "model": "assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb",
+      "holo_elev": 0.5,
+      "holo_scale": 1.8,
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender; nền sông © OpenStreetMap (ODbL)",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    },
+    {
+      "card_id": "XEM-DT01",
+      "type": "DT",
+      "title": "Tháp Phổ Minh",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/_blender/thap-pho-minh.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    },
+    {
+      "card_id": "XEM-DD01",
+      "type": "DD",
+      "title": "Đoan Môn – Hoàng thành Thăng Long",
+      "subtitle": "Bản xem thử – dáng hiện nay (Lê – Nguyễn), chưa gắn thẻ",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/_blender/doan-mon.glb",
+      "holo_elev": 0.4,
+      "holo_scale": 1.5,
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    },
+    {
+      "card_id": "XEM-NV02",
+      "type": "NV",
+      "title": "Tượng Bác Hồ (bản quét)",
+      "subtitle": "Xem thử mô hình",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/tuong-bac-ho-nen.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "President Ho Chi Minh Statue – Mr. Mushi, Sketchfab, CC BY-NC-SA 4.0 (chỉ dùng minh họa, phi thương mại)",
+      "narration": [
+        "TODO-HS: thuyết minh do học sinh viết."
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    },
+    {
+      "card_id": "XEM-DT02",
+      "type": "DT",
+      "title": "Lán Đại tướng Võ Nguyên Giáp ở Mường Phăng",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/_blender/lan-muong-phang.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai; vân vật liệu Poly Haven (CC0)",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ],
+      "holo_elev": 0.35,
+      "holo_scale": 1.6
+    },
+    {
+      "card_id": "XEM-SK02",
+      "type": "SK",
+      "title": "Lá cờ thêu sáu chữ vàng",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "sword",
+      "model": "assets/models/nguon/_blender/co-sau-chu-vang.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender; vân vải, gỗ, đá Poly Haven (CC0)",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ],
+      "holo_elev": 0.2,
+      "holo_scale": 1.4
+    },
+    {
+      "card_id": "XEM-SK03",
+      "type": "SK",
+      "title": "Cánh tay thích chữ \"Sát Thát\"",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "sword",
+      "model": "assets/models/nguon/_blender/canh-tay-sat-that.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Cánh tay từ bản quét \"Generic Man\" – Scanlab Photogrammetry Inc. (Sketchfab, CC BY 4.0), nhóm HistoBox chỉnh màu da, thêm hình xăm, ống tay áo, đế gỗ",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ],
+      "holo_elev": 0.15,
+      "holo_scale": 1.5
+    },
+    {
+      "card_id": "XEM-DT03",
+      "type": "DT",
+      "title": "Trống đồng Đông Sơn",
+      "subtitle": "Bản xem thử – chưa gắn thẻ",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/trong-dong-dong-son-nen.glb",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "\"Trống đồng Đông Sơn - Việt Nam\" – ndnguyen3d, Sketchfab, CC BY 4.0; nhóm HistoBox tô lại màu đồng và gỉ",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ],
+      "holo_elev": 0.45,
+      "holo_scale": 1.4
+    }
+  ],
+  "combos": []
+}

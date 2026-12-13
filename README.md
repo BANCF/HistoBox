@@ -55,7 +55,7 @@ Mở `data/tran.json`, mỗi thẻ là một khối:
 
 | Trường | Ý nghĩa |
 |---|---|
-| `card_id` | mã thẻ, dạng `TRAN-NV01` (NV nhân vật, SK sự kiện, DT di tích) |
+| `card_id` | mã thẻ, dạng `TRAN-NV01` (NV nhân vật, SK sự kiện, DT di sản/di tích, DD địa danh, TD triều đại, TP tác phẩm) |
 | `narration` | lời thuyết minh, mỗi câu một dòng. Có file thu âm thì ghi thêm giây bắt đầu: `{"text": "...", "t": 4.5}` |
 | `audio` | đường dẫn file thu âm, ví dụ `assets/audio/TRAN-NV01.mp3`. Để trống thì dùng giọng máy hoặc chỉ chạy phụ đề |
 | `hotspots` | điểm nhấn; `at` là câu thứ mấy (đếm từ 0) thì điểm nhấn sáng lên |
@@ -91,12 +91,12 @@ Mở `data/tran.json`, mỗi thẻ là một khối:
 ## 5. Đưa bản điện thoại lên mạng
 
 1. Tạo kho GitHub, đẩy thư mục `histobox` lên, bật **GitHub Pages**.
-2. Dùng app **NFC Tools** ghi vào chip bản ghi URL: `https://<tên>.github.io/histobox/?id=TRAN-NV01`, rồi khóa chip.
+2. Dùng app **NFC Tools** ghi vào chip bản ghi URL: `https://bancf.github.io/HistoBox/?id=TRAN-NV01`, rồi khóa chip.
 3. In mã QR cùng địa chỉ đó lên mặt sau thẻ cho máy không có NFC.
 
 ## 6. Chưa thử trên phần cứng thật (cần kiểm tra khi có linh kiện)
 
-- Vòng đọc thẻ RC522 và phát hiện rút thẻ (`CardReader.detect`). Thư viện `mfrc522` chỉ đọc tầng 1 của UID chip NTAG213; đủ cho 15–30 thẻ nhưng phải kiểm tra không trùng khi đăng ký.
+- Vòng đọc thẻ RC522 và phát hiện rút thẻ (`CardReader.detect`). Thư viện `mfrc522` chỉ đọc tầng 1 của UID chip NTAG215; đủ cho 15–30 thẻ nhưng phải kiểm tra không trùng khi đăng ký.
 - Đèn, còi, 3 nút trả lời (RPi.GPIO).
 - Kiosk 2 màn hình (`kiosk.sh`). Nếu cửa sổ không về đúng màn hình, dùng phương án dự phòng: chỉ chạy `?mode=holo` trên Pi và mở `?mode=screen` trên laptop cùng mạng (`?ws=ws://<IP của Pi>:8765`).
 - Đọc NFC ngay trong trang (Web NFC) trên Android thật.
