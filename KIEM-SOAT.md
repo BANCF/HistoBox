@@ -1,6 +1,6 @@
 # Bảng kiểm soát sản phẩm HistoBox
 
-Cập nhật: 13/12/2026 (Claude rà lại toàn bộ thư mục dự án). Hạn chốt tính năng 20/12/2026, hạn nộp 25/12/2026.
+Cập nhật: 14/12/2026 (Antigravity tổng kết phần Trang chủ & giao diện Web; giữ rà soát dự án 13/12 của Claude). Hạn chốt tính năng 20/12/2026, hạn nộp 25/12/2026.
 
 Ký hiệu: ✅ đã có · 🟡 có nhưng chưa xong / chưa duyệt · ❌ chưa có · ⚠️ cần lưu ý
 
@@ -25,8 +25,8 @@ Về chip NFC:
 - Muốn đăng ký: chạy `reader_service.py --register` trên Pi, quẹt từng thẻ để lấy UID rồi điền vào file.
 
 Về âm thanh:
-- Thư mục `assets/audio/` đang trống.
-- Thuyết minh hiện dùng giọng đọc máy của trình duyệt (`js/narrator.js`). Chưa có file thu âm giọng học sinh.
+- Đã có `assets/audio/bg-home.mp3` (nhạc nền Trang chủ *Hào khí Việt Nam*, chỉ dùng trình diễn; cần xin phép tác giả hoặc đổi bản CC0 trước khi nộp công khai).
+- Thuyết minh thẻ hiện vẫn dùng giọng đọc máy của trình duyệt (`js/narrator.js`). Chưa có file thu âm giọng học sinh cho các thẻ.
 
 ⚠️ **Danh sách 9 thẻ và 3 bộ ba (combo) chưa chốt.** Việc T03 đang chờ thầy gửi danh sách.
 
@@ -83,7 +83,8 @@ Về âm thanh:
 
 | Phần | File | Trạng thái |
 |---|---|---|
-| Web App: 3 chế độ hologram, màn chiếu, điện thoại | `index.html`, `js/`, `css/` | ✅ chạy trên máy tính. ❌ chưa thử trên Pi |
+| Trang chủ dự án (`/`) – Trống đồng xoay, Chim Lạc, trưng bày 3D, nhạc nền | `index.html`, `css/home.css`, `js/home.js`, `assets/img/art/trong-dong-dong-son.png`, `assets/img/art/chim-lac.png`, `assets/audio/bg-home.mp3` | ✅ chạy không mạng trên máy tính (14/12). ❌ chưa thử Pi / điện thoại thật |
+| Web App: 3 chế độ hologram, màn chiếu, điện thoại | `index.html`, `js/`, `css/` | ✅ đồng bộ Sơn mài (Màn chiếu) & Giấy Dó (Điện thoại), giữ Hologram đen (14/12). ❌ chưa thử trên Pi |
 | Phát video trong hologram (`holo_video`) | `js/scene.js`, `js/app.js` | ✅ |
 | Ánh sáng giống thật (ACES + bầu trời) | `js/scene.js` | ✅ 13/12 |
 | Chạy không mạng (Three.js, phông chữ để trong máy) | `vendor/` | ✅ |
@@ -120,7 +121,7 @@ Về âm thanh:
 | `docs/tai-nguyen/thap-pho-minh-su-lieu.md` | 🟡 chờ GV Sử duyệt |
 | `docs/tai-nguyen/doan-mon-su-lieu.md` | 🟡 chờ GV Sử duyệt |
 | `docs/tai-nguyen/lan-muong-phang-su-lieu.md`, `co-sau-chu-vang-su-lieu.md`, `canh-tay-sat-that-su-lieu.md` | 🟡 chờ GV Sử duyệt |
-| Nhật ký: `AI-LOG.md`, `HANDOFF-LOG.md`, `.ai/` | ✅ cập nhật tới 13/12 |
+| Nhật ký: `AI-LOG.md`, `HANDOFF-LOG.md`, `.ai/` | ✅ cập nhật tới 14/12 |
 
 ---
 
@@ -135,3 +136,4 @@ Về âm thanh:
 7. Render lại video 36 giây sa bàn kiểu giống thật (đang tạm hoãn).
 8. ✅ Đã gộp vào `main` và push lên GitHub (13/12, thầy duyệt).
 9. Xóa file xem tạm `data/_xem-sa-ban.json` sau khi xem xong.
+10. **Kiểm tra bản Web 14/12:** test Trang chủ & 3 chế độ trên GitHub Pages (`https://bancf.github.io/HistoBox/`) + điện thoại thật; quyết bản quyền nhạc nền `assets/audio/bg-home.mp3` và mẫu `chim-lac.png` trước khi nộp hồ sơ SV_STARTUP.

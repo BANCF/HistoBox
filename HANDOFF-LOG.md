@@ -335,3 +335,25 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - **Lưu ý bản quyền cho hồ sơ dự thi:** Bài *Hào khí Việt Nam (Holy Thắng x Myomouse)* thuộc bản quyền tác giả; phù hợp chạy trình diễn thử nghiệm nội bộ, trước khi nộp công khai hoặc đưa lên GitHub Pages dự thi SV_STARTUP nên xin phép tác giả hoặc thay `assets/audio/bg-home.mp3` bằng bản hòa tấu CC0/CC BY.
 - **Kiểm tra:** `node --check` (`js/home.js`, `js/app.js`) đạt 0 lỗi; `validate_pack.py` báo `OK`; HTTP `200` trên `/assets/audio/bg-home.mp3`, `/`, `/js/home.js`, `/css/home.css`; 0 đường dẫn mạng ngoài; 49/49 ID DOM gốc được giữ nguyên.
 - **Chưa thử trên thiết bị thật:** Chưa thử trên Raspberry Pi 4 và điện thoại thật.
+
+---
+
+## Tổng kết ngày 14/12/2026 · Danh sách việc cần kiểm tra lần sau
+
+### Đã hoàn thành hôm nay (14/12/2026)
+1. Cài skill `web-design-engineer` vào cấu hình toàn cục (`~/.gemini/config/skills/web-design-engineer`, không nằm trong kho git).
+2. Nâng cấp giao diện Web App 3 chế độ đồng bộ với bộ thẻ vật lý HistoBox:
+   - **Màn chiếu (`?mode=screen`):** Sơn mài tối ấm & Đồng cổ Đông Sơn, phông `Be Vietnam Pro` + `Noto Serif`, đủ 6 nhãn phân loại offline, màn chờ thẻ thật `back.png`, vạch tiến độ phụ đề.
+   - **Điện thoại (`?id=...`):** Tủ kính 3D nền sơn mài phía trên + trang **Sử ký Giấy Dó ấm (`#f3ecdc`)** phía dưới.
+   - **Hologram (`?mode=holo`):** Giữ nguyên nền đen tuyệt đối `#000000` cho kim tự tháp mica.
+3. Xây dựng **Trang chủ dự án HistoBox** tại địa chỉ gốc `/` (nạp động `js/home.js` chỉ khi ở `mode=home` để Pi kiosk không tốn tài nguyên):
+   - Hero điện ảnh: quạt 3 thẻ thật nghiêng 3D theo chuột, luồng chiếu hologram thư pháp `殺韃`, **Mặt Trống đồng Ngọc Lũ thật xoay** (`assets/img/art/trong-dong-dong-son.png`, tách từ mô hình của `ndnguyen3d`, CC BY 4.0) và **đàn 6 Chim Lạc ánh vàng bay quanh trang** (`assets/img/art/chim-lac.png`, tách nền & nâng sáng từ mẫu thầy Bằng chọn).
+   - Đủ 6 chương: Dải chữ chạy ngang, 4 nhịp tương tác, chương Giấy Dó có 6 nhãn + 3 thẻ lật 3D, **Phòng trưng bày 3D trực tiếp** (nạp lười Three.js: Trần Hưng Đạo, Cọc Bạch Đằng, Hologram Sát Thát), cổng chọn 4 chế độ & bộ công cụ, giới thiệu dự án SV_STARTUP IX của Trường Tiểu học – THCS Pascal.
+4. Gắn **nhạc nền cục bộ** `assets/audio/bg-home.mp3` (*Hào khí Việt Nam – Holy Thắng x Myomouse*, 88 giây, 128 kbps, ~1,35 MB, 100% không mạng): tự phát khi mở Trang chủ (mở khóa ngay ở thao tác đầu nếu trình duyệt chặn), nút sóng âm bật/tắt góc dưới trái, **chỉ phát ở Trang chủ**.
+5. Gộp nhánh `viec/giao-dien-web-v0` vào `main` và đẩy lên GitHub `BANCF/HistoBox`.
+
+### Cần kiểm tra lại ở phiên sau
+- [ ] Mở bản trực tuyến `https://bancf.github.io/HistoBox/` trên máy tính & điện thoại thật để kiểm tra cả 4 địa chỉ: Trang chủ (`/`), Điện thoại (`/?id=TRAN-NV01`), Màn chiếu (`/?mode=screen&ws=off`), Hologram (`/?mode=holo&ws=off&id=TRAN-NV01`).
+- [ ] Kiểm tra hành vi tự phát nhạc nền + nút bật/tắt ở góc dưới trái trên điện thoại thật, và xác nhận nhạc tắt hẳn khi chuyển sang Màn chiếu / Điện thoại quét QR.
+- [ ] Quyết phương án bản quyền cho nhạc nền `assets/audio/bg-home.mp3` (xin phép tác giả hoặc thay bản hòa tấu CC0 trước hạn nộp hồ sơ 25/12) và xác nhận nguồn bản quyền mẫu `chim-lac.png`.
+- [ ] Thử thực tế trên Raspberry Pi 4 (kiosk 2 màn hình, đầu đọc RC522, đo FPS 3D & kiểm tra không lag).
