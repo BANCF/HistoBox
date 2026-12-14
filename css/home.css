@@ -1008,6 +1008,82 @@ a.h-mode-card:hover .h-mode-go {
 }
 
 /* ==========================================================================
+   NÚT NHẠC NỀN CHỈ DÀNH CHO TRANG CHỦ (.h-music-btn)
+   ========================================================================== */
+.h-music-btn {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 15px 9px 13px;
+  border-radius: 999px;
+  background: rgba(19, 13, 12, 0.9);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(8px);
+  transition: transform .22s var(--ease), border-color .22s var(--ease), box-shadow .22s var(--ease);
+}
+.h-music-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-bright);
+}
+.h-music-btn.is-playing {
+  border-color: var(--gold);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 18px rgba(212, 175, 106, 0.22);
+}
+.h-music-btn.is-waiting {
+  animation: musicPulse 2.2s ease-in-out infinite;
+}
+@keyframes musicPulse {
+  0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 0 0 rgba(212, 175, 106, 0.45); }
+  50%      { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 0 7px rgba(212, 175, 106, 0); }
+}
+
+.h-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.h-eq i {
+  display: block;
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  background: var(--gold-bright);
+  transition: height .2s var(--ease);
+}
+.h-music-btn.is-playing .h-eq i:nth-child(1) { animation: eqBar 0.9s ease-in-out infinite; }
+.h-music-btn.is-playing .h-eq i:nth-child(2) { animation: eqBar 0.72s ease-in-out 0.18s infinite; }
+.h-music-btn.is-playing .h-eq i:nth-child(3) { animation: eqBar 0.84s ease-in-out 0.34s infinite; }
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50%      { height: 15px; }
+}
+
+.h-music-meta {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.15;
+}
+.h-music-meta strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+.h-music-meta small {
+  font-size: 11px;
+  color: var(--mute);
+}
+
+/* ==========================================================================
    ĐÀN CHIM LẠC ĐÔNG SƠN BAY QUANH TRANG (.h-lac-flock)
    ========================================================================== */
 .h-lac-flock {
@@ -1101,6 +1177,7 @@ a.h-mode-card:hover .h-mode-go {
   .h-mode-grid { grid-template-columns: 1fr; }
   .h-tool-links { grid-template-columns: 1fr; }
   .h-scroll-cue { display: none; }
+  .h-music-btn { left: 14px; bottom: 14px; padding: 8px 13px 8px 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1113,6 +1190,8 @@ a.h-mode-card:hover .h-mode-go {
   .h-lac-track,
   .h-lac-bob,
   .h-lac-img,
+  .h-music-btn.is-waiting,
+  .h-music-btn.is-playing .h-eq i,
   .h-holo-glyph,
   .h-beam-cone,
   .h-fan-card.is-active .h-sheen,

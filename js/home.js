@@ -9,12 +9,127 @@ const REDUCED_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').m
 export async function initHome() {
   initDongSonDrum();
   initLacFlock();
+  initHomeMusic();
   initNav();
   initEmbers();
   initHeroFan();
   initReveals();
   initFlipCards();
   await initLiveGallery();
+}
+
+// ---------------- Nhạc nền chỉ phát ở Trang chủ (100% cục bộ, không ảnh hưởng Pi/điện thoại) ----------------
+function initHomeMusic() {
+  const btn = $('homeMusicBtn');
+  const label = $('homeMusicState');
+  if (!btn || !label) return;
+
+  const MUTE_KEY = 'histobox_home_muted';
+  const TARGET_VOL = 0.36;
+  const audio = new Audio('assets/audio/bg-home.mp3');
+  audio.loop = true;
+  audio.preload = 'auto';
+  audio.volume = 0;
+
+  let fadeRaf = 0;
+  let userMuted = sessionStorage.getItem(MUTE_KEY) === '1';
+  let waitingUnlock = false;
+
+  function fadeTo(target, ms = 900) {
+    cancelAnimationFrame(fadeRaf);
+    const startVol = audio.volume;
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / ms);
+      audio.volume = startVol + (target - startVol) * p;
+      if (p < 1) fadeRaf = requestAnimationFrame(step);
+    };
+    fadeRaf = requestAnimationFrame(step);
+  }
+
+  function setUI(playing, waiting = false) {
+    btn.classList.toggle('is-playing', playing);
+    btn.classList.toggle('is-waiting', waiting && !playing);
+    btn.setAttribute('aria-pressed', String(playing));
+    label.textContent = playing ? 'Đang phát' : (waiting ? 'Chạm để bật nhạc' : 'Đã tắt tiếng');
+  }
+
+  function clearUnlockListeners() {
+    waitingUnlock = false;
+    window.removeEventListener('pointerdown', onFirstGesture, true);
+    window.removeEventListener('keydown', onFirstGesture, true);
+    window.removeEventListener('touchstart', onFirstGesture, true);
+  }
+
+  function onFirstGesture(e) {
+    if (e.target && btn.contains(e.target)) return;
+    clearUnlockListeners();
+    if (!userMuted) tryPlay();
+  }
+
+  async function tryPlay() {
+    if (userMuted) return;
+    try {
+      await audio.play();
+      clearUnlockListeners();
+      setUI(true, false);
+      fadeTo(TARGET_VOL, 900);
+    } catch {
+      // Trình duyệt chặn tự phát âm thanh trước thao tác đầu tiên -> mở khóa ngay khi người xem chạm/bấm
+      if (!waitingUnlock) {
+        waitingUnlock = true;
+        setUI(false, true);
+        window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+        window.addEventListener('keydown', onFirstGesture, { capture: true });
+        window.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+      }
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    if (!audio.paused) {
+      userMuted = true;
+      sessionStorage.setItem(MUTE_KEY, '1');
+      clearUnlockListeners();
+      cancelAnimationFrame(fadeRaf);
+      audio.pause();
+      audio.volume = 0;
+      setUI(false, false);
+    } else {
+      userMuted = false;
+      sessionStorage.removeItem(MUTE_KEY);
+      tryPlay();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(fadeRaf);
+      if (!audio.paused) audio.pause();
+    } else if (!userMuted && document.body.dataset.mode === 'home') {
+      tryPlay();
+    }
+  });
+
+  // Dừng hẳn nhạc khi rời Trang chủ sang trạm tương tác hoặc đóng tab
+  window.addEventListener('pagehide', () => {
+    cancelAnimationFrame(fadeRaf);
+    audio.pause();
+    audio.currentTime = 0;
+  });
+
+  audio.addEventListener('error', () => {
+    console.warn('[HistoBox] Không tải được nhạc nền Trang chủ: assets/audio/bg-home.mp3');
+    btn.hidden = true;
+    clearUnlockListeners();
+  });
+
+  if (userMuted) {
+    setUI(false, false);
+  } else {
+    setUI(false, false);
+    tryPlay();
+  }
 }
 
 // ---------------- Mặt Trống Đồng Đông Sơn (hoa văn Ngọc Lũ thật tách từ mô hình 3D) ----------------

@@ -36,3 +36,5 @@ Mỗi lần dùng AI ghi một dòng. Học sinh tự dùng AI cũng ghi vào đ
 | 14/12/2026 | Antigravity (Google, Nano Banana) | Tạo hình ảnh bản gốc Chim Lạc sải cánh phong cách khắc đồng Đông Sơn (tham khảo dáng từ họa tiết Ngọc Lũ và ảnh gợi ý của thầy Bằng, tách nền trong suốt ánh đồng) và cập nhật kích thước bay trên Trang chủ | `assets/img/art/chim-lac.png`, `js/home.js`, `HANDOFF-LOG.md` | Thầy Bằng, HS4 |
 
 | 14/12/2026 | Antigravity (Google) | Tách nền trong suốt và nâng sáng ánh vàng cho mẫu Chim Lạc thầy Bằng cung cấp, cập nhật kích thước và độ phát sáng trên Trang chủ | `assets/img/art/chim-lac.png`, `js/home.js`, `css/home.css`, `HANDOFF-LOG.md` | Thầy Bằng, HS4 |
+
+| 14/12/2026 | Antigravity (Google) | Tích hợp nhạc nền cục bộ cho riêng Trang chủ (`assets/audio/bg-home.mp3`, chuyển mã từ bản *Hào khí Việt Nam – Holy Thắng x Myomouse*, 88 giây, 128 kbps): tự động phát khi mở Trang chủ (mở khóa ở thao tác đầu nếu trình duyệt chặn), nút bật/tắt góc dưới trái, tắt hẳn khi chuyển sang các chế độ tương tác | `assets/audio/bg-home.mp3`, `index.html`, `css/home.css`, `js/home.js`, `HANDOFF-LOG.md` | Thầy Bằng, HS4 |
