@@ -4,7 +4,6 @@
 // - Phòng trưng bày 3D trực tiếp (nạp lười Three.js khi cuộn tới để trang tải nhanh)
 
 const $ = id => document.getElementById(id);
-const REDUCED_MOTION = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export async function initHome() {
   initDongSonDrum();
@@ -162,8 +161,6 @@ function initLacFlock() {
     </div>
   `).join('');
 
-  if (REDUCED_MOTION) return;
-
   let ticking = false;
   window.addEventListener('scroll', () => {
     if (ticking) return;
@@ -202,7 +199,7 @@ function initNav() {
 // ---------------- Hạt ánh sáng vàng đồng bay nhẹ ở nền Hero ----------------
 function initEmbers() {
   const canvas = $('homeEmbers');
-  if (!canvas || REDUCED_MOTION) return;
+  if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
@@ -298,36 +295,34 @@ function initHeroFan() {
     });
   });
 
-  if (!REDUCED_MOTION) {
-    stage.addEventListener('pointermove', e => {
-      hovering = true;
-      const rect = stage.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-      fan.style.setProperty('--rx', `${(-ny * 14).toFixed(2)}deg`);
-      fan.style.setProperty('--ry', `${(nx * 18).toFixed(2)}deg`);
-    });
-    stage.addEventListener('pointerleave', () => {
-      hovering = false;
-      fan.style.setProperty('--rx', '0deg');
-      fan.style.setProperty('--ry', '0deg');
-    });
+  stage.addEventListener('pointermove', e => {
+    hovering = true;
+    const rect = stage.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+    fan.style.setProperty('--rx', `${(-ny * 14).toFixed(2)}deg`);
+    fan.style.setProperty('--ry', `${(nx * 18).toFixed(2)}deg`);
+  });
+  stage.addEventListener('pointerleave', () => {
+    hovering = false;
+    fan.style.setProperty('--rx', '0deg');
+    fan.style.setProperty('--ry', '0deg');
+  });
 
-    // Tự luân phiên giới thiệu 3 thẻ mỗi 5,5 giây khi người xem chưa tương tác
-    setInterval(() => {
-      if (!hovering && !document.hidden) {
-        activeIdx = (activeIdx + 1) % cards.length;
-        applyPositions();
-      }
-    }, 5500);
-  }
+  // Tự luân phiên giới thiệu 3 thẻ mỗi 5,5 giây khi người xem chưa tương tác
+  setInterval(() => {
+    if (!hovering && !document.hidden) {
+      activeIdx = (activeIdx + 1) % cards.length;
+      applyPositions();
+    }
+  }, 5500);
 }
 
 // ---------------- Hiệu ứng xuất hiện khi cuộn tới từng khối ----------------
 function initReveals() {
   const nodes = [...document.querySelectorAll('[data-reveal]')];
   if (!nodes.length) return;
-  if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
+  if (!('IntersectionObserver' in window)) {
     nodes.forEach(n => n.classList.add('is-in'));
     return;
   }
@@ -355,19 +350,17 @@ function initFlipCards() {
       }
     });
 
-    if (!REDUCED_MOTION) {
-      card.addEventListener('pointermove', e => {
-        const rect = card.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
-        const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-        card.style.setProperty('--tx', `${(-ny * 10).toFixed(2)}deg`);
-        card.style.setProperty('--ty', `${(nx * 12).toFixed(2)}deg`);
-      });
-      card.addEventListener('pointerleave', () => {
-        card.style.setProperty('--tx', '0deg');
-        card.style.setProperty('--ty', '0deg');
-      });
-    }
+    card.addEventListener('pointermove', e => {
+      const rect = card.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+      const ny = (e.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+      card.style.setProperty('--tx', `${(-ny * 10).toFixed(2)}deg`);
+      card.style.setProperty('--ty', `${(nx * 12).toFixed(2)}deg`);
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--tx', '0deg');
+      card.style.setProperty('--ty', '0deg');
+    });
   });
 }
 

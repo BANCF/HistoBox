@@ -1126,7 +1126,7 @@ body[data-mode="phone"] .toast {
 }
 
 /* ==========================================================================
-   PHẢN HỒI KHUNG NHỎ & GIẢM CHUYỂN ĐỘNG
+   PHẢN HỒI KHUNG NHỎ
    ========================================================================== */
 @media (max-width: 860px) {
   body[data-mode="screen"] { overflow: auto; }
@@ -1145,13 +1145,5 @@ body[data-mode="phone"] .toast {
     height: auto;
     min-height: 76px;
     padding: 14px 16px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }
