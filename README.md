@@ -3,10 +3,11 @@
 > AI agent làm tiếp dự án: đọc `AGENTS.md` trước. Tài liệu thiết kế trong `docs/`.
 
 Cắm thẻ lịch sử vào hộp → mô hình 3D hiện thành hologram trong kim tự tháp mica → loa đọc thuyết minh có phụ đề → câu hỏi → tính điểm, thưởng "Bộ ba lịch sử".
-Cùng một Web App chạy ở 3 chế độ:
+Cùng một Web App chạy ở 4 chế độ (Trang chủ + 3 chế độ tương tác):
 
 | Chế độ | Địa chỉ | Dùng ở đâu |
 |---|---|---|
+| Trang chủ | `/` | Trang giới thiệu dự án HistoBox (trống đồng xoay, chim Lạc, thẻ lật 3D, phòng trưng bày 3D trực tiếp) |
 | Màn chiếu | `/?mode=screen` | Máy chiếu lớp học (HDMI 1 của Pi): ảnh 3D xoay, thông tin thẻ, phụ đề, câu hỏi, bảng điểm |
 | Hologram | `/?mode=holo` | Màn hình nằm ngửa dưới kim tự tháp (HDMI 0 của Pi): 4 góc nhìn, chân mô hình hướng vào tâm |
 | Điện thoại | `/?id=TRAN-NV01` | Người xem chạm thẻ NFC hoặc quét QR, không cài gì; có nút "Xem hologram" |
@@ -18,6 +19,7 @@ cd histobox
 python3 -m http.server 8000
 ```
 Mở Chrome:
+- `http://localhost:8000/` → Trang chủ dự án HistoBox.
 - `http://localhost:8000/?ws=off` → bấm "Bấm để bắt đầu", rồi nút **Giả lập** ở góc dưới để cắm, rút thẻ, trả lời.
 - `http://localhost:8000/?id=TRAN-SK01` → trang điện thoại (bấm F12, chọn chế độ điện thoại).
 - `http://localhost:8000/?mode=holo&ws=off&id=TRAN-DT01` → xem bố cục hologram.
@@ -35,10 +37,13 @@ Mở `http://localhost:8000/?mode=screen` và `http://localhost:8000/?mode=holo`
 
 ```
 histobox/
-├─ index.html            giao diện chung cho 3 chế độ
-├─ css/app.css           màu sắc, bố cục
+├─ index.html            giao diện chung cho Trang chủ và 3 chế độ tương tác
+├─ css/
+│  ├─ app.css            màu sắc, bố cục 3 chế độ (Màn chiếu Sơn mài, Điện thoại Giấy Dó, Hologram)
+│  └─ home.css           giao diện & hiệu ứng Trang chủ dự án
 ├─ js/
-│  ├─ app.js             luồng chính: cắm thẻ → thuyết minh → câu hỏi → điểm → Bộ ba
+│  ├─ app.js             luồng chính: điều hướng chế độ, cắm thẻ → thuyết minh → câu hỏi → điểm → Bộ ba
+│  ├─ home.js            Trang chủ: mặt Trống đồng Đông Sơn, đàn Chim Lạc, quạt thẻ 3D, trưng bày 3D trực tiếp
 │  ├─ scene.js           3D: mô hình tạm, tải .glb, hologram 4 góc nhìn
 │  ├─ narrator.js        giọng đọc + phụ đề từng câu
 │  ├─ transport.js       nhận thẻ từ Pi (WebSocket), NFC điện thoại, giả lập

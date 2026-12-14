@@ -24,7 +24,7 @@ export class Stage {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();
-    this.scene.background = mode === 'holo' ? null : new THREE.Color(0x0b1220);
+    this.scene.background = mode === 'holo' ? null : new THREE.Color(0x110c0b);
     if (mode === 'holo') this.renderer.autoClear = false;   // 4 góc nhìn vẽ chồng lên nhau, không xóa của nhau
 
     // Ánh sáng kiểu chụp ngoài trời cho mô hình giống thật:

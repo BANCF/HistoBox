@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f172a">
-<title>HistoBox</title>
+<meta name="theme-color" content="#0f0a09">
+<title>HistoBox – Bảo tàng Lịch sử trong lòng bàn tay</title>
+<meta name="description" content="HistoBox – Dự án thẻ lịch sử gắn chip NFC kết hợp mô hình 3D hologram và thuyết minh tương tác của học sinh Trường Tiểu học – THCS Pascal.">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/home.css">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/three.module.min.js",
@@ -14,19 +16,384 @@
 } }
 </script>
 </head>
-<body data-mode="screen">
+<body data-mode="home">
 
+<!-- ======================================================================
+     TRANG CHỦ DỰ ÁN HISTOBOX (mặc định khi truy cập địa chỉ gốc)
+     ====================================================================== -->
+<div id="home" class="home" hidden>
+  <!-- Đàn Chim Lạc Đông Sơn bay nhẹ quanh trang -->
+  <div id="lacFlock" class="h-lac-flock" aria-hidden="true"></div>
+
+  <!-- Thanh điều hướng cố định -->
+  <nav id="homeNav" class="h-nav" aria-label="Điều hướng chính">
+    <a class="h-logo" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">HistoBox</span>
+    </a>
+    <div class="h-nav-links">
+      <a href="#hanh-trinh">Hành trình</a>
+      <a href="#bo-the">Bộ thẻ di sản</a>
+      <a href="#phong-3d">Trưng bày 3D</a>
+      <a href="#trai-nghiem">Trải nghiệm</a>
+      <a href="#du-an">Dự án</a>
+    </div>
+    <a class="h-nav-cta" href="?mode=screen&amp;ws=off">Mở trạm tương tác →</a>
+  </nav>
+
+  <!-- CHƯƠNG 1: HERO ĐIỆN ẢNH – SÂN KHẤU THẺ & HOLOGRAM -->
+  <header id="top" class="h-hero">
+    <canvas id="homeEmbers" class="h-embers" aria-hidden="true"></canvas>
+
+    <div class="h-wrap h-hero-grid">
+      <div class="h-hero-copy">
+        <div class="h-kicker h-enter" style="--d: 0ms">
+          <span class="h-dot" aria-hidden="true"></span>
+          <span>SV_STARTUP IX · TRƯỜNG TIỂU HỌC – THCS PASCAL</span>
+        </div>
+        <h1 class="h-title h-enter" style="--d: 110ms">
+          Chạm một tấm thẻ,<br>
+          đánh thức <em>nghìn năm sử Việt</em>.
+        </h1>
+        <p class="h-lead h-enter" style="--d: 220ms">
+          HistoBox kết hợp thẻ lịch sử gắn chip NFC, mô hình 3D chiếu hologram trong kim tự tháp mica và giọng thuyết minh học sinh — biến mỗi tiết học Lịch sử thành một bảo tàng sống ngay trên bàn học.
+        </p>
+        <div class="h-actions h-enter" style="--d: 320ms">
+          <a class="h-btn h-btn-gold" href="?mode=screen&amp;ws=off">Thử trạm HistoBox ngay</a>
+          <a class="h-btn h-btn-ghost" href="tools/demo-cam-the.html" target="_blank" rel="noopener">Mô phỏng cắm thẻ Sát Thát</a>
+        </div>
+        <ul class="h-pillars h-enter" style="--d: 420ms">
+          <li><strong>NFC NTAG215</strong><span>Chạm là hiện, không cài App</span></li>
+          <li><strong>Hologram 4 mặt</strong><span>Ảo ảnh Pepper’s Ghost trên mica</span></li>
+          <li><strong>100% Không mạng</strong><span>Chạy ổn định tại lớp học &amp; gian hàng</span></li>
+        </ul>
+      </div>
+
+      <!-- Khối sân khấu 3D tương tác: Quạt thẻ vật lý thật + Luồng chiếu Hologram -->
+      <div id="heroStage" class="h-hero-stage h-enter" style="--d: 180ms">
+        <!-- Mặt Trống Đồng Đông Sơn xoay đằng sau 3 lá bài mẫu -->
+        <div id="dongSonDrum" class="h-drum-bg" aria-hidden="true"></div>
+
+        <div class="h-pyramid-beam" aria-hidden="true">
+          <div class="h-beam-cone"></div>
+          <svg class="h-pyramid-wire" viewBox="0 0 240 160" fill="none">
+            <polygon points="120,12 222,148 18,148" stroke="currentColor" stroke-width="1" opacity="0.34"/>
+            <line x1="120" y1="12" x2="120" y2="148" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.28"/>
+            <ellipse cx="120" cy="148" rx="102" ry="12" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
+          </svg>
+          <img class="h-holo-glyph" src="assets/img/art/sat-that-holo.png" alt="Thư pháp Sát Thát chiếu hologram">
+        </div>
+
+        <div class="h-card-fan" id="heroFan">
+          <button type="button" class="h-fan-card pos-left" data-fan="0" aria-label="Xem thẻ Văn Lang – Hùng Vương">
+            <img src="assets/img/cards/VL-NV01.png" alt="Thẻ lịch sử Văn Lang – Hùng Vương">
+            <span class="h-sheen" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="h-fan-card pos-center is-active" data-fan="1" aria-label="Xem thẻ Sát Thát – Hào khí Đông A">
+            <img src="assets/img/cards/TRAN-SK02.png" alt="Thẻ lịch sử Sát Thát thời Trần">
+            <span class="h-sheen" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="h-fan-card pos-right" data-fan="2" aria-label="Xem mặt sau thẻ Trống đồng HistoBox">
+            <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox hoa văn trống đồng Đông Sơn">
+            <span class="h-sheen" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="h-pedestal" aria-hidden="true">
+          <div class="h-pedestal-slot"></div>
+          <span>KHE ĐỌC NFC · BẤM CHỌN THẺ ĐỂ XOAY XEM</span>
+        </div>
+      </div>
+    </div>
+
+    <a class="h-scroll-cue" href="#hanh-trinh" aria-label="Cuộn xuống xem hành trình">
+      <span>Cuộn để khám phá</span>
+      <i aria-hidden="true"></i>
+    </a>
+  </header>
+
+  <!-- DẢI CHỮ CHẠY ĐỘNG (MARQUEE) -->
+  <div class="h-marquee" aria-hidden="true">
+    <div class="h-marquee-track">
+      <span>NHÂN VẬT</span><i>◆</i><span>SỰ KIỆN</span><i>◆</i><span>DI SẢN</span><i>◆</i><span>ĐỊA DANH</span><i>◆</i><span>TRIỀU ĐẠI</span><i>◆</i><span>TÁC PHẨM</span><i>◆</i><span>VĂN LANG</span><i>◆</i><span>ĐẠI VIỆT THỜI TRẦN</span><i>◆</i><span>HÀO KHÍ ĐÔNG A</span><i>◆</i><span>BẠCH ĐẰNG 1288</span><i>◆</i>
+      <span>NHÂN VẬT</span><i>◆</i><span>SỰ KIỆN</span><i>◆</i><span>DI SẢN</span><i>◆</i><span>ĐỊA DANH</span><i>◆</i><span>TRIỀU ĐẠI</span><i>◆</i><span>TÁC PHẨM</span><i>◆</i><span>VĂN LANG</span><i>◆</i><span>ĐẠI VIỆT THỜI TRẦN</span><i>◆</i><span>HÀO KHÍ ĐÔNG A</span><i>◆</i><span>BẠCH ĐẰNG 1288</span><i>◆</i>
+    </div>
+  </div>
+
+  <!-- CHƯƠNG 2: 4 NHỊP CHẠM LỊCH SỬ -->
+  <section id="hanh-trinh" class="h-sec h-flow">
+    <div class="h-wrap">
+      <div class="h-sec-head" data-reveal>
+        <p class="h-eyebrow">CƠ CHẾ TƯƠNG TÁC</p>
+        <h2>Bốn nhịp đánh thức một câu chuyện lịch sử</h2>
+        <p class="h-sec-sub">Từ tấm thẻ nhỏ cầm trên tay đến không gian 3D lơ lửng trước mắt — mọi bước đều tức thì, không cần cài đặt ứng dụng.</p>
+      </div>
+
+      <div class="h-steps-line" data-reveal>
+        <ol class="h-steps">
+          <li class="h-step" data-reveal style="--d: 0ms">
+            <span class="h-step-num">01</span>
+            <h3>Chạm thẻ NFC</h3>
+            <p>Cắm thẻ PVC NTAG215 vào khe đọc RC522 trên hộp HistoBox, hoặc chạm lưng điện thoại / quét mã QR in sẵn trên mặt thẻ.</p>
+          </li>
+          <li class="h-step" data-reveal style="--d: 110ms">
+            <span class="h-step-num">02</span>
+            <h3>Chiếu Hologram 3D</h3>
+            <p>Mô hình 3D xoay 4 góc nhìn lật gương hiện nổi trong kim tự tháp mica theo nguyên lý Pepper’s Ghost, đồng bộ với màn chiếu lớn.</p>
+          </li>
+          <li class="h-step" data-reveal style="--d: 220ms">
+            <span class="h-step-num">03</span>
+            <h3>Nghe kể &amp; Điểm nhấn</h3>
+            <p>Giọng học sinh đọc thuyết minh khớp từng dòng phụ đề, làm sáng các mốc sử liệu cùng nhãn độ tin cậy hình ảnh và trích nguồn SGK.</p>
+          </li>
+          <li class="h-step" data-reveal style="--d: 330ms">
+            <span class="h-step-num">04</span>
+            <h3>Trắc nghiệm &amp; Bộ ba</h3>
+            <p>Nhấn nút A, B, C trên hộp trả lời câu hỏi cộng điểm đội; ghép đủ 3 thẻ liên kết để mở thưởng <strong>Bộ ba lịch sử</strong>.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHƯƠNG 3: BỘ THẺ DI SẢN (NỀN GIẤY DÓ ẤM TƯƠNG PHẢN) -->
+  <section id="bo-the" class="h-sec h-parchment">
+    <div class="h-wrap">
+      <div class="h-sec-head" data-reveal>
+        <p class="h-eyebrow">HỆ THỐNG THẺ VẬT LÝ NTAG215</p>
+        <h2>Sáu nhóm phân loại, một ngôn ngữ di sản Việt</h2>
+        <p class="h-sec-sub">Lấy cảm hứng từ giấy dó, hoa văn trống đồng Đông Sơn và ấn triện cổ. Bấm vào từng thẻ bên dưới để lật xem mặt sau bản đồ Việt Nam – Hoàng Sa, Trường Sa.</p>
+      </div>
+
+      <!-- 6 nhãn phân loại đồng cổ thật -->
+      <div class="h-badges" data-reveal>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-nhan-vat.png" alt="Nhãn Nhân vật"><figcaption>NV · Nhân vật</figcaption></figure>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-su-kien.png" alt="Nhãn Sự kiện"><figcaption>SK · Sự kiện</figcaption></figure>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-di-san.png" alt="Nhãn Di sản"><figcaption>DT · Di sản</figcaption></figure>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-dia-danh.png" alt="Nhãn Địa danh"><figcaption>DD · Địa danh</figcaption></figure>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-trieu-dai.png" alt="Nhãn Triều đại"><figcaption>TD · Triều đại</figcaption></figure>
+        <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-tac-pham.png" alt="Nhãn Tác phẩm"><figcaption>TP · Tác phẩm</figcaption></figure>
+      </div>
+
+      <!-- 3 thẻ lật 3D tương tác -->
+      <div class="h-deck">
+        <article class="h-flip-wrap" data-reveal style="--d: 0ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Sát Thát">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/TRAN-SK02.png" alt="Mặt trước thẻ Sát Thát">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">TRAN-SK02 · Thế kỷ XIII</span>
+            <h3>Sát Thát – Hào khí Đông A</h3>
+            <p>Thẻ sự kiện kèm thư pháp 殺韃 chiếu hologram. Bấm vào thẻ để lật mặt sau.</p>
+            <a class="h-link" href="?id=TRAN-SK02&amp;pack=data/demo-satthat.json">Mở chế độ điện thoại →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 120ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Hùng Vương">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/VL-NV01.png" alt="Mặt trước thẻ Hùng Vương">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">VL-NV01 · Thế kỷ VII–II TCN</span>
+            <h3>Văn Lang – Hùng Vương</h3>
+            <p>Thẻ nhân vật mở đầu dòng chảy dựng nước, đồng bộ định dạng thẻ PVC NTAG215.</p>
+            <a class="h-link" href="tools/card-studio.html" target="_blank" rel="noopener">Mở xưởng tạo thẻ &amp; QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 240ms">
+          <div class="h-flip-card is-flipped" role="button" tabindex="0" aria-label="Lật xem mặt sau thẻ HistoBox">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/TRAN-SK02.png" alt="Mặt trước thẻ Sát Thát">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox Trống đồng Đông Sơn">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">54 × 85,6 mm · 300 DPI</span>
+            <h3>Mặt sau Trống đồng Đông Sơn</h3>
+            <p>Nền son mài đỏ thẫm, bản đồ Việt Nam nổi khối cùng Hoàng Sa, Trường Sa và chip NFC ẩn bên trong.</p>
+            <a class="h-link" href="tools/demo-cam-the.html" target="_blank" rel="noopener">Thử kéo thả cắm thẻ →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHƯƠNG 4: PHÒNG TRƯNG BÀY 3D TRỰC TIẾP NGAY TRÊN TRANG CHỦ -->
+  <section id="phong-3d" class="h-sec h-gallery">
+    <div class="h-wrap">
+      <div class="h-sec-head" data-reveal>
+        <p class="h-eyebrow">PHÒNG TRƯNG BÀY 3D TRỰC TIẾP</p>
+        <h2>Xoay chạm hiện vật ngay trên trình duyệt</h2>
+        <p class="h-sec-sub">Mô hình 3D chuẩn hóa nhẹ dưới 1 MB (nén Meshopt), chạy mượt không cần mạng trên cả Raspberry Pi 4 và điện thoại học sinh.</p>
+      </div>
+
+      <div class="h-showcase" data-reveal>
+        <div class="h-showcase-stage">
+          <canvas id="homeStageCanvas"></canvas>
+          <div class="stage-frame" aria-hidden="true">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+          </div>
+          <div class="stage-hint">Kéo để xoay 360° · Cuộn để phóng to</div>
+        </div>
+
+        <div class="h-showcase-info">
+          <div class="h-tabs" role="tablist" aria-label="Chọn hiện vật 3D">
+            <button type="button" class="h-tab is-active" data-demo="TRAN-NV01" role="tab" aria-selected="true">Trần Hưng Đạo</button>
+            <button type="button" class="h-tab" data-demo="TRAN-SK01" role="tab" aria-selected="false">Cọc Bạch Đằng</button>
+            <button type="button" class="h-tab" data-demo="TRAN-SK02" role="tab" aria-selected="false">Hologram Sát Thát</button>
+          </div>
+
+          <div class="h-demo-body">
+            <span id="demoTag" class="h-demo-tag">NHÂN VẬT · ĐẠI VIỆT THỜI TRẦN</span>
+            <h3 id="demoTitle">Trần Hưng Đạo</h3>
+            <p id="demoDesc">Danh tướng Quốc công Tiết chế của nhà Trần, tác giả Hịch tướng sĩ và người chỉ huy trận quyết chiến Bạch Đằng năm 1288.</p>
+            <p id="demoCredit" class="h-demo-credit"></p>
+            <div class="h-demo-actions">
+              <a id="demoPhoneBtn" class="h-btn h-btn-gold" href="?id=TRAN-NV01">Xem trên điện thoại</a>
+              <a id="demoHoloBtn" class="h-btn h-btn-ghost" href="?mode=holo&amp;ws=off&amp;id=TRAN-NV01">Chiếu Hologram 4 mặt</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHƯƠNG 5: CỔNG CHỌN 4 CHẾ ĐỘ & CÔNG CỤ HISTOBOX -->
+  <section id="trai-nghiem" class="h-sec h-modes">
+    <div class="h-wrap">
+      <div class="h-sec-head" data-reveal>
+        <p class="h-eyebrow">HỆ SINH THÁI WEB APP KHÔNG MẠNG</p>
+        <h2>Một nền tảng, trọn bộ công cụ cho lớp học</h2>
+        <p class="h-sec-sub">Từ màn chiếu giảng dạy, kim tự tháp hologram đến điện thoại học sinh và xưởng tự in thẻ — tất cả chạy thẳng trên trình duyệt.</p>
+      </div>
+
+      <div class="h-mode-grid">
+        <a class="h-mode-card" href="?mode=screen&amp;ws=off" data-reveal style="--d: 0ms">
+          <span class="h-mode-idx">01 · MÀN CHIẾU</span>
+          <h3>Trạm tương tác lớp học</h3>
+          <p>Giao diện Sơn mài &amp; Đồng cổ tối ưu cho máy chiếu 3–10 m, tích hợp bảng giả lập cắm thẻ, tính điểm theo đội và xuất số liệu CSV.</p>
+          <span class="h-mode-go">Mở màn chiếu →</span>
+        </a>
+
+        <a class="h-mode-card" href="?id=TRAN-NV01" data-reveal style="--d: 90ms">
+          <span class="h-mode-idx">02 · ĐIỆN THOẠI</span>
+          <h3>Thẻ sử ký Giấy Dó di động</h3>
+          <p>Trải nghiệm tự mở khi học sinh chạm NFC hoặc quét mã QR trên thẻ — xem 3D, nghe thuyết minh, làm trắc nghiệm và bật chế độ hologram cá nhân.</p>
+          <span class="h-mode-go">Xem thử bản điện thoại →</span>
+        </a>
+
+        <a class="h-mode-card" href="?mode=holo&amp;ws=off&amp;id=TRAN-NV01" data-reveal style="--d: 180ms">
+          <span class="h-mode-idx">03 · HOLOGRAM</span>
+          <h3>Chiếu 4 mặt Pepper’s Ghost</h3>
+          <p>Nền đen tuyệt đối, vẽ 4 góc nhìn lật gương chân hướng vào tâm để đặt kim tự tháp mica trực tiếp lên màn hình Raspberry Pi hoặc điện thoại.</p>
+          <span class="h-mode-go">Mở chế độ Hologram →</span>
+        </a>
+
+        <div class="h-mode-card h-mode-tools" data-reveal style="--d: 270ms">
+          <span class="h-mode-idx">04 · BỘ CÔNG CỤ ĐỒNG HÀNH</span>
+          <h3>Mô phỏng &amp; Xưởng sản xuất thẻ</h3>
+          <p>Bộ công cụ độc lập mở thẳng không cần mạng giúp nhóm học sinh trình diễn cắm thẻ, tự dàn trang in A4, canh giờ phụ đề và thống kê kết quả thử nghiệm.</p>
+          <div class="h-tool-links">
+            <a href="tools/demo-cam-the.html" target="_blank" rel="noopener">Mô phỏng cắm thẻ Sát Thát →</a>
+            <a href="tools/card-studio.html" target="_blank" rel="noopener">Xưởng tạo thẻ &amp; QR A4 →</a>
+            <a href="tools/subtitle-timer.html" target="_blank" rel="noopener">Canh giờ phụ đề →</a>
+            <a href="tools/stats.html" target="_blank" rel="noopener">Thống kê số liệu CSV →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHƯƠNG 6: VỀ DỰ ÁN & CHÂN TRANG -->
+  <section id="du-an" class="h-sec h-about">
+    <div class="h-wrap h-about-grid">
+      <div class="h-about-lead" data-reveal>
+        <p class="h-eyebrow">VỀ DỰ ÁN HISTOBOX</p>
+        <h2>Học lịch sử bằng sự tò mò và đôi tay chạm vào di sản</h2>
+        <p>
+          Xuất phát từ thực tế nhiều học sinh THCS thấy Lịch sử khó nhớ mốc sự kiện và thiếu học liệu trực quan chi phí phù hợp, nhóm học sinh lớp 7–9 <strong>Trường Tiểu học – THCS Pascal</strong> (phường Nghĩa Đô, Hà Nội) xây dựng HistoBox cho cuộc thi <em>“Học sinh, sinh viên với ý tưởng khởi nghiệp” lần IX (SV_STARTUP)</em>.
+        </p>
+      </div>
+      <div class="h-about-points" data-reveal style="--d: 120ms">
+        <div>
+          <h4>Minh bạch nguồn &amp; Độ tin cậy</h4>
+          <p>Mọi thẻ đều trích dẫn sách giáo khoa Lịch sử &amp; Địa lí, gắn rõ nhãn hình ảnh (quét hiện vật thật, phục dựng có căn cứ hay hình minh họa) để giáo viên Lịch sử kiểm duyệt.</p>
+        </div>
+        <div>
+          <h4>Mở rộng theo bài học &amp; địa phương</h4>
+          <p>Kiến trúc gói thẻ JSON tách rời phần mềm: dễ dàng thêm bộ thẻ Văn Lang, Đại Việt thời Trần hay gói Di sản Nghĩa Đô mà không phải viết lại ứng dụng.</p>
+        </div>
+        <div>
+          <h4>Riêng tư &amp; An toàn cho học sinh</h4>
+          <p>Chạy hoàn toàn ngoại tuyến bằng Raspberry Pi 4 và trình duyệt chuẩn, không thu thập họ tên hay dữ liệu cá nhân học sinh khi ghi số liệu lớp học.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="h-footer">
+    <div class="h-wrap h-footer-inner">
+      <div class="h-footer-brand">
+        <span class="brand-name">HistoBox</span>
+        <p>Dự án học sinh khối THCS · Trường Tiểu học – THCS Pascal · Lĩnh vực Giáo dục, văn hóa, du lịch, tài chính và dịch vụ.</p>
+      </div>
+      <div class="h-footer-credit">
+        <p>Mã nguồn mở không mạng sử dụng Three.js (MIT), meshoptimizer (MIT), phông Be Vietnam Pro &amp; Noto Serif (SIL OFL 1.1) và mô hình 3D giấy phép CC BY 4.0.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ======================================================================
+     WEB APP TƯƠNG TÁC (screen · phone · holo)
+     ====================================================================== -->
 <header class="top">
-  <div class="brand">HistoBox <span id="packTitle" class="pack"></span></div>
+  <a class="brand" href="./" title="Về trang chủ HistoBox">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">HistoBox</span>
+    <span id="packTitle" class="pack"></span>
+  </a>
   <div id="scores" class="scores"></div>
   <div id="conn" class="conn">Chế độ giả lập</div>
 </header>
 
 <main class="main">
-  <section class="viewer">
+  <section class="viewer" aria-label="Sân khấu mô hình 3D">
     <canvas id="stage"></canvas>
+    <div class="stage-frame" aria-hidden="true">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+    </div>
+    <div id="stageHint" class="stage-hint" hidden>Kéo để xoay 360° · Cuộn để phóng to</div>
+
     <div id="idle" class="idle">
-      <div class="slot"></div>
+      <div class="idle-halo" aria-hidden="true">
+        <svg viewBox="0 0 360 360" fill="none">
+          <circle cx="180" cy="180" r="168" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 6" opacity="0.45"/>
+          <circle cx="180" cy="180" r="134" stroke="currentColor" stroke-width="1" opacity="0.32"/>
+          <circle cx="180" cy="180" r="102" stroke="currentColor" stroke-width="0.8" stroke-dasharray="2 8" opacity="0.28"/>
+        </svg>
+      </div>
+      <div class="idle-card">
+        <img src="assets/img/cards/back.png" alt="Thẻ lịch sử HistoBox">
+      </div>
+      <div class="slot" aria-hidden="true"></div>
       <p id="idleText">Cắm thẻ vào khe để bắt đầu</p>
       <small id="idleHint"></small>
     </div>
@@ -34,24 +401,29 @@
 
   <aside class="panel">
     <div id="info" class="info" hidden>
-      <div id="type" class="type"></div>
+      <div class="card-kicker">
+        <img id="typeBadge" class="type-badge" src="" alt="" hidden>
+        <div id="type" class="type"></div>
+        <span id="cardMeta" class="card-meta"></span>
+      </div>
       <h1 id="title"></h1>
       <p id="sub" class="sub"></p>
+      <div class="divider" aria-hidden="true"><span></span></div>
       <div id="trust" class="trust"></div>
       <ul id="hotspots" class="hotspots"></ul>
       <div class="ctrl">
-        <button id="btnReplay" type="button">Nghe lại</button>
-        <button id="btnSkip" type="button">Bỏ qua, sang câu hỏi</button>
+        <button id="btnReplay" type="button">Nghe lại <kbd>R</kbd></button>
+        <button id="btnSkip" class="btn-accent" type="button">Sang câu hỏi <kbd>Space</kbd></button>
       </div>
       <p id="voice" class="voice"></p>
       <p id="credit" class="credit"></p>
     </div>
 
     <div id="quiz" class="quiz" hidden>
-      <p class="qlabel">Câu hỏi</p>
+      <p class="qlabel">Câu hỏi khám phá</p>
       <h2 id="qText"></h2>
       <div id="qOpts" class="opts"></div>
-      <p id="qResult" class="qresult"></p>
+      <p id="qResult" class="qresult" aria-live="polite"></p>
     </div>
 
     <div id="phoneActions" class="phone-actions" hidden>
@@ -62,12 +434,18 @@
   </aside>
 </main>
 
-<div id="subs" class="subs" aria-live="polite"></div>
+<div id="subs" class="subs" aria-live="polite">
+  <div id="subsBar" class="subs-bar" aria-hidden="true"></div>
+  <span id="subsText" class="subs-text"></span>
+</div>
 
 <div id="combo" class="combo" hidden>
-  <b>BỘ BA LỊCH SỬ!</b>
-  <span id="comboName"></span>
-  <span id="comboPts"></span>
+  <div class="combo-card">
+    <div class="combo-seal">ẤN BỘ BA</div>
+    <b>BỘ BA LỊCH SỬ</b>
+    <span id="comboName" class="combo-name"></span>
+    <span id="comboPts" class="combo-pts"></span>
+  </div>
 </div>
 
 <div id="holo" class="holo" hidden>
@@ -79,18 +457,26 @@
 </div>
 
 <div id="start" class="start" hidden>
-  <button id="btnUnlock" class="primary" type="button">Bấm để bắt đầu</button>
-  <p>Trình duyệt cần một lần bấm để cho phép phát âm thanh.</p>
+  <div class="start-card">
+    <img class="start-emblem" src="assets/img/cards/back.png" alt="HistoBox">
+    <p class="start-kicker">BẢO TÀNG LỊCH SỬ TƯƠNG TÁC</p>
+    <h2 class="start-title">HistoBox</h2>
+    <button id="btnUnlock" class="primary" type="button">Bấm để bắt đầu</button>
+    <p class="start-note">Trình duyệt cần một lần bấm để cho phép phát âm thanh thuyết minh.</p>
+  </div>
 </div>
 
 <section id="sim" class="sim" hidden>
-  <h3>Giả lập trạm</h3>
+  <div class="sim-head">
+    <h3>Giả lập trạm HistoBox</h3>
+    <span class="sim-kbd">Phím S</span>
+  </div>
   <div id="simCards" class="sim-row"></div>
   <div class="sim-row">
     <button id="simRemove" type="button">Rút thẻ</button>
-    <button data-ans="0" type="button">A</button>
-    <button data-ans="1" type="button">B</button>
-    <button data-ans="2" type="button">C</button>
+    <button data-ans="0" type="button">Đáp án A</button>
+    <button data-ans="1" type="button">Đáp án B</button>
+    <button data-ans="2" type="button">Đáp án C</button>
   </div>
   <div class="sim-row">
     <label>Số đội
@@ -111,9 +497,9 @@
     <button id="btnCsv" type="button">Xuất số liệu CSV</button>
     <button id="btnClearLog" type="button">Xóa số liệu</button>
   </div>
-  <div class="sim-row">
-    <a href="?mode=holo" target="_blank" rel="noopener">Mở cửa sổ hologram</a>
-    <a id="phoneLink" href="?id=TRAN-NV01" target="_blank" rel="noopener">Mở trang điện thoại</a>
+  <div class="sim-row sim-links">
+    <a href="?mode=holo" target="_blank" rel="noopener">Cửa sổ hologram</a>
+    <a id="phoneLink" href="?id=TRAN-NV01" target="_blank" rel="noopener">Trang điện thoại</a>
     <a href="tools/demo-cam-the.html" target="_blank" rel="noopener">Mô phỏng cắm thẻ Sát Thát</a>
     <a href="tools/card-studio.html" target="_blank" rel="noopener">Xưởng tạo thẻ &amp; QR</a>
   </div>

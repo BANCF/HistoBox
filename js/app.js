@@ -5,12 +5,23 @@ import { Transport } from './transport.js';
 import { Logger } from './logger.js';
 
 const qs = new URLSearchParams(location.search);
+// home: trang chủ giới thiệu dự án (khi mở địa chỉ gốc không có tham số)
 // screen: màn chiếu lớp học · holo: cửa sổ hologram trên Pi · phone: điện thoại người xem
-const MODE = qs.get('mode') || (qs.get('id') ? 'phone' : 'screen');
+const HAS_APP_PARAM = ['mode', 'id', 'ws', 'autostart', 'pack'].some(k => qs.has(k));
+const MODE = qs.get('mode') || (qs.get('id') ? 'phone' : (HAS_APP_PARAM ? 'screen' : 'home'));
 document.body.dataset.mode = MODE;
 
 const $ = id => document.getElementById(id);
 const TYPE_NAME = { NV: 'Nhân vật', SK: 'Sự kiện', DT: 'Di sản', DD: 'Địa danh', TD: 'Triều đại', TP: 'Tác phẩm' };
+// Nhãn đồng cổ 6 nhóm phân loại (ảnh cục bộ dùng chung với phôi thẻ in)
+const TYPE_BADGE = {
+  NV: 'assets/img/card-kit/nhan/nhan-nhan-vat.png',
+  SK: 'assets/img/card-kit/nhan/nhan-su-kien.png',
+  DT: 'assets/img/card-kit/nhan/nhan-di-san.png',
+  DD: 'assets/img/card-kit/nhan/nhan-dia-danh.png',
+  TD: 'assets/img/card-kit/nhan/nhan-trieu-dai.png',
+  TP: 'assets/img/card-kit/nhan/nhan-tac-pham.png',
+};
 const TRUST = {
   quet_that: ['Quét từ hiện vật thật', 'ok'],
   phuc_dung: ['Phục dựng có căn cứ', 'mid'],
@@ -28,9 +39,31 @@ const log = new Logger(MODE);
 const transport = new Transport();
 let stage = null, holoStage = null;
 
+// Đồng bộ màu thanh trình duyệt di động theo từng chế độ
+const themeMeta = document.querySelector('meta[name="theme-color"]');
+if (themeMeta) {
+  themeMeta.content = MODE === 'phone' ? '#f3ecdc' : (MODE === 'holo' ? '#000000' : '#0f0a09');
+}
+
+// Cập nhật nội dung phụ đề & vạch tiến độ câu thuyết minh (giữ tương thích #subs)
+function setSub(text, progress = 0) {
+  const el = $('subsText') || $('subs');
+  if (el) el.textContent = text;
+  const bar = $('subs');
+  if (bar) bar.style.setProperty('--sub-progress', `${Math.max(0, Math.min(100, progress))}%`);
+}
+
+function replayEnter(el) {
+  if (!el) return;
+  el.classList.remove('enter');
+  void el.offsetWidth;
+  el.classList.add('enter');
+}
+
 const narrator = new Narrator({
   onSentence: (i, s) => {
-    $('subs').textContent = s.text;
+    const total = Math.max(1, state.current?.narration?.length || 1);
+    setSub(s.text, Math.round(((i + 1) / total) * 100));
     document.querySelectorAll('#hotspots li').forEach(li => li.classList.toggle('on', Number(li.dataset.at) <= i));
   },
   onEnd: () => { if (state.phase === 'showing') showQuiz(); },
@@ -43,11 +76,19 @@ const narrator = new Narrator({
 init().catch(err => { console.error(err); toast('Lỗi khởi động: ' + err.message, 8000); });
 
 async function init() {
+  // Trang chủ dự án: nạp riêng module js/home.js để Pi kiosk (?mode=screen/holo) không tốn tài nguyên
+  if (MODE === 'home') {
+    $('home').hidden = false;
+    const { initHome } = await import('./home.js');
+    await initHome();
+    return;
+  }
+
   const pack = await fetch(qs.get('pack') || 'data/tran.json').then(r => r.json());
   pack.cards.forEach(c => { state.cards[c.card_id] = c; });
   state.combos = pack.combos || [];
   state.uidMap = pack.uid_map || {};
-  $('packTitle').textContent = '· ' + pack.title + (pack.sample ? ' (nội dung mẫu)' : '');
+  $('packTitle').textContent = pack.title + (pack.sample ? ' (nội dung mẫu)' : '');
   setTeams(MODE === 'phone' ? 1 : 2);
 
   if (MODE === 'holo') {
@@ -101,7 +142,9 @@ function onInsert({ card: id, source }) {
   stage.setCard(card);
   renderInfo(card);
   $('quiz').hidden = true; $('info').hidden = false; $('idle').hidden = true;
-  $('subs').textContent = '';
+  if ($('stageHint')) $('stageHint').hidden = false;
+  replayEnter($('info'));
+  setSub('', 0);
   if (holoStage) holoStage.setCard(card);
   log.add('cam_the', { team: teamName(), card: id, note: source });
 
@@ -111,7 +154,7 @@ function onInsert({ card: id, source }) {
 
   if (MODE === 'phone') {
     $('btnStart').textContent = 'Nghe thuyết minh';
-    $('subs').textContent = 'Bấm "Nghe thuyết minh" hoặc "Xem hologram" để bắt đầu';
+    setSub('Bấm "Nghe thuyết minh" hoặc "Xem hologram" để bắt đầu', 0);
   } else if (state.audioUnlocked) {
     narrator.start(card);
   }
@@ -124,12 +167,33 @@ function onRemove() {
   if (state.answeredThisCard) nextTurn();
   state.current = null; state.phase = 'idle';
   stage.setCard(null);
-  $('info').hidden = true; $('quiz').hidden = true; $('idle').hidden = false; $('subs').textContent = '';
+  $('info').hidden = true; $('quiz').hidden = true; $('idle').hidden = false;
+  if ($('stageHint')) $('stageHint').hidden = true;
+  setSub('', 0);
 }
 
 function renderInfo(card) {
-  $('type').textContent = TYPE_NAME[card.type] || card.type;
+  const typeLabel = TYPE_NAME[card.type] || card.type;
+  $('type').textContent = typeLabel;
   $('type').dataset.t = card.type;
+  const badge = $('typeBadge');
+  if (badge) {
+    const src = TYPE_BADGE[card.type];
+    if (src) {
+      badge.src = src;
+      badge.alt = typeLabel;
+      badge.hidden = false;
+      $('type').hidden = true;
+      badge.onerror = () => { badge.hidden = true; $('type').hidden = false; };
+    } else {
+      badge.hidden = true;
+      $('type').hidden = false;
+    }
+  }
+  const metaEl = $('cardMeta');
+  if (metaEl) {
+    metaEl.textContent = [card.card_id, card.century ? `Thế kỷ ${card.century}` : ''].filter(Boolean).join(' · ');
+  }
   $('title').textContent = card.title;
   $('sub').textContent = [card.subtitle, card.years && !(card.subtitle || '').includes(card.years) ? card.years : ''].filter(Boolean).join(' · ');
   const [label, lvl] = TRUST[card.trust] || TRUST.minh_hoa;
@@ -164,7 +228,8 @@ function showQuiz() {
   });
   $('qResult').textContent = ''; $('qResult').className = 'qresult';
   $('info').hidden = true; $('quiz').hidden = false;
-  $('subs').textContent = MODE === 'phone' ? 'Chọn đáp án' : 'Chọn đáp án: nút A, B, C trên hộp hoặc phím 1, 2, 3';
+  replayEnter($('quiz'));
+  setSub(MODE === 'phone' ? 'Chọn đáp án đúng bên trên' : 'Chọn đáp án: nút A, B, C trên hộp hoặc phím 1, 2, 3', 100);
 }
 
 function answer(i) {
@@ -184,7 +249,7 @@ function answer(i) {
   transport.send({ relay: { evt: 'result', result: ok ? 'correct' : 'wrong' } });
   flashHolo(ok ? 'correct' : 'wrong');
   log.add('tra_loi', { team: teamName(), card: state.current.card_id, question: state.qIndex + 1, choice: 'ABC'[i], correct: ok, ms });
-  $('subs').textContent = MODE === 'phone' ? 'Chạm thẻ khác để học tiếp' : 'Rút thẻ để chuyển lượt cho đội tiếp theo';
+  setSub(MODE === 'phone' ? 'Chạm thẻ khác để khám phá tiếp' : 'Rút thẻ để chuyển lượt cho đội tiếp theo', 100);
 }
 
 function checkCombo() {

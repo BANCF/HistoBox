@@ -286,3 +286,31 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 
 **Mốc:** đăng ký tên dự án 18/12 · đóng băng tính năng tối 20/12 · thử nghiệm lớp 7 21–22/12 · nộp hồ sơ 16h00 25/12.
 - Nhận xét của thầy Bằng:
+
+
+---
+
+## 14/12/2026 · Giao diện Web · Trang chủ dự án & nâng cấp giao diện 3 chế độ · Antigravity
+- Trạng thái: Đã duyệt giao diện (chờ gộp vào `main`)
+- Đã làm:
+  1. **Nâng cấp giao diện 3 chế độ Web App (`index.html`, `css/app.css`, `js/app.js`, `js/scene.js`):** đồng bộ nhận diện với bộ thẻ vật lý HistoBox (chạy 100% không mạng với `Be Vietnam Pro` và `Noto Serif` trong `vendor/fonts/`):
+     - **Màn chiếu (`?mode=screen`):** nền Sơn mài tối ấm (`#110c0b` / `#191210`), kẻ chỉ đồng cổ (`#d4af6a`), nhấn đỏ son (`#8f1d18`), hiển thị bộ 6 nhãn phân loại đồng cổ (`assets/img/card-kit/nhan/nhan-*.png`), màn chờ có mặt sau thẻ thật `back.png`, điểm nhấn chỉ mục bảo tàng, vạch tiến độ phụ đề và ấn thưởng Bộ ba lịch sử.
+     - **Điện thoại (`?id=...`):** giữ tủ kính 3D nền sơn mài phía trên và trang **Sử ký Giấy Dó ấm (`#f3ecdc`)** chữ mực tàu (`#1f1814`) phía dưới.
+     - **Hologram (`?mode=holo`):** giữ nguyên nền đen tuyệt đối `#000000` cho kim tự tháp mica.
+     - Giữ nguyên toàn bộ 49 ID DOM gốc, giao thức WebSocket, bảng giả lập ghi CSV và toàn bộ phím tắt.
+  2. **Dựng Trang chủ dự án HistoBox tại địa chỉ gốc `/` (`css/home.css`, `js/home.js`):**
+     - Chỉ nạp động `js/home.js` khi ở `mode=home` để Pi kiosk (`?mode=screen&autostart=1`, `?mode=holo`) không tốn thêm tài nguyên.
+     - Hero điện ảnh với **mặt Trống đồng Đông Sơn (kiểu Ngọc Lũ)** vẽ bằng SVG thuần (mặt trời 14 tia, vành răng lược, 24 vòng tròn tiếp tuyến, 16 Chim Lạc bay ngược chiều kim đồng hồ) xoay êm phía sau **quạt 3 thẻ thật nghiêng 3D theo chuột** (`VL-NV01.png`, `TRAN-SK02.png`, `back.png`) và luồng chiếu hologram thư pháp `殺韃` (`sat-that-holo.png`).
+     - **Đàn 6 Chim Lạc Đông Sơn** bay nhẹ quanh trang theo nhiều tầng độ sâu (có parallax khi cuộn, không cản thao tác bấm, tự ẩn khi `prefers-reduced-motion`).
+     - Đủ 6 chương: Dải chữ chạy ngang (Marquee), 4 nhịp chạm lịch sử, chương Giấy Dó trưng bày 6 nhãn phân loại + 3 thẻ lật 3D, **Phòng trưng bày 3D trực tiếp** (nạp lười Three.js khi cuộn tới: Trần Hưng Đạo, Cọc Bạch Đằng, Hologram Sát Thát), cổng chọn 4 chế độ + bộ công cụ và phần giới thiệu dự án SV_STARTUP IX của Trường Tiểu học – THCS Pascal.
+  3. Cập nhật `README.md`, `AI-LOG.md` và `HANDOFF-LOG.md`.
+- File đã sửa: `index.html`, `css/app.css`, `css/home.css` (mới), `js/app.js`, `js/home.js` (mới), `js/scene.js`, `README.md`, `AI-LOG.md`, `HANDOFF-LOG.md`.
+- Cách kiểm tra (thầy Bằng làm theo):
+  1. Chạy `python -m http.server 8000` ở gốc kho (hoặc mở cổng `8090` đang chạy sẵn).
+  2. Mở `/` để xem Trang chủ dự án (trống đồng xoay, chim Lạc bay, bấm quạt thẻ Hero, lật 3 thẻ Giấy Dó, xoay mô hình 3D trực tiếp).
+  3. Mở `/?mode=screen&ws=off` (Màn chiếu Sơn mài), `/?id=TRAN-NV01` (Điện thoại Giấy Dó) và `/?mode=holo&ws=off&id=TRAN-NV01` (Hologram nền đen tuyệt đối).
+- Đã thử: `node --check` cho `js/app.js`, `js/home.js`, `js/scene.js` đạt 0 lỗi; `python tools/validate_pack.py data/tran.json` và `data/demo-satthat.json` báo `OK`; 0 đường dẫn mạng ngoài (`https?://`); giữ đủ 49/49 ID DOM gốc; kiểm tra HTTP `200` trên tất cả tài nguyên cục bộ.
+- Chưa thử trên thiết bị thật: chưa thử trên Raspberry Pi 4 (kiosk 2 màn hình, RC522, GPIO), kim tự tháp mica thật và điện thoại thật.
+- Giải thích cho học sinh (3–5 câu, để HS4 hiểu và trình bày): Khi người dùng mở thẳng trang chủ, `js/app.js` nhận diện không có tham số `?mode=` hay `?id=` nên kích hoạt chế độ Trang chủ (`mode=home`) và nạp riêng tệp `js/home.js`; ngược lại, khi Pi hoặc điện thoại quét QR mở kèm `?mode=` hoặc `?id=`, trang chủ bị ẩn và `js/home.js` không được tải nên máy vẫn nhẹ. Cùng một khung HTML nhưng nhờ biến màu CSS (`:root` và `body[data-mode="phone"]`), màn chiếu dùng tông Sơn mài tối để nổi khối 3D ở lớp học, còn điện thoại chuyển sang tông Giấy Dó ấm như trang sách sử. Mặt trống đồng Ngọc Lũ và đàn chim Lạc được vẽ hoàn toàn bằng SVG toán học và hoạt ảnh CSS/JavaScript thuần nên chạy mượt mà không cần Internet.
+- Việc tiếp theo / cần ai làm gì: Gộp nhánh `viec/giao-dien-web-v0` vào `main` và đẩy lên GitHub để xuất bản lên `https://bancf.github.io/HistoBox/`.
+- Nhận xét của thầy Bằng: Đã duyệt giao diện và chốt bản hoàn thiện ngày 14/12/2026.
