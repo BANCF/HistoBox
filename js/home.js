@@ -382,29 +382,26 @@ async function initLiveGallery() {
     },
     'TRAN-SK01': {
       tag: 'SỰ KIỆN · CHIẾN THẮNG BẠCH ĐẰNG 1288',
-      title: 'Bãi cọc Bạch Đằng',
-      desc: 'Mô hình cọc gỗ lim đầu vót nhọn đóng dưới lòng sông, tận dụng con nước thủy triều lên xuống để đánh tan đoàn thuyền chiến quân Nguyên.',
+      title: 'Sa bàn trận Bạch Đằng',
+      desc: 'Sa bàn dựng lại khúc sông Bạch Đằng với các bãi cọc và thuyền chiến. Mực nước lên xuống theo thời gian: triều lên thì cọc chìm dưới nước, triều rút thì cọc lộ ra.',
       phoneHref: '?id=TRAN-SK01',
       holoHref: '?mode=holo&ws=off&id=TRAN-SK01',
-      card: { card_id: 'TRAN-SK01', type: 'SK', title: 'Chiến thắng Bạch Đằng', model: 'assets/models/TRAN-SK01.glb', holo_scale: 1.2, credit: 'Cọc Bạch Đằng Năm 1288 – Atlantic Truong, Sketchfab, CC BY 4.0' },
+      card: { card_id: 'TRAN-SK01', type: 'SK', title: 'Chiến thắng Bạch Đằng', model: 'assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb', holo_elev: 0.5, holo_scale: 1.8, credit: 'Nhóm HistoBox tự dựng bằng Blender; nền sông © OpenStreetMap (ODbL)' },
     },
     'TRAN-SK02': {
       tag: 'SỰ KIỆN · HÀO KHÍ ĐÔNG A 1285',
-      title: 'Thư pháp Sát Thát (殺韃)',
-      desc: 'Chiếu ảnh nền trong suốt thành tấm hologram phát sáng xoay 360° kèm vòng đế ánh sáng — giải pháp trực quan cho thẻ chưa có file 3D.',
-      phoneHref: '?id=TRAN-SK02&pack=data/demo-satthat.json',
-      holoHref: '?mode=holo&ws=off&pack=data/demo-satthat.json&id=TRAN-SK02',
-      card: { card_id: 'TRAN-SK02', type: 'SK', title: 'Sát Thát', holo_image: 'assets/img/art/sat-that-holo.png', holo_scale: 1.15, credit: 'Thẻ và thư pháp minh họa HistoBox' },
+      title: 'Cánh tay thích chữ Sát Thát (殺韃)',
+      desc: 'Mô hình cánh tay người lính thời Trần thích hai chữ 殺韃 bằng mực chàm, dựng từ bản quét cơ thể người thật để da, gân và tỉ lệ giống thật.',
+      phoneHref: '?id=TRAN-SK02',
+      holoHref: '?mode=holo&ws=off&id=TRAN-SK02',
+      card: { card_id: 'TRAN-SK02', type: 'SK', title: 'Sát Thát', model: 'assets/models/nguon/_blender/canh-tay-sat-that.glb', holo_elev: 0.15, holo_scale: 1.5, credit: 'Cánh tay từ bản quét "Generic Man" – Scanlab Photogrammetry Inc. (Sketchfab, CC BY 4.0), nhóm HistoBox chỉnh màu da, thêm hình xăm, ống tay áo, đế gỗ' },
     },
   };
 
   // Đồng bộ dữ liệu thật từ gói JSON sẵn có trong kho
   try {
-    const [tran, satThat] = await Promise.all([
-      fetch('data/tran.json').then(r => r.json()),
-      fetch('data/demo-satthat.json').then(r => r.json()),
-    ]);
-    for (const c of [...(tran.cards || []), ...(satThat.cards || [])]) {
+    const tran = await fetch('data/tran.json').then(r => r.json());
+    for (const c of tran.cards || []) {
       if (items[c.card_id]) {
         items[c.card_id].card = { ...items[c.card_id].card, ...c };
       }

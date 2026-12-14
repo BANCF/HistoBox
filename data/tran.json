@@ -51,10 +51,13 @@
       "century": "XIII",
       "seal": "Trần",
       "placeholder": "stakes",
-      "model": "assets/models/TRAN-SK01.glb",
+      "model": "assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb",
+      "holo_elev": 0.5,
+      "holo_scale": 1.8,
+      "card_image": "assets/img/cards/TRAN-SK01.webp",
       "audio": "",
       "trust": "minh_hoa",
-      "credit": "Cọc Bạch Đằng Năm 1288 – Atlantic Truong | Vietnam 3D, Sketchfab, CC BY 4.0",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender; nền sông © OpenStreetMap (ODbL)",
       "narration": [
         "Năm 1288, quân dân nhà Trần đánh trận quyết chiến trên sông Bạch Đằng.",
         "Trần Hưng Đạo cho đóng những hàng cọc gỗ lớn, đầu vót nhọn, xuống lòng sông.",
@@ -104,6 +107,91 @@
       ],
       "related": ["TRAN-NV01", "TRAN-SK01"],
       "sources": ["GV điền nguồn"]
+    },
+    {
+      "card_id": "TRAN-SK02",
+      "type": "SK",
+      "title": "Sát Thát",
+      "subtitle": "Sự kiện · Hào khí Đông A (1285)",
+      "years": "1285",
+      "year_sort": 1285,
+      "era": "Trần",
+      "century": "XIII",
+      "seal": "Trần",
+      "teaser": "Hào khí Đông A – Quân dân nhà Trần thích hai chữ 'Sát Thát' (Giết giặc Thát) vào tay, thề quyết chiến chống quân Nguyên Mông (1285).",
+      "art_image": "assets/img/art/sat-that-art.png",
+      "card_image": "assets/img/cards/TRAN-SK02.webp",
+      "placeholder": "stakes",
+      "model": "assets/models/nguon/_blender/canh-tay-sat-that.glb",
+      "holo_scale": 1.5,
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Cánh tay từ bản quét \"Generic Man\" – Scanlab Photogrammetry Inc. (Sketchfab, CC BY 4.0), nhóm HistoBox chỉnh màu da, thêm hình xăm, ống tay áo, đế gỗ",
+      "narration": [
+        "Hào khí Đông A là tinh thần đoàn kết, quyết chiến chống ngoại xâm của quân dân Đại Việt thời Trần.",
+        "Trước cuộc kháng chiến chống quân Nguyên Mông lần thứ hai năm 1285, tướng sĩ nhà Trần tự thích hai chữ Sát Thát lên cánh tay.",
+        "Hai chữ Sát Thát có nghĩa là quyết giết giặc Thát, thể hiện ý chí sắt đá bảo vệ giang sơn.",
+        "Tinh thần ấy cùng Hội nghị Diên Hồng đã tạo nên sức mạnh giúp quân dân nhà Trần giành thắng lợi vẻ vang."
+      ],
+      "hotspots": [
+        { "label": "Hai chữ Sát Thát (殺韃)", "at": 1 },
+        { "label": "Quyết tâm năm 1285", "at": 2 }
+      ],
+      "quiz": [
+        { "q": "Hai chữ 'Sát Thát' được quân dân nhà Trần thích lên tay mang ý nghĩa gì?", "options": ["Cầu bình an mùa màng", "Quyết tâm giết giặc Mông – Nguyên", "Kỉ niệm ngày lập triều Trần"], "answer": 1 },
+        { "q": "Sự kiện tướng sĩ nhà Trần thích chữ 'Sát Thát' gắn với giai đoạn kháng chiến nào?", "options": ["Kháng chiến chống quân Nguyên lần 2 (1285)", "Kháng chiến chống quân Tống (1075)", "Khởi nghĩa Lam Sơn (1418)"], "answer": 0 }
+      ],
+      "related": ["TRAN-NV01", "TRAN-SK01"],
+      "sources": ["SGK Lịch sử và Địa lí 7 – Kháng chiến chống quân xâm lược Mông – Nguyên (GV Lịch sử duyệt bổ sung số trang)"],
+      "holo_elev": 0.15
+    },
+    {
+      "card_id": "TRAN-DT02",
+      "type": "DT",
+      "title": "Lá cờ thêu sáu chữ vàng",
+      "subtitle": "Di sản · Đại Việt thời Trần",
+      "era": "Trần",
+      "century": "XIII",
+      "placeholder": "sword",
+      "model": "assets/models/nguon/_blender/co-sau-chu-vang.glb",
+      "holo_elev": 0.2,
+      "holo_scale": 1.4,
+      "card_image": "assets/img/cards/TRAN-DT02.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender; vân vải, gỗ, đá Poly Haven (CC0)",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        { "q": "TODO-HS", "options": ["a", "b", "c"], "answer": 0 }
+      ],
+      "related": [],
+      "sources": ["TODO-HS"]
+    },
+    {
+      "card_id": "TRAN-DT03",
+      "type": "DT",
+      "title": "Tháp Phổ Minh",
+      "subtitle": "Di sản · Nam Định",
+      "era": "Trần",
+      "century": "XIV",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/_blender/thap-pho-minh.glb",
+      "card_image": "assets/img/cards/TRAN-DT03.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        { "q": "TODO-HS", "options": ["a", "b", "c"], "answer": 0 }
+      ],
+      "related": [],
+      "sources": ["TODO-HS"]
     }
   ],
   "combos": [

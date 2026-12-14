@@ -12,6 +12,14 @@ const MODE = qs.get('mode') || (qs.get('id') ? 'phone' : (HAS_APP_PARAM ? 'scree
 document.body.dataset.mode = MODE;
 
 const $ = id => document.getElementById(id);
+// Các gói thẻ chính thức (data/<goi>.json), nạp chung khi địa chỉ không có ?pack=
+const DEFAULT_PACKS = [
+  'data/tran.json',          // TRAN – Đại Việt thời Trần
+  'data/thang-long.json',    // TL – Kinh thành Thăng Long
+  'data/dong-son.json',      // DS – Văn hóa Đông Sơn
+  'data/dien-bien-phu.json', // DB – Chiến dịch Điện Biên Phủ
+  'data/ho-chi-minh.json',   // HCM – Chủ tịch Hồ Chí Minh
+];
 const TYPE_NAME = { NV: 'Nhân vật', SK: 'Sự kiện', DT: 'Di sản', DD: 'Địa danh', TD: 'Triều đại', TP: 'Tác phẩm' };
 // Nhãn đồng cổ 6 nhóm phân loại (ảnh cục bộ dùng chung với phôi thẻ in)
 const TYPE_BADGE = {
@@ -84,11 +92,25 @@ async function init() {
     return;
   }
 
-  const pack = await fetch(qs.get('pack') || 'data/tran.json').then(r => r.json());
-  pack.cards.forEach(c => { state.cards[c.card_id] = c; });
-  state.combos = pack.combos || [];
-  state.uidMap = pack.uid_map || {};
-  $('packTitle').textContent = pack.title + (pack.sample ? ' (nội dung mẫu)' : '');
+  // Không có ?pack= thì nạp tất cả gói chính thức: quét QR ?id=<mã thẻ> của gói nào cũng mở được,
+  // trạm trên Pi nhận được mọi thẻ đã in. Có ?pack= thì chỉ nạp đúng gói đó (xem thử, trình diễn).
+  const dsGoi = qs.get('pack') ? [qs.get('pack')] : DEFAULT_PACKS;
+  const ketQua = await Promise.allSettled(dsGoi.map(p => fetch(p).then(r => {
+    if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
+    return r.json();
+  })));
+  const packs = ketQua.filter(k => k.status === 'fulfilled').map(k => k.value);
+  ketQua.filter(k => k.status === 'rejected').forEach(k => console.warn('[HistoBox] Không nạp được gói thẻ:', k.reason));
+  if (!packs.length) throw new Error('Không nạp được gói thẻ nào');
+  state.combos = [];
+  state.uidMap = {};
+  packs.forEach(pack => {
+    pack.cards.forEach(c => { state.cards[c.card_id] = c; });
+    state.combos.push(...(pack.combos || []));
+    Object.assign(state.uidMap, pack.uid_map || {});
+  });
+  const tenGoi = packs.length === 1 ? packs[0].title : 'Bộ thẻ HistoBox';
+  $('packTitle').textContent = tenGoi + (packs.some(p => p.sample) ? ' (nội dung mẫu)' : '');
   setTeams(MODE === 'phone' ? 1 : 2);
 
   if (MODE === 'holo') {

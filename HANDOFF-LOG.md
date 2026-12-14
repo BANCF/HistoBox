@@ -357,3 +357,21 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - [ ] Kiểm tra hành vi tự phát nhạc nền + nút bật/tắt ở góc dưới trái trên điện thoại thật, và xác nhận nhạc tắt hẳn khi chuyển sang Màn chiếu / Điện thoại quét QR.
 - [ ] Quyết phương án bản quyền cho nhạc nền `assets/audio/bg-home.mp3` (xin phép tác giả hoặc thay bản hòa tấu CC0 trước hạn nộp hồ sơ 25/12) và xác nhận nguồn bản quyền mẫu `chim-lac.png`.
 - [ ] Thử thực tế trên Raspberry Pi 4 (kiosk 2 màn hình, đầu đọc RC522, đo FPS 3D & kiểm tra không lag).
+
+## 14/12/2026 · Trang chủ · Phóng to sân khấu thẻ ở phần đầu · Claude
+- Theo góp ý của thầy Bằng: bỏ khối `.h-pyramid-beam` (tam giác, nón sáng, ảnh `sat-that-holo.png`) khỏi `index.html` và CSS tương ứng. File ảnh vẫn giữ trong `assets/img/art/`.
+- Hero dùng khung `min(1480px, 100% - 96px)`, hai cột bằng nhau; trống đồng `min(860px, 94vw, 94svh)`; cỡ thẻ là biến `--card: clamp(190px, 15.5vw, 258px)` trên `.h-card-fan` (điện thoại 178 px).
+- Khổ thẻ chốt: phôi PVC NTAG215 **54 × 85,6 mm** (CR80); file in 58 × 89,6 mm là đã cộng tràn lề 2 mm mỗi cạnh.
+- Đã chụp kiểm bằng Playwright ở 1901×903, 1366×768, 390×844: không lỗi, không tràn ngang. Chưa thử trên Pi.
+
+## 15/12/2026 · Trang chủ · Màu phương án 2 và 2 tab trưng bày mới · Claude
+- Màu: mọi màu nền tối trong `css/home.css` (kênh lớn nhất < 60) đổi theo công thức R×1,45+7, G×0,92, B×0,88; chữ tối trên nền sáng giữ nguyên. `--mute` của trang chủ là `#d3c4aa`. Màn chiếu, điện thoại, hologram (`css/app.css`) chưa đổi.
+- Trưng bày 3D: tab `XEM-SK01` (sa bàn) và `XEM-SK03` (cánh tay Sát Thát) thay `TRAN-SK01`, `TRAN-SK02`; `js/home.js` đọc thêm `data/_xem-sa-ban.json` thay `data/demo-satthat.json`. **Khi xóa `_xem-sa-ban.json` phải chuyển 2 thẻ này sang gói thật.**
+- Thư mục thả thẻ mới cho thầy: `BUILD/HistoBox/thiet-ke/the-moi/` (ngoài kho code, có `DOC-TRUOC.md`).
+
+## 15/12/2026 · Thẻ · QR thật cho 8 thẻ mới, gói thẻ theo chủ đề · Claude
+- Ảnh gốc thầy gửi: `BUILD/HistoBox/thiet-ke/the-moi/MatTheMau_0*.png`. Bản đã thay QR, giữ nguyên độ phân giải để in: `thiet-ke/the-moi/da-sua-qr/<card_id>.png` (ngoài kho). Bản web 720 px WebP: `assets/img/cards/<card_id>.webp`.
+- QR đặt đúng chỗ QR cũ, cạnh khoảng 10,3–10,4 mm khi thẻ rộng 54 mm (đặc tả cũ 11,2 mm).
+- **Lưu ý in:** ảnh thầy gửi tỉ lệ 0,69–0,72 (rộng/cao), thẻ PVC 54 × 85,6 mm là 0,63. In vừa khổ thẻ sẽ phải cắt bớt hai bên hoặc co dọc; cần thầy chỉnh lại khổ ảnh 686 × 1059 px (58 × 89,6 mm có tràn lề) trước khi in. Ba ảnh Sát Thát, lá cờ, Hồ Chí Minh chỉ rộng 930–1016 px (in 54 mm sẽ khoảng 430–470 DPI, vẫn đủ nét).
+- Mã thẻ và gói: xem bảng ở `docs/02` mục 4. `data/demo-satthat.json` và `data/_xem-sa-ban.json` vẫn giữ (gói trình diễn, xem thử), không còn được trang chủ dùng cho tab trưng bày.
+- Chưa làm: chưa quét QR bằng điện thoại thật; ảnh thẻ ở phần đầu trang chủ (quạt 3 thẻ) vẫn là thẻ cũ; `pi/cards_map.json` chưa có UID của thẻ mới.

@@ -86,6 +86,19 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
 
 ## 4. Gói thẻ (`data/<goi>.json`)
 
+**Các gói chính thức (từ 15/12/2026):** `data/tran.json` (TRAN), `data/thang-long.json` (TL), `data/dong-son.json` (DS), `data/dien-bien-phu.json` (DB), `data/ho-chi-minh.json` (HCM), khai báo ở `DEFAULT_PACKS` trong `js/app.js`. Địa chỉ không có `?pack=` thì web nạp **tất cả** các gói này, nên QR / chip NFC chỉ cần `https://bancf.github.io/HistoBox/?id=<card_id>` và trạm trên Pi nhận được mọi thẻ đã in. Có `?pack=` thì chỉ nạp đúng gói đó (xem thử, trình diễn). Thêm gói mới: tạo `data/<goi>.json` rồi thêm đường dẫn vào `DEFAULT_PACKS`.
+
+| Thẻ in (mã thầy in góc phải) | `card_id` trong QR |
+|---|---|
+| T-001 Sát Thát | `TRAN-SK02` |
+| T-003 Trận Bạch Đằng | `TRAN-SK01` |
+| T-004 Lá cờ thêu sáu chữ vàng | `TRAN-DT02` |
+| T-005 Tháp Phổ Minh | `TRAN-DT03` |
+| TL-001 Đoan Môn | `TL-DD01` |
+| DS-001 Trống đồng Đông Sơn | `DS-DT01` |
+| DB-001 Lán Mường Phăng | `DB-DD01` |
+| H-001 Chủ tịch Hồ Chí Minh | `HCM-NV01` |
+
 ```json
 {
   "pack": "TRAN", "title": "Đại Việt thời Trần", "curriculum": "Lịch sử và Địa lí 7",

@@ -1,0 +1,47 @@
+{
+  "pack": "TL",
+  "title": "Kinh thành Thăng Long",
+  "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
+  "version": "0.1.0",
+  "sample": true,
+  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "reviewed_by": "",
+  "combos": [],
+  "cards": [
+    {
+      "card_id": "TL-DD01",
+      "type": "DD",
+      "title": "Đoan Môn",
+      "subtitle": "Địa danh · Hoàng thành Thăng Long",
+      "era": "Thăng Long",
+      "century": "XI – XV",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/_blender/doan-mon.glb",
+      "holo_elev": 0.4,
+      "holo_scale": 1.5,
+      "card_image": "assets/img/cards/TL-DD01.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    }
+  ]
+}

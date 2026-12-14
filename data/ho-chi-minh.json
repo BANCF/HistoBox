@@ -1,0 +1,45 @@
+{
+  "pack": "HCM",
+  "title": "Chủ tịch Hồ Chí Minh",
+  "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
+  "version": "0.1.0",
+  "sample": true,
+  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "reviewed_by": "",
+  "combos": [],
+  "cards": [
+    {
+      "card_id": "HCM-NV01",
+      "type": "NV",
+      "title": "Chủ tịch Hồ Chí Minh",
+      "subtitle": "Nhân vật · Bác Hồ",
+      "era": "Hồ Chí Minh",
+      "century": "XX",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/tuong-bac-ho-nen.glb",
+      "card_image": "assets/img/cards/HCM-NV01.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "President Ho Chi Minh Statue – Mr. Mushi, Sketchfab, CC BY-NC-SA 4.0 (chỉ dùng minh họa, phi thương mại)",
+      "narration": [
+        "TODO-HS: thuyết minh do học sinh viết."
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    }
+  ]
+}

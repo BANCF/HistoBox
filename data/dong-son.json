@@ -1,0 +1,47 @@
+{
+  "pack": "DS",
+  "title": "Văn hóa Đông Sơn",
+  "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
+  "version": "0.1.0",
+  "sample": true,
+  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "reviewed_by": "",
+  "combos": [],
+  "cards": [
+    {
+      "card_id": "DS-DT01",
+      "type": "DT",
+      "title": "Trống đồng Đông Sơn",
+      "subtitle": "Di sản · Văn hóa Đông Sơn",
+      "era": "Đông Sơn",
+      "century": "VII TCN – I",
+      "placeholder": "temple",
+      "model": "assets/models/nguon/trong-dong-dong-son-nen.glb",
+      "holo_elev": 0.45,
+      "holo_scale": 1.4,
+      "card_image": "assets/img/cards/DS-DT01.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "\"Trống đồng Đông Sơn - Việt Nam\" – ndnguyen3d, Sketchfab, CC BY 4.0; nhóm HistoBox tô lại màu đồng và gỉ",
+      "narration": [
+        "TODO-HS"
+      ],
+      "hotspots": [],
+      "quiz": [
+        {
+          "q": "TODO-HS",
+          "options": [
+            "a",
+            "b",
+            "c"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": [],
+      "sources": [
+        "TODO-HS"
+      ]
+    }
+  ]
+}

@@ -10,10 +10,12 @@ html:has(body[data-mode="home"]) {
 }
 
 body[data-mode="home"] {
+  /* Phương án màu 2 (15/12): nền nâu đỏ sơn mài, chữ phụ sáng hơn để chiếu máy chiếu vẫn rõ */
+  --mute: #d3c4aa;
   height: auto;
   overflow-x: hidden;
   overflow-y: auto;
-  background: #0d0807;
+  background: #1a0706;
   color: var(--ink);
 }
 
@@ -58,7 +60,7 @@ body[data-mode="home"] .holo {
 }
 .h-nav.is-scrolled {
   padding: 11px max(3vw, 24px);
-  background: rgba(13, 8, 7, 0.9);
+  background: rgba(26, 7, 6, 0.9);
   border-bottom-color: rgba(212, 175, 106, 0.22);
   backdrop-filter: blur(10px);
 }
@@ -136,7 +138,7 @@ body[data-mode="home"] .holo {
   background:
     radial-gradient(ellipse 68% 58% at 72% 46%, rgba(143, 29, 24, 0.22) 0%, transparent 72%),
     radial-gradient(ellipse 60% 54% at 22% 28%, rgba(212, 175, 106, 0.09) 0%, transparent 68%),
-    linear-gradient(180deg, #120b0a 0%, #0d0807 100%);
+    linear-gradient(180deg, #210a09 0%, #1a0706 100%);
 }
 
 .h-embers {
@@ -155,9 +157,13 @@ body[data-mode="home"] .holo {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(32px, 5vw, 68px);
+  gap: clamp(24px, 3vw, 48px);
+}
+/* Hero dùng khung rộng hơn các chương khác để bớt khoảng trống hai bên */
+.h-hero .h-wrap.h-hero-grid {
+  width: min(1480px, calc(100% - 96px));
 }
 
 /* Chuyển động xuất hiện nhịp nhàng khi tải trang */
@@ -199,8 +205,8 @@ body[data-mode="home"] .holo {
 .h-title {
   font-family: var(--font-serif);
   font-weight: 700;
-  font-size: clamp(38px, 4.9vw, 68px);
-  line-height: 1.07;
+  font-size: clamp(38px, 4.6vw, 76px);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   margin: 20px 0 18px;
   color: var(--ink);
@@ -223,8 +229,8 @@ body[data-mode="home"] .holo {
 .h-lead {
   font-size: clamp(16px, 1.35vw, 19px);
   line-height: 1.65;
-  color: #d6c8b4;
-  max-width: 560px;
+  color: #e2d6c2;
+  max-width: 620px;
   margin: 0 0 28px;
   text-wrap: pretty;
 }
@@ -260,7 +266,7 @@ body[data-mode="home"] .holo {
 }
 .h-btn-ghost {
   color: var(--ink);
-  background: rgba(35, 25, 22, 0.72);
+  background: rgba(58, 23, 19, 0.72);
   border: 1px solid rgba(212, 175, 106, 0.42);
 }
 .h-btn-ghost:hover {
@@ -298,16 +304,16 @@ body[data-mode="home"] .holo {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 146px;
+  padding-top: 8px;
   user-select: none;
 }
 
 .h-drum-bg {
   position: absolute;
-  top: 54%;
+  top: 47%;
   left: 50%;
-  width: min(650px, 94vw);
-  height: min(650px, 94vw);
+  width: min(860px, 94vw, 94svh);
+  height: min(860px, 94vw, 94svh);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 1;
@@ -331,53 +337,13 @@ body[data-mode="home"] .holo {
   animation: drumSpinCCW 110s linear infinite;
 }
 
-.h-pyramid-beam {
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  width: 260px;
-  height: 176px;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  z-index: 4;
-}
-.h-beam-cone {
-  position: absolute;
-  inset: 12px 24px 0;
-  background: conic-gradient(from 180deg at 50% 100%, transparent 152deg, rgba(234, 208, 147, 0.16) 174deg, rgba(234, 208, 147, 0.28) 180deg, rgba(234, 208, 147, 0.16) 186deg, transparent 208deg);
-  filter: blur(8px);
-  animation: beamPulse 4s ease-in-out infinite;
-}
-@keyframes beamPulse {
-  0%, 100% { opacity: 0.72; transform: scaleY(1); }
-  50% { opacity: 1; transform: scaleY(1.06); }
-}
-.h-pyramid-wire {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--gold-bright);
-}
-.h-holo-glyph {
-  position: relative;
-  width: 88px;
-  height: auto;
-  filter: drop-shadow(0 0 18px rgba(245, 180, 72, 0.72));
-  animation: holoLevitate 3.8s ease-in-out infinite;
-}
-@keyframes holoLevitate {
-  0%, 100% { transform: translateY(-2px) scale(0.98); opacity: 0.88; }
-  50% { transform: translateY(-12px) scale(1.03); opacity: 1; }
-}
-
 .h-card-fan {
   position: relative;
-  width: min(390px, 84vw);
-  height: 360px;
-  perspective: 1300px;
+  /* Cỡ thẻ co giãn theo bề rộng màn hình: 190 px (laptop nhỏ) – 258 px (màn lớn) */
+  --card: clamp(190px, 15.5vw, 258px);
+  width: min(calc(var(--card) * 2), 92vw);
+  height: calc(var(--card) * 1.6 + 54px);
+  perspective: 1500px;
   transform-style: preserve-3d;
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform .25s ease-out;
@@ -386,15 +352,15 @@ body[data-mode="home"] .holo {
 
 .h-fan-card {
   position: absolute;
-  top: 22px;
+  top: 18px;
   left: 50%;
-  width: 196px;
+  width: var(--card);
   padding: 0;
   border: 0;
   background: transparent;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 26px 56px rgba(7, 0, 0, 0.72);
   transform-origin: center 85%;
   transition: transform .7s var(--ease), opacity .55s var(--ease), filter .55s var(--ease), box-shadow .55s var(--ease);
 }
@@ -408,7 +374,7 @@ body[data-mode="home"] .holo {
 .h-fan-card.pos-center {
   z-index: 3;
   transform: translate3d(-50%, 0, 48px) rotateZ(0deg) scale(1.04);
-  box-shadow: 0 32px 68px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(234, 208, 147, 0.55);
+  box-shadow: 0 32px 68px rgba(7, 0, 0, 0.82), 0 0 0 1px rgba(234, 208, 147, 0.55);
 }
 .h-fan-card.pos-left {
   z-index: 2;
@@ -456,7 +422,7 @@ body[data-mode="home"] .holo {
   width: 240px;
   height: 11px;
   border-radius: 999px;
-  background: #070403;
+  background: #110403;
   border: 1.5px solid var(--gold);
   box-shadow: 0 0 28px rgba(212, 175, 106, 0.55), inset 0 0 8px rgba(212, 175, 106, 0.45);
   animation: breathe 2.8s ease-in-out infinite;
@@ -503,7 +469,7 @@ body[data-mode="home"] .holo {
   overflow: hidden;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: #170e0c;
+  background: #280d0b;
   padding: 13px 0;
 }
 .h-marquee-track {
@@ -579,7 +545,7 @@ body[data-mode="home"] .holo {
 
 /* ---------- Chương 2: 4 Nhịp Chạm Lịch Sử ---------- */
 .h-flow {
-  background: linear-gradient(180deg, #0d0807 0%, #150e0c 100%);
+  background: linear-gradient(180deg, #1a0706 0%, #250d0b 100%);
 }
 .h-steps-line {
   position: relative;
@@ -621,13 +587,13 @@ body[data-mode="home"] .holo {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #170f0d;
+  background: #280e0b;
   border: 1.5px solid var(--gold);
   font-family: var(--font-serif);
   font-size: 13px;
   font-weight: 700;
   color: var(--gold-bright);
-  box-shadow: 0 0 0 6px #120b0a;
+  box-shadow: 0 0 0 6px #210a09;
 }
 .h-step h3 {
   font-family: var(--font-serif);
@@ -671,7 +637,7 @@ body[data-mode="home"] .holo {
 .h-badge-item:hover {
   transform: translateY(-4px);
   border-color: #a7874b;
-  box-shadow: 0 12px 26px rgba(31, 24, 20, 0.08);
+  box-shadow: 0 12px 26px rgba(52, 22, 18, 0.08);
 }
 .h-badge-item img {
   height: 58px;
@@ -688,8 +654,8 @@ body[data-mode="home"] .holo {
 
 .h-deck {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(22px, 3vw, 34px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(26px, 3vw, 40px) clamp(18px, 2.4vw, 30px);
 }
 .h-flip-wrap {
   display: flex;
@@ -700,8 +666,8 @@ body[data-mode="home"] .holo {
 .h-flip-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 626 / 999;
-  max-width: 290px;
+  aspect-ratio: 1355 / 1957;   /* tỉ lệ ảnh thẻ thầy thiết kế */
+  max-width: 270px;
   margin: 0 auto;
   transform-style: preserve-3d;
   cursor: pointer;
@@ -722,7 +688,7 @@ body[data-mode="home"] .holo {
   backface-visibility: hidden;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 22px 44px rgba(31, 24, 20, 0.22);
+  box-shadow: 0 22px 44px rgba(52, 22, 18, 0.22);
 }
 .h-flip-face img {
   width: 100%;
@@ -732,6 +698,10 @@ body[data-mode="home"] .holo {
 }
 .h-flip-back {
   transform: rotateY(180deg);
+  background: #8f1d18;   /* mặt sau hẹp hơn khung: lấp hai bên bằng màu viền đỏ */
+}
+.h-flip-back img {
+  object-fit: contain;
 }
 
 .h-deck-meta {
@@ -775,7 +745,7 @@ body[data-mode="home"] .holo {
 
 /* ---------- Chương 4: Phòng Trưng Bày 3D Trực Tiếp ---------- */
 .h-gallery {
-  background: radial-gradient(ellipse 70% 60% at 30% 50%, #1d1210 0%, #0d0807 76%);
+  background: radial-gradient(ellipse 70% 60% at 30% 50%, #31110e 0%, #1a0706 76%);
 }
 .h-showcase {
   display: grid;
@@ -783,13 +753,13 @@ body[data-mode="home"] .holo {
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   overflow: hidden;
-  background: #160f0d;
-  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+  background: #270e0b;
+  box-shadow: 0 28px 64px rgba(7, 0, 0, 0.55);
 }
 .h-showcase-stage {
   position: relative;
   height: 460px;
-  background: radial-gradient(circle at 50% 48%, #241815 0%, #0f0a09 78%);
+  background: radial-gradient(circle at 50% 48%, #3b1612 0%, #1d0908 78%);
 }
 #homeStageCanvas {
   width: 100%;
@@ -814,7 +784,7 @@ body[data-mode="home"] .holo {
   gap: 8px;
 }
 .h-tab {
-  background: #221714;
+  background: #381512;
   border: 1px solid var(--line);
   border-radius: 4px;
   padding: 8px 14px;
@@ -850,7 +820,7 @@ body[data-mode="home"] .holo {
   margin: 0 0 14px;
   font-size: 15px;
   line-height: 1.65;
-  color: #d6c8b4;
+  color: #e2d6c2;
   text-wrap: pretty;
 }
 .h-demo-credit {
@@ -867,7 +837,7 @@ body[data-mode="home"] .holo {
 
 /* ---------- Chương 5: Cổng Chọn 4 Chế Độ ---------- */
 .h-modes {
-  background: #110b0a;
+  background: #200a09;
   border-top: 1px solid var(--line);
 }
 .h-mode-grid {
@@ -882,7 +852,7 @@ body[data-mode="home"] .holo {
   padding: 28px;
   border-radius: 6px;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, #1b1311 0%, #140e0d 100%);
+  background: linear-gradient(180deg, #2e110f 0%, #240d0b 100%);
   text-decoration: none;
   color: inherit;
   transition: transform .28s var(--ease), border-color .28s var(--ease), box-shadow .28s var(--ease);
@@ -890,7 +860,7 @@ body[data-mode="home"] .holo {
 a.h-mode-card:hover {
   transform: translateY(-4px);
   border-color: var(--gold);
-  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 20px 44px rgba(7, 0, 0, 0.45);
 }
 .h-mode-idx {
   font-size: 12px;
@@ -934,7 +904,7 @@ a.h-mode-card:hover .h-mode-go {
   padding: 9px 12px;
   border-radius: 4px;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.24);
+  background: rgba(7, 0, 0, 0.24);
   color: var(--gold-bright);
   text-decoration: none;
   font-size: 13px;
@@ -948,7 +918,7 @@ a.h-mode-card:hover .h-mode-go {
 
 /* ---------- Chương 6: Về Dự Án & Chân Trang ---------- */
 .h-about {
-  background: #0d0807;
+  background: #1a0706;
   border-top: 1px solid var(--line);
 }
 .h-about-grid {
@@ -966,7 +936,7 @@ a.h-mode-card:hover .h-mode-go {
 .h-about-lead p:last-child {
   font-size: 16px;
   line-height: 1.7;
-  color: #d6c8b4;
+  color: #e2d6c2;
   margin: 0;
 }
 .h-about-points {
@@ -990,7 +960,7 @@ a.h-mode-card:hover .h-mode-go {
 
 .h-footer {
   border-top: 1px solid var(--line);
-  background: #080504;
+  background: #130504;
   padding: 36px 0;
 }
 .h-footer-inner {
@@ -1020,10 +990,10 @@ a.h-mode-card:hover .h-mode-go {
   gap: 11px;
   padding: 9px 15px 9px 13px;
   border-radius: 999px;
-  background: rgba(19, 13, 12, 0.9);
+  background: rgba(35, 12, 11, 0.9);
   border: 1px solid var(--line-strong);
   color: var(--ink);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 12px 30px rgba(7, 0, 0, 0.48);
   backdrop-filter: blur(8px);
   transition: transform .22s var(--ease), border-color .22s var(--ease), box-shadow .22s var(--ease);
 }
@@ -1033,14 +1003,14 @@ a.h-mode-card:hover .h-mode-go {
 }
 .h-music-btn.is-playing {
   border-color: var(--gold);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 18px rgba(212, 175, 106, 0.22);
+  box-shadow: 0 12px 32px rgba(7, 0, 0, 0.52), 0 0 18px rgba(212, 175, 106, 0.22);
 }
 .h-music-btn.is-waiting {
   animation: musicPulse 2.2s ease-in-out infinite;
 }
 @keyframes musicPulse {
-  0%, 100% { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 0 0 rgba(212, 175, 106, 0.45); }
-  50%      { box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 0 7px rgba(212, 175, 106, 0); }
+  0%, 100% { box-shadow: 0 12px 30px rgba(7, 0, 0, 0.48), 0 0 0 0 rgba(212, 175, 106, 0.45); }
+  50%      { box-shadow: 0 12px 30px rgba(7, 0, 0, 0.48), 0 0 0 7px rgba(212, 175, 106, 0); }
 }
 
 .h-eq {
@@ -1150,12 +1120,14 @@ a.h-mode-card:hover .h-mode-go {
 @media (max-width: 1040px) {
   .h-nav-links { display: none; }
   .h-hero-grid { grid-template-columns: 1fr; text-align: center; }
+  .h-hero .h-wrap.h-hero-grid { width: calc(100% - 48px); }
   .h-lead { margin-left: auto; margin-right: auto; }
   .h-actions { justify-content: center; }
   .h-pillars { text-align: left; }
   .h-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .h-steps-line::before { display: none; }
   .h-badges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .h-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .h-showcase { grid-template-columns: 1fr; }
   .h-showcase-stage { height: 380px; }
   .h-showcase-info { border-left: 0; border-top: 1px solid var(--line); }
@@ -1165,15 +1137,16 @@ a.h-mode-card:hover .h-mode-go {
 
 @media (max-width: 720px) {
   .h-wrap { width: calc(100% - 32px); }
+  .h-hero .h-wrap.h-hero-grid { width: calc(100% - 32px); }
   .h-hero { padding: 92px 0 72px; }
   .h-pillars { grid-template-columns: 1fr; }
   .h-drum-bg { width: min(460px, 104vw); height: min(460px, 104vw); }
-  .h-card-fan { height: 310px; }
-  .h-fan-card { width: 158px; }
+  .h-card-fan { --card: 178px; }
   .h-lac-track:nth-child(n+5) { display: none; }
   .h-steps { grid-template-columns: 1fr; }
   .h-badges { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .h-deck { grid-template-columns: 1fr; }
+  .h-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
+  .h-deck-meta h3 { font-size: 17px; }
   .h-mode-grid { grid-template-columns: 1fr; }
   .h-tool-links { grid-template-columns: 1fr; }
   .h-scroll-cue { display: none; }

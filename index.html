@@ -53,7 +53,7 @@
         </div>
         <h1 class="h-title h-enter" style="--d: 110ms">
           Chạm một tấm thẻ,<br>
-          đánh thức <em>nghìn năm sử Việt</em>.
+          đánh thức <em>nghìn&nbsp;năm sử&nbsp;Việt</em>.
         </h1>
         <p class="h-lead h-enter" style="--d: 220ms">
           HistoBox kết hợp thẻ lịch sử gắn chip NFC, mô hình 3D chiếu hologram trong kim tự tháp mica và giọng thuyết minh học sinh — biến mỗi tiết học Lịch sử thành một bảo tàng sống ngay trên bàn học.
@@ -69,20 +69,10 @@
         </ul>
       </div>
 
-      <!-- Khối sân khấu 3D tương tác: Quạt thẻ vật lý thật + Luồng chiếu Hologram -->
+      <!-- Khối sân khấu 3D tương tác: Quạt thẻ vật lý thật trên nền trống đồng xoay -->
       <div id="heroStage" class="h-hero-stage h-enter" style="--d: 180ms">
         <!-- Mặt Trống Đồng Đông Sơn xoay đằng sau 3 lá bài mẫu -->
         <div id="dongSonDrum" class="h-drum-bg" aria-hidden="true"></div>
-
-        <div class="h-pyramid-beam" aria-hidden="true">
-          <div class="h-beam-cone"></div>
-          <svg class="h-pyramid-wire" viewBox="0 0 240 160" fill="none">
-            <polygon points="120,12 222,148 18,148" stroke="currentColor" stroke-width="1" opacity="0.34"/>
-            <line x1="120" y1="12" x2="120" y2="148" stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 4" opacity="0.28"/>
-            <ellipse cx="120" cy="148" rx="102" ry="12" stroke="currentColor" stroke-width="0.9" opacity="0.32"/>
-          </svg>
-          <img class="h-holo-glyph" src="assets/img/art/sat-that-holo.png" alt="Thư pháp Sát Thát chiếu hologram">
-        </div>
 
         <div class="h-card-fan" id="heroFan">
           <button type="button" class="h-fan-card pos-left" data-fan="0" aria-label="Xem thẻ Văn Lang – Hùng Vương">
@@ -162,7 +152,7 @@
       <div class="h-sec-head" data-reveal>
         <p class="h-eyebrow">HỆ THỐNG THẺ VẬT LÝ NTAG215</p>
         <h2>Sáu nhóm phân loại, một ngôn ngữ di sản Việt</h2>
-        <p class="h-sec-sub">Lấy cảm hứng từ giấy dó, hoa văn trống đồng Đông Sơn và ấn triện cổ. Bấm vào từng thẻ bên dưới để lật xem mặt sau bản đồ Việt Nam – Hoàng Sa, Trường Sa.</p>
+        <p class="h-sec-sub">Lấy cảm hứng từ giấy dó, hoa văn trống đồng Đông Sơn và ấn triện cổ. Tám thẻ đầu tiên của bộ, mỗi thẻ có chip NFC và mã QR mở thẳng nội dung trên web. Bấm vào thẻ để lật xem mặt sau bản đồ Việt Nam – Hoàng Sa, Trường Sa.</p>
       </div>
 
       <!-- 6 nhãn phân loại đồng cổ thật -->
@@ -175,56 +165,141 @@
         <figure class="h-badge-item"><img src="assets/img/card-kit/nhan/nhan-tac-pham.png" alt="Nhãn Tác phẩm"><figcaption>TP · Tác phẩm</figcaption></figure>
       </div>
 
-      <!-- 3 thẻ lật 3D tương tác -->
+      <!-- 8 thẻ thật của bộ HistoBox (ảnh thầy Bằng thiết kế, QR trỏ ?id=<mã thẻ>), bấm để lật -->
       <div class="h-deck">
         <article class="h-flip-wrap" data-reveal style="--d: 0ms">
-          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Sát Thát">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Trận Bạch Đằng (1288)">
             <div class="h-flip-face h-flip-front">
-              <img src="assets/img/cards/TRAN-SK02.png" alt="Mặt trước thẻ Sát Thát">
+              <img src="assets/img/cards/TRAN-SK01.webp" alt="Mặt trước thẻ Trận Bạch Đằng (1288)" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">TRAN-SK01 · Thế kỷ XIII</span>
+            <h3>Trận Bạch Đằng (1288)</h3>
+            <p>Sự kiện · Chủ đề Trần</p>
+            <a class="h-link" href="?id=TRAN-SK01">Mở như khi quét QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 90ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Sát Thát">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/TRAN-SK02.webp" alt="Mặt trước thẻ Sát Thát" loading="lazy" decoding="async">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
             <span class="h-deck-code">TRAN-SK02 · Thế kỷ XIII</span>
-            <h3>Sát Thát – Hào khí Đông A</h3>
-            <p>Thẻ sự kiện kèm thư pháp 殺韃 chiếu hologram. Bấm vào thẻ để lật mặt sau.</p>
-            <a class="h-link" href="?id=TRAN-SK02&amp;pack=data/demo-satthat.json">Mở chế độ điện thoại →</a>
+            <h3>Sát Thát</h3>
+            <p>Sự kiện · Chủ đề Trần</p>
+            <a class="h-link" href="?id=TRAN-SK02">Mở như khi quét QR →</a>
           </div>
         </article>
 
-        <article class="h-flip-wrap" data-reveal style="--d: 120ms">
-          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Hùng Vương">
+        <article class="h-flip-wrap" data-reveal style="--d: 180ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Lá cờ thêu sáu chữ vàng">
             <div class="h-flip-face h-flip-front">
-              <img src="assets/img/cards/VL-NV01.png" alt="Mặt trước thẻ Hùng Vương">
+              <img src="assets/img/cards/TRAN-DT02.webp" alt="Mặt trước thẻ Lá cờ thêu sáu chữ vàng" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
-            <span class="h-deck-code">VL-NV01 · Thế kỷ VII–II TCN</span>
-            <h3>Văn Lang – Hùng Vương</h3>
-            <p>Thẻ nhân vật mở đầu dòng chảy dựng nước, đồng bộ định dạng thẻ PVC NTAG215.</p>
-            <a class="h-link" href="tools/card-studio.html" target="_blank" rel="noopener">Mở xưởng tạo thẻ &amp; QR →</a>
+            <span class="h-deck-code">TRAN-DT02 · Thế kỷ XIII</span>
+            <h3>Lá cờ thêu sáu chữ vàng</h3>
+            <p>Di sản · Chủ đề Trần</p>
+            <a class="h-link" href="?id=TRAN-DT02">Mở như khi quét QR →</a>
           </div>
         </article>
 
-        <article class="h-flip-wrap" data-reveal style="--d: 240ms">
-          <div class="h-flip-card is-flipped" role="button" tabindex="0" aria-label="Lật xem mặt sau thẻ HistoBox">
+        <article class="h-flip-wrap" data-reveal style="--d: 270ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Tháp Phổ Minh">
             <div class="h-flip-face h-flip-front">
-              <img src="assets/img/cards/TRAN-SK02.png" alt="Mặt trước thẻ Sát Thát">
+              <img src="assets/img/cards/TRAN-DT03.webp" alt="Mặt trước thẻ Tháp Phổ Minh" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox Trống đồng Đông Sơn">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
-            <span class="h-deck-code">54 × 85,6 mm · 300 DPI</span>
-            <h3>Mặt sau Trống đồng Đông Sơn</h3>
-            <p>Nền son mài đỏ thẫm, bản đồ Việt Nam nổi khối cùng Hoàng Sa, Trường Sa và chip NFC ẩn bên trong.</p>
-            <a class="h-link" href="tools/demo-cam-the.html" target="_blank" rel="noopener">Thử kéo thả cắm thẻ →</a>
+            <span class="h-deck-code">TRAN-DT03 · Thế kỷ XIV</span>
+            <h3>Tháp Phổ Minh</h3>
+            <p>Di sản · Chủ đề Trần</p>
+            <a class="h-link" href="?id=TRAN-DT03">Mở như khi quét QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 0ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Đoan Môn">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/TL-DD01.webp" alt="Mặt trước thẻ Đoan Môn" loading="lazy" decoding="async">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">TL-DD01 · Thế kỷ XI – XV</span>
+            <h3>Đoan Môn</h3>
+            <p>Địa danh · Chủ đề Thăng Long</p>
+            <a class="h-link" href="?id=TL-DD01">Mở như khi quét QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 90ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Trống đồng Đông Sơn">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/DS-DT01.webp" alt="Mặt trước thẻ Trống đồng Đông Sơn" loading="lazy" decoding="async">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">DS-DT01 · Thế kỷ VII TCN – I</span>
+            <h3>Trống đồng Đông Sơn</h3>
+            <p>Di sản · Chủ đề Đông Sơn</p>
+            <a class="h-link" href="?id=DS-DT01">Mở như khi quét QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 180ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Lán Mường Phăng">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/DB-DD01.webp" alt="Mặt trước thẻ Lán Mường Phăng" loading="lazy" decoding="async">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">DB-DD01 · Thế kỷ XX</span>
+            <h3>Lán Mường Phăng</h3>
+            <p>Địa danh · Chủ đề Điện Biên Phủ</p>
+            <a class="h-link" href="?id=DB-DD01">Mở như khi quét QR →</a>
+          </div>
+        </article>
+
+        <article class="h-flip-wrap" data-reveal style="--d: 270ms">
+          <div class="h-flip-card" role="button" tabindex="0" aria-label="Lật xem thẻ Chủ tịch Hồ Chí Minh">
+            <div class="h-flip-face h-flip-front">
+              <img src="assets/img/cards/HCM-NV01.webp" alt="Mặt trước thẻ Chủ tịch Hồ Chí Minh" loading="lazy" decoding="async">
+            </div>
+            <div class="h-flip-face h-flip-back">
+              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+            </div>
+          </div>
+          <div class="h-deck-meta">
+            <span class="h-deck-code">HCM-NV01 · Thế kỷ XX</span>
+            <h3>Chủ tịch Hồ Chí Minh</h3>
+            <p>Nhân vật · Chủ đề Hồ Chí Minh</p>
+            <a class="h-link" href="?id=HCM-NV01">Mở như khi quét QR →</a>
           </div>
         </article>
       </div>
@@ -237,7 +312,7 @@
       <div class="h-sec-head" data-reveal>
         <p class="h-eyebrow">PHÒNG TRƯNG BÀY 3D TRỰC TIẾP</p>
         <h2>Xoay chạm hiện vật ngay trên trình duyệt</h2>
-        <p class="h-sec-sub">Mô hình 3D chuẩn hóa nhẹ dưới 1 MB (nén Meshopt), chạy mượt không cần mạng trên cả Raspberry Pi 4 và điện thoại học sinh.</p>
+        <p class="h-sec-sub">Mô hình 3D chuẩn hóa nhẹ dưới 2 MB (nén Meshopt), chạy mượt không cần mạng trên cả Raspberry Pi 4 và điện thoại học sinh.</p>
       </div>
 
       <div class="h-showcase" data-reveal>
@@ -253,8 +328,8 @@
         <div class="h-showcase-info">
           <div class="h-tabs" role="tablist" aria-label="Chọn hiện vật 3D">
             <button type="button" class="h-tab is-active" data-demo="TRAN-NV01" role="tab" aria-selected="true">Trần Hưng Đạo</button>
-            <button type="button" class="h-tab" data-demo="TRAN-SK01" role="tab" aria-selected="false">Cọc Bạch Đằng</button>
-            <button type="button" class="h-tab" data-demo="TRAN-SK02" role="tab" aria-selected="false">Hologram Sát Thát</button>
+            <button type="button" class="h-tab" data-demo="TRAN-SK01" role="tab" aria-selected="false">Sa bàn Bạch Đằng</button>
+            <button type="button" class="h-tab" data-demo="TRAN-SK02" role="tab" aria-selected="false">Cánh tay Sát Thát</button>
           </div>
 
           <div class="h-demo-body">
