@@ -31,14 +31,19 @@
       <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-name">HistoBox</span>
     </a>
-    <div class="h-nav-links">
+    <div id="homeNavLinks" class="h-nav-links">
       <a href="#hanh-trinh">Hành trình</a>
       <a href="#bo-the">Bộ thẻ di sản</a>
       <a href="#phong-3d">Trưng bày 3D</a>
       <a href="#trai-nghiem">Trải nghiệm</a>
       <a href="#du-an">Dự án</a>
     </div>
-    <a class="h-nav-cta" href="?mode=screen&amp;ws=off">Mở trạm tương tác →</a>
+    <div class="h-nav-right">
+      <a class="h-nav-cta" href="?mode=screen&amp;ws=off">Mở trạm tương tác →</a>
+      <button id="homeNavToggle" class="h-nav-toggle" type="button" aria-expanded="false" aria-controls="homeNavLinks" aria-label="Mở danh mục điều hướng">
+        <span aria-hidden="true">☰</span>
+      </button>
+    </div>
   </nav>
 
   <!-- CHƯƠNG 1: HERO ĐIỆN ẢNH – SÂN KHẤU THẺ & HOLOGRAM -->
@@ -49,7 +54,7 @@
       <div class="h-hero-copy">
         <div class="h-kicker h-enter" style="--d: 0ms">
           <span class="h-dot" aria-hidden="true"></span>
-          <span>SV_STARTUP IX · TRƯỜNG TIỂU HỌC – THCS PASCAL</span>
+          <span>SV_STARTUP IX · <span class="h-kicker-full">TRƯỜNG </span>TIỂU HỌC – THCS PASCAL</span>
         </div>
         <h1 class="h-title h-enter" style="--d: 110ms">
           Chạm một tấm thẻ,<br>
@@ -76,11 +81,11 @@
 
         <div class="h-card-fan" id="heroFan">
           <button type="button" class="h-fan-card pos-left" data-fan="0" aria-label="Xem thẻ Văn Lang – Hùng Vương">
-            <img src="assets/img/cards/VL-NV01.png" alt="Thẻ lịch sử Văn Lang – Hùng Vương">
+            <img src="assets/img/cards/VL-NV01.webp" alt="Thẻ lịch sử Văn Lang – Hùng Vương">
             <span class="h-sheen" aria-hidden="true"></span>
           </button>
           <button type="button" class="h-fan-card pos-center is-active" data-fan="1" aria-label="Xem mặt sau thẻ Trống đồng HistoBox">
-            <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox hoa văn trống đồng Đông Sơn">
+            <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox hoa văn trống đồng Đông Sơn">
             <span class="h-sheen" aria-hidden="true"></span>
           </button>
           <button type="button" class="h-fan-card pos-right" data-fan="2" aria-label="Xem thẻ Chủ tịch Hồ Chí Minh">
@@ -173,7 +178,7 @@
               <img src="assets/img/cards/TRAN-SK01.webp" alt="Mặt trước thẻ Trận Bạch Đằng (1288)" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -190,7 +195,7 @@
               <img src="assets/img/cards/TRAN-SK02.webp" alt="Mặt trước thẻ Sát Thát" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -207,7 +212,7 @@
               <img src="assets/img/cards/TRAN-DT02.webp" alt="Mặt trước thẻ Lá cờ thêu sáu chữ vàng" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -224,7 +229,7 @@
               <img src="assets/img/cards/TRAN-DT03.webp" alt="Mặt trước thẻ Tháp Phổ Minh" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -241,7 +246,7 @@
               <img src="assets/img/cards/TL-DD01.webp" alt="Mặt trước thẻ Đoan Môn" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -258,7 +263,7 @@
               <img src="assets/img/cards/DS-DT01.webp" alt="Mặt trước thẻ Trống đồng Đông Sơn" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -275,7 +280,7 @@
               <img src="assets/img/cards/DB-DD01.webp" alt="Mặt trước thẻ Lán Mường Phăng" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -292,7 +297,7 @@
               <img src="assets/img/cards/HCM-NV01.webp" alt="Mặt trước thẻ Chủ tịch Hồ Chí Minh" loading="lazy" decoding="async">
             </div>
             <div class="h-flip-face h-flip-back">
-              <img src="assets/img/cards/back.png" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
+              <img src="assets/img/cards/back.webp" alt="Mặt sau thẻ HistoBox" loading="lazy" decoding="async">
             </div>
           </div>
           <div class="h-deck-meta">
@@ -316,13 +321,13 @@
       </div>
 
       <div class="h-showcase" data-reveal>
-        <div class="h-showcase-stage">
+        <div id="homeStageBox" class="h-showcase-stage">
           <canvas id="homeStageCanvas"></canvas>
           <div class="stage-frame" aria-hidden="true">
             <span class="corner tl"></span><span class="corner tr"></span>
             <span class="corner bl"></span><span class="corner br"></span>
           </div>
-          <div class="stage-hint">Kéo để xoay 360° · Cuộn để phóng to</div>
+          <div id="homeStageHint" class="stage-hint">Kéo để xoay 360° · Bấm vào khung hoặc giữ Ctrl + cuộn để phóng to</div>
         </div>
 
         <div class="h-showcase-info">
@@ -330,12 +335,18 @@
             <button type="button" class="h-tab is-active" data-demo="TRAN-NV01" role="tab" aria-selected="true">Trần Hưng Đạo</button>
             <button type="button" class="h-tab" data-demo="TRAN-SK01" role="tab" aria-selected="false">Sa bàn Bạch Đằng</button>
             <button type="button" class="h-tab" data-demo="TRAN-SK02" role="tab" aria-selected="false">Cánh tay Sát Thát</button>
+            <button type="button" class="h-tab" data-demo="TRAN-DT02" role="tab" aria-selected="false">Cờ sáu chữ vàng</button>
+            <button type="button" class="h-tab" data-demo="TRAN-DT03" role="tab" aria-selected="false">Tháp Phổ Minh</button>
+            <button type="button" class="h-tab" data-demo="TL-DD01" role="tab" aria-selected="false">Đoan Môn</button>
+            <button type="button" class="h-tab" data-demo="DS-DT01" role="tab" aria-selected="false">Trống đồng Đông Sơn</button>
+            <button type="button" class="h-tab" data-demo="DB-DD01" role="tab" aria-selected="false">Lán Mường Phăng</button>
+            <button type="button" class="h-tab" data-demo="HCM-NV01" role="tab" aria-selected="false">Chủ tịch Hồ Chí Minh</button>
           </div>
 
           <div class="h-demo-body">
             <span id="demoTag" class="h-demo-tag">NHÂN VẬT · ĐẠI VIỆT THỜI TRẦN</span>
             <h3 id="demoTitle">Trần Hưng Đạo</h3>
-            <p id="demoDesc">Danh tướng Quốc công Tiết chế của nhà Trần, tác giả Hịch tướng sĩ và người chỉ huy trận quyết chiến Bạch Đằng năm 1288.</p>
+            <p id="demoDesc">Mô hình nhân vật 3D toàn thân dựng minh họa, khoác giáp phiến kim loại xám tối bên ngoài áo bào đỏ sẫm viền hoa văn vàng đồng và mũ trụ có chóp đỏ.</p>
             <p id="demoCredit" class="h-demo-credit"></p>
             <div class="h-demo-actions">
               <a id="demoPhoneBtn" class="h-btn h-btn-gold" href="?id=TRAN-NV01">Xem trên điện thoại</a>
@@ -432,13 +443,15 @@
     </div>
   </footer>
 
-  <!-- Nút nhạc nền chỉ dành cho Trang chủ -->
-  <button id="homeMusicBtn" class="h-music-btn" type="button" aria-pressed="false" aria-label="Bật hoặc tắt nhạc nền Trang chủ">
+  <!-- Nút nhạc nền thu gọn chỉ dành cho Trang chủ -->
+  <button id="homeMusicBtn" class="h-music-btn" type="button" aria-pressed="false" aria-label="Bật nhạc nền Trang chủ (Hào khí Việt Nam)" title="Bật nhạc nền (Hào khí Việt Nam)">
     <span class="h-eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="h-music-meta">
-      <strong id="homeMusicState">Nhạc nền</strong>
-      <small>Hào khí Việt Nam</small>
-    </span>
+    <svg class="h-music-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 18V6l11-2v12"/>
+      <circle cx="6.5" cy="18" r="2.5"/>
+      <circle cx="17.5" cy="16" r="2.5"/>
+      <line class="h-music-slash" x1="3" y1="3" x2="21" y2="21"/>
+    </svg>
   </button>
 </div>
 
@@ -475,7 +488,7 @@
         </svg>
       </div>
       <div class="idle-card">
-        <img src="assets/img/cards/back.png" alt="Thẻ lịch sử HistoBox">
+        <img src="assets/img/cards/back.webp" alt="Thẻ lịch sử HistoBox">
       </div>
       <div class="slot" aria-hidden="true"></div>
       <p id="idleText">Cắm thẻ vào khe để bắt đầu</p>
@@ -542,7 +555,7 @@
 
 <div id="start" class="start" hidden>
   <div class="start-card">
-    <img class="start-emblem" src="assets/img/cards/back.png" alt="HistoBox">
+    <img class="start-emblem" src="assets/img/cards/back.webp" alt="HistoBox">
     <p class="start-kicker">BẢO TÀNG LỊCH SỬ TƯƠNG TÁC</p>
     <h2 class="start-title">HistoBox</h2>
     <button id="btnUnlock" class="primary" type="button">Bấm để bắt đầu</button>

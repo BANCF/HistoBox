@@ -381,3 +381,15 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - File in: `thiet-ke/the-moi/the-chuan-ntag215/<card_id>_decal-56x87.6mm.png` (662 × 1035, có tràn lề) và `<card_id>_thanh-pham-53x84.6mm.png` (626 × 999). Thư mục `da-sua-qr/` của lần trước không còn dùng.
 - Góc dưới phải thẻ in `card_id` (theo đặc tả docs/02), không còn mã T-003, TL-001… như ảnh thầy gửi.
 - Quạt thẻ đầu trang chủ: Hùng Vương (`VL-NV01.png`), mặt sau (`back.png`), Hồ Chí Minh (`HCM-NV01.webp`). Thẻ giữa không còn `scale`/`translateZ`, hai thẻ bên không còn `opacity`, `rotateY`.
+
+## 15/12/2026 · Trang chủ · G1–G5 do Antigravity làm, Claude review · Antigravity + Claude
+- Antigravity có token lại; Claude giao G1–G5 trong `.ai/PLAN.md` (model `gemini-4-neon-high`, 4 lượt; lượt G4+G5 hết 9 phút giữa chừng nên chia lại).
+- Đã làm: 9 tab Trưng bày 3D (dữ liệu từ 5 gói), khung 3D chỉ phóng to khi giữ Ctrl hoặc sau khi bấm vào khung; Chim Lạc dưới lớp chữ; nút nhạc tròn, ẩn ở chân trang; menu ☰ dưới 1040 px; ảnh WebP cho trang chủ (PNG gốc giữ nguyên, vẫn dùng ở card-studio và dữ liệu thẻ).
+- Claude sửa sau review: mô tả tượng Bác; nền tấm menu điện thoại thành màu đặc (backdrop-filter lồng nhau làm trong suốt); `fadeTo()` kẹp âm lượng trong [0, 1] (lỗi có từ trước).
+- File `debug.log` ở gốc kho là nhật ký Chromium do agy tạo khi kiểm thử, không đưa vào commit.
+- Chưa thử điện thoại thật, Pi.
+
+## 15/12/2026 · Trang chủ · Bố cục đầu trang, Chim Lạc, phông tiêu đề · Antigravity + Claude
+- Antigravity: khối chữ đầu trang thẳng mép logo, cột chữ ~47 % / cột thẻ ~53 %; tiêu đề `clamp(38px, 4.45vw, 84px)`; Chim Lạc 7 con (dưới 720 px còn 3), `z-index: 1` dưới chữ và mục Bộ thẻ.
+- Claude: phông tiêu đề `.h-title` đổi sang Playfair Display (`vendor/fonts/PlayfairDisplay-*.ttf`, khai báo trong `vendor/fonts/fonts.css`, giấy phép `OFL-PlayfairDisplay.txt`); thiếu phông thì về Noto Serif. Muốn quay lại phông cũ: xóa `"Playfair Display",` ở `.h-title` trong `css/home.css`.
+- Chưa thử điện thoại thật, Pi.

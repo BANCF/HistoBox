@@ -11,3 +11,6 @@
 - 13/12/2026 – Claude: thầy nhầm bè lửa (ngọn lửa hình nón vàng) là cọc trôi vào → đổi lửa thành nhiều lưỡi cam bập bùng + cột khói, bè thả ngay trong sa bàn (giây 18,2). 44.894 tam giác, 1,60 MB.
 - 13/12/2026 – Claude: xong 3 mô hình giống thật: lán Mường Phăng, cờ sáu chữ vàng (có cờ bay), cánh tay Sát Thát (bản quét CC BY, phải ghi công). Đã cài vào `_blender/`, thử holo + điện thoại không lỗi, chưa gắn thẻ. Lập `KIEM-SOAT.md`. Chưa commit.
 - 13/12/2026 – Claude: thêm trống đồng Đông Sơn (Sketchfab ndnguyen3d, CC BY), tô lại màu đồng có gỉ, 1,14 MB; thẻ xem thử XEM-DT03. Chưa thử trong app vì máy chủ web tắt.
+- 15/12/2026 – Claude: 9 thẻ dựng lại đúng phôi chuẩn, QR thật, 5 gói thẻ (commit aa8f954 trên main). Antigravity có token lại: giao G1–G5 (giao diện trang chủ) trong PLAN.md; Claude review trước khi commit.
+- 15/12/2026 – Claude: agy (gemini-4-neon-high) làm xong G1–G5; Claude review từng diff, sửa: mô tả tượng Bác (bia bên cạnh), nền tấm menu điện thoại thành màu đặc, lỗi âm lượng nhạc âm (có từ trước). Chụp kiểm 1366/390, 9 tab, 8 địa chỉ QR: 0 lỗi. Chưa commit, chờ thầy.
+- 15/12/2026 – Claude: agy xong bố cục đầu trang + 7 Chim Lạc; Claude review (đạt) và đổi phông tiêu đề sang Playfair Display (offline, SIL OFL). Chụp 1849/1366/390 không lỗi. Chưa commit, chờ thầy duyệt phông.

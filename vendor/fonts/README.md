@@ -33,3 +33,17 @@ Dùng cho tên triều đại, tên thẻ và đoạn mô tả nghiêng trên th
 
 Web App (`index.html`) có nạp `fonts.css` nhưng không dùng Noto Serif nên trình duyệt không tải 2 file này; Pi không bị chậm thêm.
 
+
+# Phông chữ Playfair Display (tiêu đề lớn Trang chủ)
+
+Dùng cho tiêu đề lớn của Trang chủ (`css/home.css`). Màn chiếu, điện thoại, hologram và thẻ in không dùng phông này.
+
+- **Nguồn tải:** <https://github.com/google/fonts/tree/main/ofl/playfairdisplay> (kho phông chính thức của Google Fonts, tải ngày 15/12/2026 theo đồng ý của thầy Bằng)
+- **Tác giả:** The Playfair Display Project Authors (<https://github.com/clauseggers/Playfair-Display>)
+- **Giấy phép:** SIL Open Font License, Version 1.1 (toàn văn trong [OFL-PlayfairDisplay.txt](./OFL-PlayfairDisplay.txt))
+
+| File | Nội dung | Định dạng | Dung lượng |
+|---|---|---|---|
+| `PlayfairDisplay-Variable.ttf` | Chữ đứng, độ đậm 400–900 (tên gốc `PlayfairDisplay[wght].ttf`) | TTF biến thiên | 300.724 byte (~294 KB) |
+| `PlayfairDisplay-Italic-Variable.ttf` | Chữ nghiêng, độ đậm 400–900 (tên gốc `PlayfairDisplay-Italic[wght].ttf`) | TTF biến thiên | 278.688 byte (~272 KB) |
+| `OFL-PlayfairDisplay.txt` | Giấy phép gốc SIL OFL 1.1 | Văn bản | 4.449 byte |

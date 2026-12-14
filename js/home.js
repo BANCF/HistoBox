@@ -20,8 +20,7 @@ export async function initHome() {
 // ---------------- Nhạc nền chỉ phát ở Trang chủ (100% cục bộ, không ảnh hưởng Pi/điện thoại) ----------------
 function initHomeMusic() {
   const btn = $('homeMusicBtn');
-  const label = $('homeMusicState');
-  if (!btn || !label) return;
+  if (!btn) return;
 
   const MUTE_KEY = 'histobox_home_muted';
   const TARGET_VOL = 0.36;
@@ -39,8 +38,9 @@ function initHomeMusic() {
     const startVol = audio.volume;
     const t0 = performance.now();
     const step = now => {
-      const p = Math.min(1, (now - t0) / ms);
-      audio.volume = startVol + (target - startVol) * p;
+      // Mốc rAF có thể sớm hơn t0 vài ms → kẹp p và âm lượng trong [0, 1] để không lỗi
+      const p = Math.max(0, Math.min(1, (now - t0) / ms));
+      audio.volume = Math.max(0, Math.min(1, startVol + (target - startVol) * p));
       if (p < 1) fadeRaf = requestAnimationFrame(step);
     };
     fadeRaf = requestAnimationFrame(step);
@@ -50,7 +50,23 @@ function initHomeMusic() {
     btn.classList.toggle('is-playing', playing);
     btn.classList.toggle('is-waiting', waiting && !playing);
     btn.setAttribute('aria-pressed', String(playing));
-    label.textContent = playing ? 'Đang phát' : (waiting ? 'Chạm để bật nhạc' : 'Đã tắt tiếng');
+    const statusText = playing
+      ? 'Đang phát nhạc nền Hào khí Việt Nam – bấm để tắt'
+      : (waiting
+        ? 'Chạm để bật nhạc nền Hào khí Việt Nam'
+        : 'Nhạc nền Hào khí Việt Nam đang tắt – bấm để bật');
+    btn.setAttribute('aria-label', statusText);
+    btn.title = statusText;
+  }
+
+  // Ẩn nút nhạc khi cuộn tới chân trang để không che nội dung cuối trang
+  const footer = document.querySelector('#home .h-footer');
+  if (footer && 'IntersectionObserver' in window) {
+    const footerIo = new IntersectionObserver(entries => {
+      const overFooter = entries.some(e => e.isIntersecting);
+      btn.classList.toggle('is-over-footer', overFooter);
+    }, { threshold: 0.01 });
+    footerIo.observe(footer);
   }
 
   function clearUnlockListeners() {
@@ -135,21 +151,23 @@ function initHomeMusic() {
 function initDongSonDrum() {
   const host = $('dongSonDrum');
   if (!host) return;
-  host.innerHTML = `<img class="drum-img" src="assets/img/art/trong-dong-dong-son.png" alt="" decoding="async">`;
+  host.innerHTML = `<img class="drum-img" src="assets/img/art/trong-dong-dong-son.webp" alt="" decoding="async">`;
 }
 
-// ---------------- Đàn 6 Chim Lạc Đông Sơn sải cánh bay nhẹ quanh trang ----------------
+// ---------------- Đàn 7 Chim Lạc Đông Sơn sải cánh bay nhẹ phía sau lớp nội dung (3 con dưới 720 px) ----------------
 function initLacFlock() {
   const flock = $('lacFlock');
   if (!flock) return;
 
+  // 3 con đầu hiển thị trên cả điện thoại; 4 con sau chỉ hiện trên màn hình lớn (> 720 px)
   const birds = [
-    { top: '11%', dy: '-44px', dir: 1,  w: 196, op: 0.48, dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
-    { top: '25%', dy: '38px',  dir: -1, w: 146, op: 0.34, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
-    { top: '43%', dy: '-30px', dir: 1,  w: 172, op: 0.42, dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
-    { top: '61%', dy: '48px',  dir: -1, w: 210, op: 0.52, dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
-    { top: '76%', dy: '-36px', dir: 1,  w: 136, op: 0.3,  dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
-    { top: '85%', dy: '26px',  dir: -1, w: 162, op: 0.38, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
+    { top: '13%', dy: '-36px', dir: 1,  w: 156, op: 0.28, dur: '31s', delay: '-5s',  bob: '4.8s', glide: '3.4s', depth: 0.06 },
+    { top: '44%', dy: '30px',  dir: -1, w: 124, op: 0.24, dur: '37s', delay: '-17s', bob: '5.4s', glide: '3.8s', depth: 0.04 },
+    { top: '76%', dy: '-26px', dir: 1,  w: 140, op: 0.26, dur: '34s', delay: '-11s', bob: '5.0s', glide: '3.5s', depth: 0.05 },
+    { top: '26%', dy: '26px',  dir: -1, w: 96,  op: 0.22, dur: '42s', delay: '-29s', bob: '5.8s', glide: '4.1s', depth: 0.03 },
+    { top: '57%', dy: '-32px', dir: 1,  w: 172, op: 0.30, dur: '28s', delay: '-21s', bob: '4.5s', glide: '3.2s', depth: 0.07 },
+    { top: '89%', dy: '20px',  dir: -1, w: 108, op: 0.23, dur: '40s', delay: '-8s',  bob: '5.6s', glide: '3.9s', depth: 0.04 },
+    { top: '7%',  dy: '22px',  dir: -1, w: 88,  op: 0.22, dur: '45s', delay: '-33s', bob: '6.0s', glide: '4.2s', depth: 0.03 },
   ];
 
   flock.innerHTML = birds.map(b => `
@@ -172,7 +190,7 @@ function initLacFlock() {
   }, { passive: true });
 }
 
-// ---------------- Thanh điều hướng cố định & đánh dấu mục đang xem ----------------
+// ---------------- Thanh điều hướng cố định, menu điện thoại & đánh dấu mục đang xem ----------------
 function initNav() {
   const nav = $('homeNav');
   if (!nav) return;
@@ -182,6 +200,40 @@ function initNav() {
   window.addEventListener('scroll', onScroll, { passive: true });
 
   const links = [...nav.querySelectorAll('.h-nav-links a')];
+  const toggleBtn = $('homeNavToggle');
+
+  // Nút menu ☰ dưới 1040 px: bấm mở/đóng tấm danh sách liên kết, đóng khi chọn mục, bấm ra ngoài hoặc nhấn Esc
+  if (toggleBtn) {
+    const icon = toggleBtn.querySelector('span');
+    let menuOpen = false;
+
+    const setMenuOpen = (open, returnFocus = false) => {
+      if (menuOpen === open) return;
+      menuOpen = open;
+      nav.classList.toggle('is-menu-open', open);
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      toggleBtn.setAttribute('aria-label', open ? 'Đóng danh mục điều hướng' : 'Mở danh mục điều hướng');
+      if (icon) icon.textContent = open ? '✕' : '☰';
+      if (!open && returnFocus) toggleBtn.focus();
+    };
+
+    toggleBtn.addEventListener('click', () => setMenuOpen(!menuOpen));
+    links.forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+
+    document.addEventListener('pointerdown', e => {
+      if (menuOpen && !nav.contains(e.target)) setMenuOpen(false);
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && menuOpen) setMenuOpen(false, true);
+    });
+
+    // Tự đóng menu nếu xoay ngang hoặc mở rộng cửa sổ vượt 1040 px
+    const mq = window.matchMedia('(max-width: 1040px)');
+    const onMqChange = e => { if (!e.matches && menuOpen) setMenuOpen(false); };
+    if (mq.addEventListener) mq.addEventListener('change', onMqChange);
+    else if (mq.addListener) mq.addListener(onMqChange);
+  }
+
   const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   if (!('IntersectionObserver' in window) || !sections.length) return;
 
@@ -365,64 +417,246 @@ function initFlipCards() {
 }
 
 // ---------------- Phòng trưng bày 3D trực tiếp ngay trên Trang chủ ----------------
+// 5 gói thẻ chính thức dùng chung với Web App (js/app.js)
+const GALLERY_PACKS = [
+  'data/tran.json',
+  'data/thang-long.json',
+  'data/dong-son.json',
+  'data/dien-bien-phu.json',
+  'data/ho-chi-minh.json',
+];
+const TYPE_LABEL = {
+  NV: 'NHÂN VẬT',
+  SK: 'SỰ KIỆN',
+  DT: 'DI SẢN',
+  DD: 'ĐỊA DANH',
+  TD: 'TRIỀU ĐẠI',
+  TP: 'TÁC PHẨM',
+};
+const HINT_DEFAULT = 'Kéo để xoay 360° · Bấm vào khung hoặc giữ Ctrl + cuộn để phóng to';
+const HINT_ACTIVE = 'Đang bật phóng to bằng cuộn chuột · Bấm ra ngoài để cuộn trang';
+
 async function initLiveGallery() {
   const canvas = $('homeStageCanvas');
+  const stageBox = $('homeStageBox') || canvas?.parentElement;
+  const stageHint = $('homeStageHint');
   const section = $('phong-3d');
-  if (!canvas || !section) return;
+  if (!canvas || !stageBox || !section) return;
 
-  // Dữ liệu dự phòng nếu tệp JSON chưa tải kịp
+  // Dữ liệu dự phòng nếu tệp JSON chưa tải kịp (mô tả chỉ tả hình dáng, chất liệu mô hình 3D)
   const items = {
     'TRAN-NV01': {
       tag: 'NHÂN VẬT · ĐẠI VIỆT THỜI TRẦN',
-      title: 'Trần Hưng Đạo',
-      desc: 'Danh tướng Quốc công Tiết chế của nhà Trần, tác giả Hịch tướng sĩ và người chỉ huy trận quyết chiến Bạch Đằng năm 1288.',
-      phoneHref: '?id=TRAN-NV01',
-      holoHref: '?mode=holo&ws=off&id=TRAN-NV01',
-      card: { card_id: 'TRAN-NV01', type: 'NV', title: 'Trần Hưng Đạo', model: 'assets/models/TRAN-NV01.glb', credit: 'Trần Hưng Đạo – WaitingPony750, Sketchfab, CC BY 4.0' },
+      desc: 'Mô hình nhân vật 3D toàn thân dựng minh họa, khoác giáp phiến kim loại xám tối bên ngoài áo bào đỏ sẫm viền hoa văn vàng đồng và mũ trụ có chóp đỏ.',
+      card: {
+        card_id: 'TRAN-NV01',
+        type: 'NV',
+        title: 'Trần Hưng Đạo',
+        model: 'assets/models/TRAN-NV01.glb',
+        credit: 'Trần Hưng Đạo – WaitingPony750, Sketchfab, CC BY 4.0',
+      },
     },
     'TRAN-SK01': {
-      tag: 'SỰ KIỆN · CHIẾN THẮNG BẠCH ĐẰNG 1288',
-      title: 'Sa bàn trận Bạch Đằng',
-      desc: 'Sa bàn dựng lại khúc sông Bạch Đằng với các bãi cọc và thuyền chiến. Mực nước lên xuống theo thời gian: triều lên thì cọc chìm dưới nước, triều rút thì cọc lộ ra.',
-      phoneHref: '?id=TRAN-SK01',
-      holoHref: '?mode=holo&ws=off&id=TRAN-SK01',
-      card: { card_id: 'TRAN-SK01', type: 'SK', title: 'Chiến thắng Bạch Đằng', model: 'assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb', holo_elev: 0.5, holo_scale: 1.8, credit: 'Nhóm HistoBox tự dựng bằng Blender; nền sông © OpenStreetMap (ODbL)' },
+      tag: 'SỰ KIỆN · ĐẠI VIỆT THỜI TRẦN',
+      desc: 'Sa bàn 3D dựng khúc sông với hai bờ đất, bãi cọc gỗ đầu nhọn và các thuyền buồm; có hoạt cảnh mực nước lên xuống làm lộ bãi cọc, bề mặt nướng từ ảnh vật liệu thật.',
+      card: {
+        card_id: 'TRAN-SK01',
+        type: 'SK',
+        title: 'Chiến thắng Bạch Đằng',
+        model: 'assets/models/nguon/_blender/sa-ban-bach-dang-nhe.glb',
+        holo_elev: 0.5,
+        holo_scale: 1.8,
+        credit: 'Nhóm HistoBox tự dựng bằng Blender; nền sông © OpenStreetMap (ODbL)',
+      },
     },
     'TRAN-SK02': {
-      tag: 'SỰ KIỆN · HÀO KHÍ ĐÔNG A 1285',
-      title: 'Cánh tay thích chữ Sát Thát (殺韃)',
-      desc: 'Mô hình cánh tay người lính thời Trần thích hai chữ 殺韃 bằng mực chàm, dựng từ bản quét cơ thể người thật để da, gân và tỉ lệ giống thật.',
-      phoneHref: '?id=TRAN-SK02',
-      holoHref: '?mode=holo&ws=off&id=TRAN-SK02',
-      card: { card_id: 'TRAN-SK02', type: 'SK', title: 'Sát Thát', model: 'assets/models/nguon/_blender/canh-tay-sat-that.glb', holo_elev: 0.15, holo_scale: 1.5, credit: 'Cánh tay từ bản quét "Generic Man" – Scanlab Photogrammetry Inc. (Sketchfab, CC BY 4.0), nhóm HistoBox chỉnh màu da, thêm hình xăm, ống tay áo, đế gỗ' },
+      tag: 'SỰ KIỆN · ĐẠI VIỆT THỜI TRẦN',
+      desc: 'Mô hình cánh tay dựng từ bản quét cơ thể người thật để da, gân và tỉ lệ giống thật, thêm hai chữ mực chàm, ống tay áo vải nâu và đế gỗ.',
+      card: {
+        card_id: 'TRAN-SK02',
+        type: 'SK',
+        title: 'Sát Thát',
+        model: 'assets/models/nguon/_blender/canh-tay-sat-that.glb',
+        holo_elev: 0.15,
+        holo_scale: 1.5,
+        credit: 'Cánh tay từ bản quét "Generic Man" – Scanlab Photogrammetry Inc. (Sketchfab, CC BY 4.0), nhóm HistoBox chỉnh màu da, thêm hình xăm, ống tay áo, đế gỗ',
+      },
+    },
+    'TRAN-DT02': {
+      tag: 'DI SẢN · ĐẠI VIỆT THỜI TRẦN',
+      desc: 'Mô hình lá cờ vải lụa đỏ thêu sáu chữ vàng gắn trên cán gỗ và đế đá phủ rêu, có chuyển động sóng vải bay phấp phới lặp liền mạch.',
+      card: {
+        card_id: 'TRAN-DT02',
+        type: 'DT',
+        title: 'Lá cờ thêu sáu chữ vàng',
+        model: 'assets/models/nguon/_blender/co-sau-chu-vang.glb',
+        holo_elev: 0.2,
+        holo_scale: 1.4,
+        credit: 'Nhóm HistoBox tự dựng bằng Blender; vân vải, gỗ, đá Poly Haven (CC0)',
+      },
+    },
+    'TRAN-DT03': {
+      tag: 'DI SẢN · ĐẠI VIỆT THỜI TRẦN',
+      desc: 'Mô hình kiến trúc tháp 14 tầng gồm bệ và tầng đáy bằng đá xám chạm cánh sen, 13 tầng trên bằng gạch xám phong hóa trổ bốn cửa vòm mỗi tầng, đặt giữa sân vuông có lan can đá.',
+      card: {
+        card_id: 'TRAN-DT03',
+        type: 'DT',
+        title: 'Tháp Phổ Minh',
+        model: 'assets/models/nguon/_blender/thap-pho-minh.glb',
+        credit: 'Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai',
+      },
+    },
+    'TL-DD01': {
+      tag: 'ĐỊA DANH · KINH THÀNH THĂNG LONG',
+      desc: 'Mô hình cổng thành hình chữ U gồm năm vòm cổng cuốn trên tường gạch vồ xám nâu, phía trên là lầu tường vàng hai tầng tám mái lợp ngói nâu đỏ.',
+      card: {
+        card_id: 'TL-DD01',
+        type: 'DD',
+        title: 'Đoan Môn',
+        model: 'assets/models/nguon/_blender/doan-mon.glb',
+        holo_elev: 0.4,
+        holo_scale: 1.5,
+        credit: 'Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai',
+      },
+    },
+    'DS-DT01': {
+      tag: 'DI SẢN · VĂN HÓA ĐÔNG SƠN',
+      desc: 'Mô hình trống đồng dáng loe miệng – thắt eo – choãi chân, chạm nổi hoa văn hình học trên mặt và thân trống, bề mặt xử lý màu đồng thau sẫm điểm gỉ đồng xanh.',
+      card: {
+        card_id: 'DS-DT01',
+        type: 'DT',
+        title: 'Trống đồng Đông Sơn',
+        model: 'assets/models/nguon/trong-dong-dong-son-nen.glb',
+        holo_elev: 0.45,
+        holo_scale: 1.4,
+        credit: '"Trống đồng Đông Sơn - Việt Nam" – ndnguyen3d, Sketchfab, CC BY 4.0; nhóm HistoBox tô lại màu đồng và gỉ',
+      },
+    },
+    'DB-DD01': {
+      tag: 'ĐỊA DANH · CHIẾN DỊCH ĐIỆN BIÊN PHỦ',
+      desc: 'Mô hình cụm lán mái tranh vách liếp nứa đặt trên nền đất bậc thang, kết hợp tảng đá rêu, cửa hầm, thân cây và tán lá phủ vân vật liệu ảnh thật.',
+      card: {
+        card_id: 'DB-DD01',
+        type: 'DD',
+        title: 'Lán Mường Phăng',
+        model: 'assets/models/nguon/_blender/lan-muong-phang.glb',
+        holo_elev: 0.35,
+        holo_scale: 1.6,
+        credit: 'Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai; vân vật liệu Poly Haven (CC0)',
+      },
+    },
+    'HCM-NV01': {
+      tag: 'NHÂN VẬT · CHỦ TỊCH HỒ CHÍ MINH',
+      desc: 'Mô hình quét ảnh thật tượng đồng bán thân đặt trên bệ cao, có tấm bia bên cạnh; bề mặt đồng tối màu giữ nguyên khối điêu khắc và độ bóng kim loại.',
+      card: {
+        card_id: 'HCM-NV01',
+        type: 'NV',
+        title: 'Chủ tịch Hồ Chí Minh',
+        model: 'assets/models/nguon/tuong-bac-ho-nen.glb',
+        credit: 'President Ho Chi Minh Statue – Mr. Mushi, Sketchfab, CC BY-NC-SA 4.0 (chỉ dùng minh họa, phi thương mại)',
+      },
     },
   };
 
-  // Đồng bộ dữ liệu thật từ gói JSON sẵn có trong kho
-  try {
-    const tran = await fetch('data/tran.json').then(r => r.json());
-    for (const c of tran.cards || []) {
-      if (items[c.card_id]) {
-        items[c.card_id].card = { ...items[c.card_id].card, ...c };
-      }
-    }
-  } catch (err) {
-    console.warn('[HistoBox] Dùng dữ liệu trưng bày mặc định trên trang chủ:', err);
-  }
-
   let stage = null;
   let currentId = 'TRAN-NV01';
+  let zoomActive = false;
+
+  // Đồng bộ dữ liệu thẻ thật (model, holo_scale, holo_elev, credit, title, type) từ 5 gói JSON
+  const syncPacks = async () => {
+    const ketQua = await Promise.allSettled(
+      GALLERY_PACKS.map(path => fetch(path).then(r => {
+        if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+        return r.json();
+      }))
+    );
+    for (const kq of ketQua) {
+      if (kq.status !== 'fulfilled') {
+        console.warn('[HistoBox] Không nạp được gói thẻ trưng bày:', kq.reason);
+        continue;
+      }
+      const pack = kq.value;
+      for (const c of pack.cards || []) {
+        const item = items[c.card_id];
+        if (!item) continue;
+        const nextCard = { ...item.card };
+        for (const field of ['model', 'holo_scale', 'holo_elev', 'credit', 'title', 'type']) {
+          if (c[field] !== undefined) nextCard[field] = c[field];
+        }
+        item.card = nextCard;
+        const typeText = TYPE_LABEL[nextCard.type] || nextCard.type || '';
+        const packText = (pack.title || '').toUpperCase();
+        if (typeText && packText) item.tag = `${typeText} · ${packText}`;
+      }
+    }
+  };
+
+  // Kiểm soát phóng to bằng bánh xe chuột: mặc định tắt để không chặn cuộn trang,
+  // chỉ bật khi người xem giữ Ctrl + cuộn hoặc sau khi bấm vào khung 3D
+  function applyZoomState() {
+    stageBox.classList.toggle('is-zoom-active', zoomActive);
+    if (stageHint) stageHint.textContent = zoomActive ? HINT_ACTIVE : HINT_DEFAULT;
+    if (stage?.controls) {
+      stage.controls.enableZoom = zoomActive;
+      // Cho phép vuốt dọc cuộn trang trên điện thoại khi chưa bấm kích hoạt khung 3D
+      canvas.style.touchAction = zoomActive ? 'none' : 'pan-y';
+    }
+  }
+
+  function setZoomActive(active) {
+    if (zoomActive === active) return;
+    zoomActive = active;
+    applyZoomState();
+  }
+
+  // Chuột bấm (hoặc kéo xoay) vào khung 3D sẽ bật chế độ phóng to bằng cuộn chuột
+  stageBox.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') setZoomActive(true);
+  });
+  // Trên màn hình cảm ứng chỉ bật khi chạm dứt khoát (click), tránh cản vuốt cuộn trang
+  stageBox.addEventListener('click', () => setZoomActive(true));
+
+  // Bấm ra ngoài khung, nhấn Esc hoặc cuộn trang sẽ tắt phóng to để trả lại cuộn trang tự nhiên
+  document.addEventListener('pointerdown', e => {
+    if (zoomActive && !stageBox.contains(e.target)) setZoomActive(false);
+  });
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && zoomActive) setZoomActive(false);
+  });
+  window.addEventListener('scroll', () => {
+    if (zoomActive) setZoomActive(false);
+  }, { passive: true });
+  window.addEventListener('blur', () => {
+    if (zoomActive) setZoomActive(false);
+  });
+
+  // Pha capture chạy trước OrbitControls trên canvas: tạm bật enableZoom khi giữ Ctrl + cuộn
+  stageBox.addEventListener('wheel', e => {
+    if (!stage?.controls) return;
+    stage.controls.enableZoom = zoomActive || e.ctrlKey;
+  }, { capture: true, passive: true });
+  // Pha bubble chạy sau OrbitControls: trả enableZoom về trạng thái zoomActive
+  stageBox.addEventListener('wheel', () => {
+    if (!stage?.controls) return;
+    stage.controls.enableZoom = zoomActive;
+  }, { passive: true });
+
+  function renderCopy(id) {
+    const item = items[id];
+    if (!item) return;
+    $('demoTag').textContent = item.tag;
+    $('demoTitle').textContent = item.card?.title || '';
+    $('demoDesc').textContent = item.desc;
+    $('demoCredit').textContent = item.card?.credit ? 'Nguồn mô hình: ' + item.card.credit : '';
+    $('demoPhoneBtn').href = `?id=${encodeURIComponent(id)}`;
+    $('demoHoloBtn').href = `?mode=holo&ws=off&id=${encodeURIComponent(id)}`;
+  }
 
   function updateCopy(id) {
     const item = items[id];
     if (!item) return;
     currentId = id;
-    $('demoTag').textContent = item.tag;
-    $('demoTitle').textContent = item.title;
-    $('demoDesc').textContent = item.desc;
-    $('demoCredit').textContent = item.card?.credit ? 'Nguồn mô hình: ' + item.card.credit : '';
-    $('demoPhoneBtn').href = item.phoneHref;
-    $('demoHoloBtn').href = item.holoHref;
+    renderCopy(id);
     if (stage) stage.setCard(item.card);
   }
 
@@ -439,13 +673,17 @@ async function initLiveGallery() {
     });
   });
 
-  updateCopy(currentId);
+  // Cập nhật ngay từ dữ liệu dự phòng, sau đó đồng bộ lại khi 5 gói JSON nạp xong
+  renderCopy(currentId);
+  const packsReady = syncPacks().then(() => renderCopy(currentId));
 
   // Chỉ khởi tạo WebGL Three.js khi người dùng cuộn gần tới phòng trưng bày 3D
   const mountStage = async () => {
     if (stage) return;
+    await packsReady;
     const { Stage } = await import('./scene.js');
     stage = new Stage(canvas, { mode: 'orbit' });
+    applyZoomState();
     stage.setCard(items[currentId].card);
   };
 

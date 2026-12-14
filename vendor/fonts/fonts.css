@@ -45,3 +45,23 @@
   font-display: swap;
   src: url("./NotoSerif-Italic-Variable.ttf") format("truetype");
 }
+
+/* Phông tiêu đề Playfair Display (chỉ dùng cho tiêu đề lớn ở Trang chủ, css/home.css).
+   Nguồn: https://github.com/google/fonts/tree/main/ofl/playfairdisplay (giấy phép SIL OFL 1.1, xem OFL-PlayfairDisplay.txt).
+   Bản biến thiên 400–900, đủ dấu tiếng Việt. Trình duyệt chỉ tải khi trang thực sự dùng. */
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./PlayfairDisplay-Variable.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./PlayfairDisplay-Italic-Variable.ttf") format("truetype");
+}
