@@ -24,25 +24,25 @@ function initDongSonDrum() {
   host.innerHTML = `<img class="drum-img" src="assets/img/art/trong-dong-dong-son.png" alt="" decoding="async">`;
 }
 
-// ---------------- Đàn 6 Chim Lạc Đông Sơn (hoa văn Ngọc Lũ thật) bay nhẹ quanh trang ----------------
+// ---------------- Đàn 6 Chim Lạc Đông Sơn sải cánh bay nhẹ quanh trang ----------------
 function initLacFlock() {
   const flock = $('lacFlock');
   if (!flock) return;
 
   const birds = [
-    { top: '12%', dy: '-44px', dir: 1,  w: 132, op: 0.36, dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
-    { top: '25%', dy: '38px',  dir: -1, w: 96,  op: 0.25, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
-    { top: '43%', dy: '-30px', dir: 1,  w: 114, op: 0.3,  dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
-    { top: '61%', dy: '48px',  dir: -1, w: 138, op: 0.4,  dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
-    { top: '76%', dy: '-36px', dir: 1,  w: 84,  op: 0.22, dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
-    { top: '86%', dy: '26px',  dir: -1, w: 106, op: 0.28, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
+    { top: '11%', dy: '-44px', dir: 1,  w: 176, op: 0.4,  dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
+    { top: '25%', dy: '38px',  dir: -1, w: 128, op: 0.27, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
+    { top: '43%', dy: '-30px', dir: 1,  w: 152, op: 0.34, dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
+    { top: '61%', dy: '48px',  dir: -1, w: 188, op: 0.42, dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
+    { top: '76%', dy: '-36px', dir: 1,  w: 118, op: 0.24, dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
+    { top: '85%', dy: '26px',  dir: -1, w: 142, op: 0.31, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
   ];
 
   flock.innerHTML = birds.map(b => `
     <div class="h-lac-track ${b.dir < 0 ? 'from-right' : ''}"
          style="--y:${b.top};--dy:${b.dy};--w:${b.w}px;--op:${b.op};--dur:${b.dur};--delay:${b.delay};--bob:${b.bob};--glide:${b.glide};--depth:${b.depth};">
       <div class="h-lac-bob">
-        <img class="h-lac-img" src="assets/img/art/chim-lac.png" alt="" decoding="async">
+        <img class="h-lac-img" src="assets/img/art/chim-lac.png?v=2" alt="" decoding="async">
       </div>
     </div>
   `).join('');
