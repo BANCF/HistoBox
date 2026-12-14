@@ -17,159 +17,32 @@ export async function initHome() {
   await initLiveGallery();
 }
 
-// ---------------- Mặt Trống Đồng Đông Sơn (kiểu Ngọc Lũ) xoay phía sau quạt thẻ ----------------
+// ---------------- Mặt Trống Đồng Đông Sơn (hoa văn Ngọc Lũ thật tách từ mô hình 3D) ----------------
 function initDongSonDrum() {
   const host = $('dongSonDrum');
   if (!host) return;
-
-  const CX = 400, CY = 400;
-  const f = n => n.toFixed(1);
-  const pt = (r, a) => [CX + r * Math.cos(a), CY + r * Math.sin(a)];
-
-  // 1. Mặt trời 14 tia ở chính giữa mặt trống + họa tiết chữ V lồng giữa các tia
-  let sunHtml = `
-    <circle cx="${CX}" cy="${CY}" r="46" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8"/>
-    <circle cx="${CX}" cy="${CY}" r="36" stroke="currentColor" stroke-width="1" stroke-opacity="0.72"/>
-    <circle cx="${CX}" cy="${CY}" r="14" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.2"/>
-  `;
-  const rays = 14;
-  for (let i = 0; i < rays; i++) {
-    const a = (i * 2 * Math.PI) / rays;
-    const spread = (Math.PI / rays) * 0.56;
-    const [x1, y1] = pt(46, a - spread);
-    const [x2, y2] = pt(128, a);
-    const [x3, y3] = pt(46, a + spread);
-    sunHtml += `<polygon points="${f(x1)},${f(y1)} ${f(x2)},${f(y2)} ${f(x3)},${f(y3)}" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.25"/>`;
-
-    // Họa tiết chữ V lồng (lông công) nằm xen giữa hai tia mặt trời
-    const am = ((i + 0.5) * 2 * Math.PI) / rays;
-    const vSpread1 = (Math.PI / rays) * 0.34;
-    const vSpread2 = (Math.PI / rays) * 0.22;
-    const [vx1, vy1] = pt(112, am - vSpread1);
-    const [vx2, vy2] = pt(60, am);
-    const [vx3, vy3] = pt(112, am + vSpread1);
-    const [ix1, iy1] = pt(114, am - vSpread2);
-    const [ix2, iy2] = pt(78, am);
-    const [ix3, iy3] = pt(114, am + vSpread2);
-    const [dx, dy] = pt(102, am);
-    sunHtml += `<polyline points="${f(vx1)},${f(vy1)} ${f(vx2)},${f(vy2)} ${f(vx3)},${f(vy3)}" stroke="currentColor" stroke-width="1" stroke-opacity="0.72"/>`;
-    sunHtml += `<polyline points="${f(ix1)},${f(iy1)} ${f(ix2)},${f(iy2)} ${f(ix3)},${f(iy3)}" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.62"/>`;
-    sunHtml += `<circle cx="${f(dx)}" cy="${f(dy)}" r="2" fill="currentColor" fill-opacity="0.65"/>`;
-  }
-
-  // 2. Các vành hoa văn hình học bên trong: răng lược + vòng tròn tiếp tuyến + chấm tròn
-  let geoHtml = `
-    <circle cx="${CX}" cy="${CY}" r="132" stroke="currentColor" stroke-width="1.35"/>
-    <circle cx="${CX}" cy="${CY}" r="146" stroke="currentColor" stroke-width="1.15"/>
-    <circle cx="${CX}" cy="${CY}" r="166" stroke="currentColor" stroke-width="1.1"/>
-    <circle cx="${CX}" cy="${CY}" r="198" stroke="currentColor" stroke-width="1.15"/>
-    <circle cx="${CX}" cy="${CY}" r="214" stroke="currentColor" stroke-width="1.25"/>
-  `;
-
-  for (let i = 0; i < 96; i++) {
-    const a = (i * 2 * Math.PI) / 96;
-    const [x1, y1] = pt(134, a);
-    const [x2, y2] = pt(144, a);
-    geoHtml += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="currentColor" stroke-width="1" stroke-opacity="0.72"/>`;
-  }
-
-  const tangentCount = 24;
-  for (let i = 0; i < tangentCount; i++) {
-    const a = (i * 2 * Math.PI) / tangentCount;
-    const [cx, cy] = pt(182, a);
-    const [tx1, ty1] = pt(171, a + 0.08);
-    const [tx2, ty2] = pt(193, a + 0.17);
-    geoHtml += `<circle cx="${f(cx)}" cy="${f(cy)}" r="10" stroke="currentColor" stroke-width="1.05" stroke-opacity="0.78"/>`;
-    geoHtml += `<circle cx="${f(cx)}" cy="${f(cy)}" r="4.5" stroke="currentColor" stroke-width="0.85" stroke-opacity="0.65"/>`;
-    geoHtml += `<circle cx="${f(cx)}" cy="${f(cy)}" r="1.6" fill="currentColor" fill-opacity="0.8"/>`;
-    geoHtml += `<line x1="${f(tx1)}" y1="${f(ty1)}" x2="${f(tx2)}" y2="${f(ty2)}" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.52"/>`;
-  }
-
-  for (let i = 0; i < 64; i++) {
-    const a = (i * 2 * Math.PI) / 64;
-    const [dx, dy] = pt(206, a);
-    geoHtml += `<circle cx="${f(dx)}" cy="${f(dy)}" r="2" fill="currentColor" fill-opacity="0.7"/>`;
-  }
-
-  // 3. Vành 16 Chim Lạc bay ngược chiều kim đồng hồ (đặc trưng trống đồng Ngọc Lũ)
-  let birdsHtml = `
-    <circle cx="${CX}" cy="${CY}" r="220" stroke="currentColor" stroke-width="1.3"/>
-    <circle cx="${CX}" cy="${CY}" r="312" stroke="currentColor" stroke-width="1.4"/>
-  `;
-  const birdCount = 16;
-  const lacGlyph = 'M28,-1 L10,-3 L4,-10 L-5,-13 L1,-7 L-6,-6 L-12,-21 L-24,-24 L-16,-12 L-19,-3 L-32,-7 L-28,0 L-34,6 L-17,4 L-7,15 L-13,22 L-1,16 L6,4 L16,3 Z';
-  for (let i = 0; i < birdCount; i++) {
-    const a = (i * 2 * Math.PI) / birdCount;
-    const deg = (i * 360) / birdCount;
-    const [bx, by] = pt(266, a);
-    birdsHtml += `<g transform="translate(${f(bx)},${f(by)}) rotate(${f(deg - 90)}) scale(1.06)">
-      <path d="${lacGlyph}" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
-      <circle cx="8" cy="-4.5" r="1.3" fill="currentColor" fill-opacity="0.85"/>
-    </g>`;
-  }
-
-  // 4. Vành biên răng lược, chấm thoi và vòng hào quang ngoài cùng
-  let outerHtml = `
-    <circle cx="${CX}" cy="${CY}" r="318" stroke="currentColor" stroke-width="1.2"/>
-    <circle cx="${CX}" cy="${CY}" r="342" stroke="currentColor" stroke-width="1.25"/>
-    <circle cx="${CX}" cy="${CY}" r="366" stroke="currentColor" stroke-width="1.15"/>
-    <circle cx="${CX}" cy="${CY}" r="384" stroke="currentColor" stroke-width="1" stroke-opacity="0.6"/>
-  `;
-  for (let i = 0; i < 120; i++) {
-    const a = (i * 2 * Math.PI) / 120;
-    const [x1, y1] = pt(320, a);
-    const [x2, y2] = pt(339, a);
-    outerHtml += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="currentColor" stroke-width="0.95" stroke-opacity="0.65"/>`;
-  }
-  for (let i = 0; i < 72; i++) {
-    const a = (i * 2 * Math.PI) / 72;
-    const [dx, dy] = pt(354, a);
-    outerHtml += `<polygon points="${f(dx)},${f(dy - 3.2)} ${f(dx + 2.6)},${f(dy)} ${f(dx)},${f(dy + 3.2)} ${f(dx - 2.6)},${f(dy)}" fill="currentColor" fill-opacity="0.58"/>`;
-  }
-
-  host.innerHTML = `<svg viewBox="0 0 800 800" fill="none">
-    <g class="drum-spin">
-      ${sunHtml}
-      ${geoHtml}
-      ${birdsHtml}
-      ${outerHtml}
-    </g>
-    <g class="drum-outer">
-      <circle cx="${CX}" cy="${CY}" r="375" stroke="currentColor" stroke-width="1" stroke-dasharray="3 9" stroke-opacity="0.48"/>
-    </g>
-  </svg>`;
+  host.innerHTML = `<img class="drum-img" src="assets/img/art/trong-dong-dong-son.png" alt="" decoding="async">`;
 }
 
-// ---------------- Đàn 6 Chim Lạc Đông Sơn bay nhẹ quanh trang ----------------
+// ---------------- Đàn 6 Chim Lạc Đông Sơn (hoa văn Ngọc Lũ thật) bay nhẹ quanh trang ----------------
 function initLacFlock() {
   const flock = $('lacFlock');
   if (!flock) return;
 
-  // Hình Chim Lạc Đông Sơn cách điệu (mỏ dài hướng sang phải +x, mào bay về sau, cánh sải, đuôi chẻ)
-  const birdSvg = `
-    <svg class="h-lac-svg" viewBox="0 0 120 56" fill="none">
-      <path class="lac-body" d="M116 24 L84 20 L74 12 L58 7 L67 16 L54 18 L34 23 L6 16 L18 27 L4 35 L33 31 L56 30 L74 28 L87 26 Z" fill="currentColor" fill-opacity="0.32" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-      <g class="lac-wing">
-        <path d="M58 21 L44 3 L24 1 L39 14 L31 19 Z" fill="currentColor" fill-opacity="0.28" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M54 29 L43 49 L25 53 L38 38 L31 32 Z" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
-      </g>
-      <circle cx="81" cy="21.5" r="1.6" fill="currentColor" fill-opacity="0.9"/>
-    </svg>`;
-
   const birds = [
-    { top: '12%', dy: '-44px', dir: 1,  w: 108, op: 0.34, dur: '26s', delay: '-6s',  wing: '3.1s', bob: '4.6s', depth: 0.08 },
-    { top: '24%', dy: '38px',  dir: -1, w: 78,  op: 0.24, dur: '34s', delay: '-19s', wing: '3.6s', bob: '5.4s', depth: 0.05 },
-    { top: '42%', dy: '-30px', dir: 1,  w: 94,  op: 0.28, dur: '30s', delay: '-14s', wing: '2.8s', bob: '4.9s', depth: 0.07 },
-    { top: '61%', dy: '48px',  dir: -1, w: 112, op: 0.36, dur: '24s', delay: '-9s',  wing: '2.9s', bob: '4.4s', depth: 0.09 },
-    { top: '76%', dy: '-36px', dir: 1,  w: 66,  op: 0.2,  dur: '38s', delay: '-27s', wing: '3.8s', bob: '5.8s', depth: 0.04 },
-    { top: '86%', dy: '26px',  dir: -1, w: 86,  op: 0.26, dur: '29s', delay: '-3s',  wing: '3.2s', bob: '5.1s', depth: 0.06 },
+    { top: '12%', dy: '-44px', dir: 1,  w: 132, op: 0.36, dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
+    { top: '25%', dy: '38px',  dir: -1, w: 96,  op: 0.25, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
+    { top: '43%', dy: '-30px', dir: 1,  w: 114, op: 0.3,  dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
+    { top: '61%', dy: '48px',  dir: -1, w: 138, op: 0.4,  dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
+    { top: '76%', dy: '-36px', dir: 1,  w: 84,  op: 0.22, dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
+    { top: '86%', dy: '26px',  dir: -1, w: 106, op: 0.28, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
   ];
 
   flock.innerHTML = birds.map(b => `
     <div class="h-lac-track ${b.dir < 0 ? 'from-right' : ''}"
-         style="--y:${b.top};--dy:${b.dy};--w:${b.w}px;--op:${b.op};--dur:${b.dur};--delay:${b.delay};--wing:${b.wing};--bob:${b.bob};--depth:${b.depth};">
+         style="--y:${b.top};--dy:${b.dy};--w:${b.w}px;--op:${b.op};--dur:${b.dur};--delay:${b.delay};--bob:${b.bob};--glide:${b.glide};--depth:${b.depth};">
       <div class="h-lac-bob">
-        ${birdSvg}
+        <img class="h-lac-img" src="assets/img/art/chim-lac.png" alt="" decoding="async">
       </div>
     </div>
   `).join('');

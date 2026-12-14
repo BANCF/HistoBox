@@ -304,14 +304,13 @@ body[data-mode="home"] .holo {
 
 .h-drum-bg {
   position: absolute;
-  top: 53%;
+  top: 54%;
   left: 50%;
-  width: min(640px, 92vw);
-  height: min(640px, 92vw);
+  width: min(650px, 94vw);
+  height: min(650px, 94vw);
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 1;
-  color: var(--gold);
 }
 .h-drum-bg::before {
   content: "";
@@ -321,26 +320,15 @@ body[data-mode="home"] .holo {
   background: radial-gradient(circle, rgba(212, 175, 106, 0.16) 0%, rgba(143, 29, 24, 0.12) 48%, transparent 74%);
   filter: blur(18px);
 }
-.h-drum-bg svg {
+.h-drum-bg .drum-img {
   position: relative;
   width: 100%;
   height: 100%;
+  object-fit: contain;
   display: block;
-  -webkit-mask-image: radial-gradient(circle, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
-  mask-image: radial-gradient(circle, #000 58%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
-  animation: drumBreath 8s ease-in-out infinite;
-}
-.h-drum-bg .drum-spin {
-  transform-origin: 400px 400px;
+  opacity: 0.52;
+  filter: drop-shadow(0 0 22px rgba(212, 175, 106, 0.22));
   animation: drumSpinCCW 110s linear infinite;
-}
-.h-drum-bg .drum-outer {
-  transform-origin: 400px 400px;
-  animation: spinCW 150s linear infinite;
-}
-@keyframes drumBreath {
-  0%, 100% { opacity: 0.42; }
-  50% { opacity: 0.56; }
 }
 
 .h-pyramid-beam {
@@ -1033,8 +1021,7 @@ a.h-mode-card:hover .h-mode-go {
   position: absolute;
   top: calc(var(--y, 20%) - var(--scroll-y, 0) * var(--depth, 0.06) * 0.35px);
   left: 0;
-  width: var(--w, 92px);
-  color: #d6ae63;
+  width: var(--w, 108px);
   opacity: 0;
   will-change: transform, opacity;
   animation: lacFlyLR var(--dur, 28s) linear var(--delay, 0s) infinite;
@@ -1045,39 +1032,40 @@ a.h-mode-card:hover .h-mode-go {
 .h-lac-bob {
   animation: lacBob var(--bob, 4.8s) ease-in-out infinite;
 }
-.h-lac-svg {
+.h-lac-img {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 9px rgba(212, 175, 106, 0.35));
+  filter: drop-shadow(0 0 10px rgba(212, 175, 106, 0.34));
+  animation: lacGlide var(--glide, 3.4s) ease-in-out infinite;
 }
-.h-lac-track.from-right .h-lac-svg {
-  transform: scaleX(-1);
-}
-.h-lac-svg .lac-wing {
-  transform-origin: 48px 25px;
-  animation: lacWing var(--wing, 3.1s) ease-in-out infinite;
+.h-lac-track.from-right .h-lac-img {
+  animation-name: lacGlideFlip;
 }
 
 @keyframes lacFlyLR {
   0%   { transform: translate3d(-18vw, 0, 0); opacity: 0; }
-  8%   { opacity: var(--op, 0.3); }
-  92%  { opacity: var(--op, 0.3); }
+  8%   { opacity: var(--op, 0.32); }
+  92%  { opacity: var(--op, 0.32); }
   100% { transform: translate3d(118vw, var(--dy, -30px), 0); opacity: 0; }
 }
 @keyframes lacFlyRL {
   0%   { transform: translate3d(118vw, 0, 0); opacity: 0; }
-  8%   { opacity: var(--op, 0.3); }
-  92%  { opacity: var(--op, 0.3); }
+  8%   { opacity: var(--op, 0.32); }
+  92%  { opacity: var(--op, 0.32); }
   100% { transform: translate3d(-18vw, var(--dy, 30px), 0); opacity: 0; }
 }
 @keyframes lacBob {
-  0%, 100% { transform: translateY(-9px) rotate(-2.2deg); }
-  50%      { transform: translateY(9px) rotate(2.2deg); }
+  0%, 100% { transform: translateY(-9px) rotate(-2deg); }
+  50%      { transform: translateY(9px) rotate(2deg); }
 }
-@keyframes lacWing {
-  0%, 100% { transform: scaleY(1) skewX(0deg); }
-  50%      { transform: scaleY(0.68) skewX(-6deg); }
+@keyframes lacGlide {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.9) rotate(-1.5deg); }
+}
+@keyframes lacGlideFlip {
+  0%, 100% { transform: scaleX(-1) scaleY(1); }
+  50%      { transform: scaleX(-1) scaleY(0.9) rotate(-1.5deg); }
 }
 
 /* ==========================================================================
@@ -1121,12 +1109,10 @@ a.h-mode-card:hover .h-mode-go {
   .h-steps-line::before { transform: scaleX(1) !important; transition: none !important; }
   .h-lac-flock { display: none !important; }
   .h-marquee-track,
-  .h-drum-bg svg,
-  .h-drum-bg .drum-spin,
-  .h-drum-bg .drum-outer,
+  .h-drum-bg .drum-img,
   .h-lac-track,
   .h-lac-bob,
-  .h-lac-svg .lac-wing,
+  .h-lac-img,
   .h-holo-glyph,
   .h-beam-cone,
   .h-fan-card.is-active .h-sheen,
