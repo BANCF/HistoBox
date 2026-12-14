@@ -324,3 +324,8 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - **Đã làm:** Dùng `image-generator` (Nano Banana) sáng tác mới hoàn toàn hình **Chim Lạc sải cánh Đông Sơn** (`assets/img/art/chim-lac.png`, `480×306` px, nền trong suốt ánh đồng cổ khớp tông với `trong-dong-dong-son.png`): dáng bay vươn thẳng thanh thoát, cổ vươn tự nhiên, mỏ dài, mào xuôi về sau, cánh xòe đối xứng có hoa văn vòng tròn đồng tâm – răng cưa – lông vũ khắc đồng (không sao chép mê cung hay chữ từ ảnh tham khảo). Điều chỉnh kích thước đàn 6 Chim Lạc trong `js/home.js` (`118–188 px`, kèm `?v=2` để trình duyệt nạp ngay ảnh mới).
 - **Kiểm tra:** Kiểm tra trực quan file PNG tách nền sắc nét, không viền tối, không mất nét cánh/mỏ/đuôi; `node --check` (`js/home.js`, `js/app.js`) đạt 0 lỗi; `validate_pack.py` báo `OK`; HTTP `200` trên cổng `8090`; 0 đường dẫn mạng ngoài.
 - **Chưa thử trên thiết bị thật:** Chưa thử trên Raspberry Pi 4 và điện thoại thật.
+
+### Cập nhật 14/12/2026 (lần 3) · Dùng mẫu Chim Lạc thầy Bằng chọn (tách nền & làm sáng) · Antigravity
+- **Đã làm:** Tách nền trong suốt và nâng tông vàng sáng rực cho đúng mẫu Chim Lạc thầy Bằng gửi (`assets/img/art/chim-lac.png`, `540×198` px). Cập nhật kích thước đàn 6 Chim Lạc (`136–210 px`, `?v=3`) trong `js/home.js` và tăng độ sáng + hào quang vàng nhẹ trong `css/home.css`.
+- **Kiểm tra:** Kiểm tra trực quan `chim-lac.png` nét vàng sáng rõ, không còn nền xám/trắng; `node --check` (`js/home.js`, `js/app.js`) đạt 0 lỗi; `validate_pack.py` báo `OK`; HTTP `200` trên cổng `8090`.
+- **Chưa thử trên thiết bị thật:** Chưa thử trên Raspberry Pi 4 và điện thoại thật.

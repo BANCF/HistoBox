@@ -30,19 +30,19 @@ function initLacFlock() {
   if (!flock) return;
 
   const birds = [
-    { top: '11%', dy: '-44px', dir: 1,  w: 176, op: 0.4,  dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
-    { top: '25%', dy: '38px',  dir: -1, w: 128, op: 0.27, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
-    { top: '43%', dy: '-30px', dir: 1,  w: 152, op: 0.34, dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
-    { top: '61%', dy: '48px',  dir: -1, w: 188, op: 0.42, dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
-    { top: '76%', dy: '-36px', dir: 1,  w: 118, op: 0.24, dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
-    { top: '85%', dy: '26px',  dir: -1, w: 142, op: 0.31, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
+    { top: '11%', dy: '-44px', dir: 1,  w: 196, op: 0.48, dur: '27s', delay: '-6s',  bob: '4.6s', glide: '3.2s', depth: 0.08 },
+    { top: '25%', dy: '38px',  dir: -1, w: 146, op: 0.34, dur: '35s', delay: '-19s', bob: '5.4s', glide: '3.8s', depth: 0.05 },
+    { top: '43%', dy: '-30px', dir: 1,  w: 172, op: 0.42, dur: '31s', delay: '-14s', bob: '4.9s', glide: '3.4s', depth: 0.07 },
+    { top: '61%', dy: '48px',  dir: -1, w: 210, op: 0.52, dur: '25s', delay: '-9s',  bob: '4.4s', glide: '3.1s', depth: 0.09 },
+    { top: '76%', dy: '-36px', dir: 1,  w: 136, op: 0.3,  dur: '39s', delay: '-27s', bob: '5.8s', glide: '4.1s', depth: 0.04 },
+    { top: '85%', dy: '26px',  dir: -1, w: 162, op: 0.38, dur: '29s', delay: '-3s',  bob: '5.1s', glide: '3.5s', depth: 0.06 },
   ];
 
   flock.innerHTML = birds.map(b => `
     <div class="h-lac-track ${b.dir < 0 ? 'from-right' : ''}"
          style="--y:${b.top};--dy:${b.dy};--w:${b.w}px;--op:${b.op};--dur:${b.dur};--delay:${b.delay};--bob:${b.bob};--glide:${b.glide};--depth:${b.depth};">
       <div class="h-lac-bob">
-        <img class="h-lac-img" src="assets/img/art/chim-lac.png?v=2" alt="" decoding="async">
+        <img class="h-lac-img" src="assets/img/art/chim-lac.png?v=3" alt="" decoding="async">
       </div>
     </div>
   `).join('');

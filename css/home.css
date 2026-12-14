@@ -1036,7 +1036,7 @@ a.h-mode-card:hover .h-mode-go {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0 10px rgba(212, 175, 106, 0.34));
+  filter: brightness(1.08) drop-shadow(0 0 12px rgba(245, 212, 128, 0.48));
   animation: lacGlide var(--glide, 3.4s) ease-in-out infinite;
 }
 .h-lac-track.from-right .h-lac-img {
