@@ -375,3 +375,9 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - **Lưu ý in:** ảnh thầy gửi tỉ lệ 0,69–0,72 (rộng/cao), thẻ PVC 54 × 85,6 mm là 0,63. In vừa khổ thẻ sẽ phải cắt bớt hai bên hoặc co dọc; cần thầy chỉnh lại khổ ảnh 686 × 1059 px (58 × 89,6 mm có tràn lề) trước khi in. Ba ảnh Sát Thát, lá cờ, Hồ Chí Minh chỉ rộng 930–1016 px (in 54 mm sẽ khoảng 430–470 DPI, vẫn đủ nét).
 - Mã thẻ và gói: xem bảng ở `docs/02` mục 4. `data/demo-satthat.json` và `data/_xem-sa-ban.json` vẫn giữ (gói trình diễn, xem thử), không còn được trang chủ dùng cho tab trưng bày.
 - Chưa làm: chưa quét QR bằng điện thoại thật; ảnh thẻ ở phần đầu trang chủ (quạt 3 thẻ) vẫn là thẻ cũ; `pi/cards_map.json` chưa có UID của thẻ mới.
+
+### Cập nhật 15/12/2026 – Claude: thẻ đúng phôi chuẩn, hết lệch khổ in
+- Thầy gửi tranh minh họa riêng (`thiet-ke/the-moi/Anh-minh-hoa/`, có thêm tranh Trần Hưng Đạo). 9 thẻ (8 thẻ mới + TRAN-NV01) được dựng lại bằng hàm vẽ của `tools/card-studio.html` trên phôi khung NTAG215 chuẩn, nên **đúng khổ in**.
+- File in: `thiet-ke/the-moi/the-chuan-ntag215/<card_id>_decal-56x87.6mm.png` (662 × 1035, có tràn lề) và `<card_id>_thanh-pham-53x84.6mm.png` (626 × 999). Thư mục `da-sua-qr/` của lần trước không còn dùng.
+- Góc dưới phải thẻ in `card_id` (theo đặc tả docs/02), không còn mã T-003, TL-001… như ảnh thầy gửi.
+- Quạt thẻ đầu trang chủ: Hùng Vương (`VL-NV01.png`), mặt sau (`back.png`), Hồ Chí Minh (`HCM-NV01.webp`). Thẻ giữa không còn `scale`/`translateZ`, hai thẻ bên không còn `opacity`, `rotateY`.

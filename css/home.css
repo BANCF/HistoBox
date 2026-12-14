@@ -362,6 +362,7 @@ body[data-mode="home"] .holo {
   overflow: hidden;
   box-shadow: 0 26px 56px rgba(7, 0, 0, 0.72);
   transform-origin: center 85%;
+  backface-visibility: hidden;
   transition: transform .7s var(--ease), opacity .55s var(--ease), filter .55s var(--ease), box-shadow .55s var(--ease);
 }
 .h-fan-card img {
@@ -373,23 +374,21 @@ body[data-mode="home"] .holo {
 
 .h-fan-card.pos-center {
   z-index: 3;
-  transform: translate3d(-50%, 0, 48px) rotateZ(0deg) scale(1.04);
+  /* Không phóng (scale) hay đẩy gần (translateZ) thẻ giữa: Chrome sẽ kéo giãn ảnh đã vẽ sẵn làm chữ bị nhòe */
+  transform: translate3d(-50%, 0, 0);
   box-shadow: 0 32px 68px rgba(7, 0, 0, 0.82), 0 0 0 1px rgba(234, 208, 147, 0.55);
 }
 .h-fan-card.pos-left {
   z-index: 2;
-  opacity: 0.88;
-  filter: brightness(0.84);
-  transform: translate3d(-118%, 22px, -30px) rotateZ(-13deg) rotateY(14deg) scale(0.88);
+  filter: brightness(0.9);
+  transform: translate3d(-114%, 22px, 0) rotateZ(-12deg) scale(0.9);
 }
 .h-fan-card.pos-right {
   z-index: 2;
-  opacity: 0.88;
-  filter: brightness(0.84);
-  transform: translate3d(18%, 22px, -30px) rotateZ(13deg) rotateY(-14deg) scale(0.88);
+  filter: brightness(0.9);
+  transform: translate3d(14%, 22px, 0) rotateZ(12deg) scale(0.9);
 }
 .h-fan-card:not(.is-active):hover {
-  opacity: 1;
   filter: brightness(1);
 }
 
@@ -666,7 +665,7 @@ body[data-mode="home"] .holo {
 .h-flip-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 1355 / 1957;   /* tỉ lệ ảnh thẻ thầy thiết kế */
+  aspect-ratio: 626 / 999;   /* thẻ thành phẩm 53 × 84,6 mm */
   max-width: 270px;
   margin: 0 auto;
   transform-style: preserve-3d;
@@ -698,10 +697,6 @@ body[data-mode="home"] .holo {
 }
 .h-flip-back {
   transform: rotateY(180deg);
-  background: #8f1d18;   /* mặt sau hẹp hơn khung: lấp hai bên bằng màu viền đỏ */
-}
-.h-flip-back img {
-  object-fit: contain;
 }
 
 .h-deck-meta {

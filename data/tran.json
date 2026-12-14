@@ -19,6 +19,7 @@
       "seal": "Trần",
       "placeholder": "sword",
       "model": "assets/models/TRAN-NV01.glb",
+      "card_image": "assets/img/cards/TRAN-NV01.webp",
       "audio": "",
       "trust": "minh_hoa",
       "credit": "Trần Hưng Đạo – WaitingPony750, Sketchfab, CC BY 4.0",
