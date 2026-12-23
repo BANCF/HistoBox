@@ -4,7 +4,7 @@
   "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
   "version": "0.1.0",
   "sample": true,
-  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "note": "Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
   "reviewed_by": "",
   "combos": [],
   "cards": [
@@ -24,23 +24,41 @@
       "trust": "minh_hoa",
       "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai; vân vật liệu Poly Haven (CC0)",
       "narration": [
-        "TODO-HS"
+        "Lán Mường Phăng nằm trong khu rừng dưới chân núi Pú Đồn, thuộc xã Mường Phăng, tỉnh Điện Biên.",
+        "Từ ngày 31/1 đến ngày 15/5/1954, nơi đây đặt Sở chỉ huy Chiến dịch Điện Biên Phủ suốt 105 ngày.",
+        "Đại tướng Võ Nguyên Giáp và Bộ Chỉ huy làm việc trong những căn lán tre gỗ đơn sơ dưới tán rừng.",
+        "Hệ thống hầm hào liên hoàn, trong đó có đường hầm xuyên núi, giúp cơ quan chỉ huy luôn bí mật và an toàn.",
+        "Từ Sở chỉ huy này, Bộ Chỉ huy chiến dịch chỉ đạo các đợt tiến công, làm nên Chiến thắng Điện Biên Phủ ngày 7/5/1954."
       ],
-      "hotspots": [],
+      "hotspots": [
+        { "label": "105 ngày Sở chỉ huy (1954)", "at": 1 },
+        { "label": "Đường hầm xuyên núi bí mật", "at": 3 }
+      ],
       "quiz": [
         {
-          "q": "TODO-HS",
+          "q": "Sở chỉ huy Chiến dịch Điện Biên Phủ đặt tại Mường Phăng trong bao lâu?",
           "options": [
-            "a",
-            "b",
-            "c"
+            "56 ngày",
+            "105 ngày",
+            "180 ngày"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "Chiến thắng Điện Biên Phủ kết thúc toàn thắng vào ngày nào?",
+          "options": [
+            "Ngày 7/5/1954",
+            "Ngày 31/1/1954",
+            "Ngày 15/5/1954"
           ],
           "answer": 0
         }
       ],
-      "related": [],
+      "related": ["HCM-NV01"],
       "sources": [
-        "TODO-HS"
+        "SGK Lịch sử và Địa lí 9 (CT GDPT 2018) – nội dung kháng chiến chống thực dân Pháp và Chiến thắng Điện Biên Phủ 1954",
+        "Cục Di sản văn hóa – Di tích lịch sử Chiến trường Điện Biên Phủ (https://dsvh.gov.vn/di-tich-lich-su-chien-truong-dien-bien-phu-bo-sung-23-diem-di-tich-1537)",
+        "Wikipedia tiếng Việt – Khu di tích chiến trường Điện Biên Phủ (https://vi.wikipedia.org/wiki/Khu_di_tích_chiến_trường_Điện_Biên_Phủ)"
       ]
     }
   ]

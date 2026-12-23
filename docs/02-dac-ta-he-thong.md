@@ -86,7 +86,7 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
 
 ## 4. Gói thẻ (`data/<goi>.json`)
 
-**Các gói chính thức (từ 15/12/2026):** `data/tran.json` (TRAN), `data/thang-long.json` (TL), `data/dong-son.json` (DS), `data/dien-bien-phu.json` (DB), `data/ho-chi-minh.json` (HCM), khai báo ở `DEFAULT_PACKS` trong `js/app.js`. Địa chỉ không có `?pack=` thì web nạp **tất cả** các gói này, nên QR / chip NFC chỉ cần `https://bancf.github.io/HistoBox/?id=<card_id>` và trạm trên Pi nhận được mọi thẻ đã in. Có `?pack=` thì chỉ nạp đúng gói đó (xem thử, trình diễn). Thêm gói mới: tạo `data/<goi>.json` rồi thêm đường dẫn vào `DEFAULT_PACKS`.
+**Các gói chính thức (cập nhật 23/12/2026):** `data/tran.json` (TRAN), `data/thang-long.json` (TL), `data/dong-son.json` (DS), `data/dien-bien-phu.json` (DB), `data/ho-chi-minh.json` (HCM), `data/hau-le.json` (HL), khai báo ở `DEFAULT_PACKS` trong `js/app.js`. Địa chỉ không có `?pack=` thì web nạp **tất cả** các gói này, nên QR / chip NFC chỉ cần `https://bancf.github.io/HistoBox/?id=<card_id>` và trạm trên Pi nhận được mọi thẻ đã in. Có `?pack=` thì chỉ nạp đúng gói đó (xem thử, trình diễn). Thêm gói mới: tạo `data/<goi>.json` rồi thêm đường dẫn vào `DEFAULT_PACKS`.
 
 | Thẻ in (mã thầy in góc phải) | `card_id` trong QR |
 |---|---|
@@ -98,6 +98,8 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
 | DS-001 Trống đồng Đông Sơn | `DS-DT01` |
 | DB-001 Lán Mường Phăng | `DB-DD01` |
 | H-001 Chủ tịch Hồ Chí Minh | `HCM-NV01` |
+| HL-NV01 Lê Lợi | `HL-NV01` |
+| HL-SK01 Trận Chi Lăng | `HL-SK01` |
 
 ```json
 {
@@ -119,6 +121,7 @@ Khi một cửa sổ mới kết nối mà đang có thẻ cắm, trạm gửi l
     "art_image": "assets/img/art/...",   // tùy chọn: tranh minh họa khung giữa thẻ in (và dự phòng chiếu 2D)
     "card_image": "assets/img/cards/TRAN-NV01.png", // tùy chọn: ảnh thẻ thành phẩm 53×84,6 mm (dùng cho giả lập, điện thoại)
     "holo_image": "assets/img/art/...",  // tùy chọn: ảnh PNG nền trong suốt để chiếu trực tiếp lên Hologram khi chưa có .glb
+    "scene_page": "trung-bay/chi-lang/index.html", // tùy chọn: trang sa bàn 3D tương tác độc lập (HTML/three.js ngoại tuyến)
     "audio": "assets/audio/TRAN-NV01.mp3",
     "trust": "phuc_dung",                // quet_that | phuc_dung | minh_hoa
     "credit": "Tên mô hình – Tác giả, Sketchfab, CC BY 4.0",
@@ -135,6 +138,8 @@ Mô hình `.glb`: dưới 2 MB, dưới 50 nghìn tam giác, ảnh bề mặt t�
 **Mô hình có chuyển động:** nếu file `.glb` chứa các đoạn chuyển động (glTF animation, ví dụ sa bàn trận Bạch Đằng dựng bằng `tools/blender/sa_ban_bach_dang.py`), `js/scene.js` phát tất cả các đoạn cùng lúc và lặp lại mãi (`THREE.AnimationMixer`). Các đoạn nên dài bằng nhau để lặp khớp.
 
 **Video dựng sẵn (`holo_video`):** khi cắm thẻ, `js/scene.js` chiếu video trước (tắt tiếng để trình duyệt cho tự phát; thuyết minh vẫn phát riêng): hologram chiếu cùng video vào 4 ô, lật gương như mô hình, mỗi ô chỉ giữ phần trong tam giác mặt kim tự tháp (giữa 2 đường chéo qua tâm) nên chữ trong video nên đặt ở mép trên khung hình; màn chiếu/điện thoại chiếu giữa khung. Hết video (hoặc chạm vào sân khấu để bỏ qua) thì chuyển sang mô hình 3D xoay được. Video nên vuông, nền đen, 720×720, H.264, dưới 15 MB (Pi 4 giải mã bằng phần mềm). Mô hình nằm bẹt như sa bàn khai báo thêm `holo_elev` (vd. 0.75) để camera hologram, màn chiếu và điện thoại nhìn chếch từ trên xuống; thẻ không khai báo giữ góc nhìn cũ.
+
+**Trang sa bàn 3D tương tác (`scene_page`):** với các sa bàn dựng thành trang HTML/three.js độc lập (ví dụ `trung-bay/chi-lang/index.html`), thẻ khai báo đường dẫn tương đối ở trường `scene_page` (chạy ngoại tuyến, được `tools/validate_pack.py` kiểm tra tệp tồn tại). Ở Web App (`?id=` và màn chiếu), khi mở thẻ có `scene_page` sẽ hiện nút "Mở sa bàn 3D tương tác" để mở trang đó trong cùng tab; trên Phòng trưng bày 3D trang chủ, chọn tab tương ứng sẽ ẩn canvas và nạp lười trang sa bàn vào `<iframe>` kèm nút "Mở toàn màn hình".
 
 ### 4b. Quy chuẩn thiết kế và in thẻ lịch sử (HistoBox Card Spec, bản 12/12/2026)
 - **Phôi thẻ:** thẻ nhựa PVC trắng trơn có sẵn chip **NFC NTAG215**, cỡ thẻ ATM (CR80) **54 × 85,6 mm**, góc bo R ≈ 3,2 mm. Thẻ dùng **dọc**. Chip nằm trong thẻ, không cần dán chip.

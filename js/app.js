@@ -19,6 +19,7 @@ const DEFAULT_PACKS = [
   'data/dong-son.json',      // DS – Văn hóa Đông Sơn
   'data/dien-bien-phu.json', // DB – Chiến dịch Điện Biên Phủ
   'data/ho-chi-minh.json',   // HCM – Chủ tịch Hồ Chí Minh
+  'data/hau-le.json',        // HL – Khởi nghĩa Lam Sơn – nhà Hậu Lê
 ];
 const TYPE_NAME = { NV: 'Nhân vật', SK: 'Sự kiện', DT: 'Di sản', DD: 'Địa danh', TD: 'Triều đại', TP: 'Tác phẩm' };
 // Nhãn đồng cổ 6 nhóm phân loại (ảnh cục bộ dùng chung với phôi thẻ in)
@@ -189,6 +190,7 @@ function onRemove() {
   if (state.answeredThisCard) nextTurn();
   state.current = null; state.phase = 'idle';
   stage.setCard(null);
+  updateScenePageBtn(null);
   $('info').hidden = true; $('quiz').hidden = true; $('idle').hidden = false;
   if ($('stageHint')) $('stageHint').hidden = true;
   setSub('', 0);
@@ -228,6 +230,16 @@ function renderInfo(card) {
     li.textContent = h.label; li.dataset.at = h.at ?? 0;
     ul.appendChild(li);
   });
+  updateScenePageBtn(card);
+}
+
+// Ẩn/hiện nút mở trang sa bàn 3D tương tác (nếu thẻ khai báo scene_page)
+function updateScenePageBtn(card) {
+  const hasScenePage = Boolean(card?.scene_page);
+  for (const id of ['btnScenePage', 'btnScenePageScreen']) {
+    const btn = $(id);
+    if (btn) btn.hidden = !hasScenePage;
+  }
 }
 
 function showQuiz() {
@@ -352,6 +364,14 @@ function bindUI() {
     narrator.start(state.current); $('btnStart').textContent = 'Nghe lại';
   });
   $('btnHolo').addEventListener('click', () => { if (state.current) { state.phase = 'showing'; enterHolo(); } });
+  // Mở trang sa bàn 3D tương tác độc lập trong cùng tab (có nút quay lại và lịch sử trình duyệt)
+  const openScenePage = () => {
+    if (!state.current?.scene_page) return;
+    narrator.stop();
+    location.href = state.current.scene_page;
+  };
+  $('btnScenePage')?.addEventListener('click', openScenePage);
+  $('btnScenePageScreen')?.addEventListener('click', openScenePage);
   $('holoExit').addEventListener('click', exitHolo);
   $('btnNfc').addEventListener('click', async () => {
     try { await transport.startNFC(state.uidMap); toast('Đã bật đọc NFC: chạm thẻ vào lưng máy'); $('btnNfc').hidden = true; }

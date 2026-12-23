@@ -281,6 +281,7 @@ def kiem_tra_the(card, chi_so, vi_tri_the, van_ban, ma_goi, da_thay_id, cho_phep
     kiem_tra_duong_dan_tep(card, "card_image", "ảnh thẻ thành phẩm (card_image)", khoa_the, van_ban, dong_the, nhan_the, loi)
     kiem_tra_duong_dan_tep(card, "holo_image", "ảnh chiếu hologram (holo_image)", khoa_the, van_ban, dong_the, nhan_the, loi)
     kiem_tra_duong_dan_tep(card, "holo_video", "video dựng sẵn (holo_video)", khoa_the, van_ban, dong_the, nhan_the, loi)
+    kiem_tra_duong_dan_tep(card, "scene_page", "trang sa bàn 3D tương tác (scene_page)", khoa_the, van_ban, dong_the, nhan_the, loi)
 
     # 4a. Kiểm tra các trường chuỗi tùy chọn phục vụ in thẻ (nếu có phải là chuỗi)
     for truong_in in ("era", "century", "seal", "teaser"):

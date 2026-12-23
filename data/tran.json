@@ -4,7 +4,7 @@
   "curriculum": "Lịch sử và Địa lí 7 (CT GDPT 2018)",
   "version": "0.1.0",
   "sample": true,
-  "note": "NỘI DUNG MẪU để chạy thử hệ thống. Học sinh viết lại lời thuyết minh, câu hỏi; giáo viên Lịch sử duyệt trước khi dùng.",
+  "note": "NỘI DUNG MẪU để chạy thử hệ thống. Học sinh viết lại lời thuyết minh, câu hỏi; giáo viên Lịch sử duyệt trước khi dùng. Riêng TRAN-DT02 và TRAN-DT03: Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
   "reviewed_by": "",
   "cards": [
     {
@@ -162,14 +162,22 @@
       "trust": "minh_hoa",
       "credit": "Nhóm HistoBox tự dựng bằng Blender; vân vải, gỗ, đá Poly Haven (CC0)",
       "narration": [
-        "TODO-HS"
+        "Năm 1282, vua Trần Nhân Tông mở Hội nghị Bình Than bàn kế chống quân Nguyên xâm lược lần thứ hai.",
+        "Hoài Văn hầu Trần Quốc Toản vì còn nhỏ tuổi nên không được vào dự bàn việc nước.",
+        "Trong lòng hổ thẹn, phẫn uất, ông bóp nát quả cam vua ban trong tay lúc nào không hay.",
+        "Về nhà, ông chiêu mộ hơn nghìn gia nô, sắm vũ khí, dựng cờ đề sáu chữ Phá cường địch, báo hoàng ân.",
+        "Sáu chữ ấy nghĩa là phá giặc mạnh, báo ơn vua, trở thành biểu tượng lòng yêu nước của tuổi trẻ thời Trần."
       ],
-      "hotspots": [],
+      "hotspots": [
+        { "label": "Hội nghị Bình Than 1282", "at": 0 },
+        { "label": "Sáu chữ Phá cường địch, báo hoàng ân", "at": 3 }
+      ],
       "quiz": [
-        { "q": "TODO-HS", "options": ["a", "b", "c"], "answer": 0 }
+        { "q": "Vì sao Trần Quốc Toản không được vào dự bàn tại Hội nghị Bình Than năm 1282?", "options": ["Vì ông đang ốm nặng", "Vì ông còn nhỏ tuổi", "Vì ông đi trấn giữ biên giới"], "answer": 1 },
+        { "q": "Sáu chữ 'Phá cường địch, báo hoàng ân' trên lá cờ có nghĩa là gì?", "options": ["Phá giặc mạnh, báo ơn vua", "Giữ bình yên, dựng đất nước", "Đánh tan giặc, mở bờ cõi"], "answer": 0 }
       ],
-      "related": [],
-      "sources": ["TODO-HS"]
+      "related": ["TRAN-SK02", "TRAN-NV01"],
+      "sources": ["SGK Lịch sử và Địa lí 7 (CT GDPT 2018) – chủ đề Kháng chiến chống quân xâm lược Mông – Nguyên", "Đại Việt sử ký toàn thư – Bản kỷ toàn thư, quyển V (năm Nhâm Ngọ, 1282)", "Wikipedia tiếng Việt – bài \"Trần Quốc Toản\": https://vi.wikipedia.org/wiki/Trần_Quốc_Toản"]
     },
     {
       "card_id": "TRAN-DT03",
@@ -185,14 +193,22 @@
       "trust": "minh_hoa",
       "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
       "narration": [
-        "TODO-HS"
+        "Tháp Phổ Minh nằm trong chùa Phổ Minh ở làng Tức Mặc, phủ Thiên Trường xưa, quê hương nhà Trần (Nam Định cũ, nay thuộc tỉnh Ninh Bình).",
+        "Tháp được xây dựng đầu thế kỷ XIV thời nhà Trần, nhiều viên gạch còn khắc niên hiệu Hưng Long thứ 13 (năm 1305).",
+        "Công trình cao gần 20 mét gồm 14 tầng, phần dưới xây bằng đá chạm cánh sen, các tầng trên xây gạch để trần.",
+        "Tương truyền, đây là nơi lưu giữ một phần xá lị của Phật hoàng Trần Nhân Tông sau khi Ngài viên tịch năm 1308.",
+        "Năm 2012, khu di tích Đền Trần và Chùa Phổ Minh được xếp hạng Di tích quốc gia đặc biệt."
       ],
-      "hotspots": [],
+      "hotspots": [
+        { "label": "Kiến trúc đá và gạch 14 tầng", "at": 2 },
+        { "label": "Xá lị Phật hoàng Trần Nhân Tông", "at": 3 }
+      ],
       "quiz": [
-        { "q": "TODO-HS", "options": ["a", "b", "c"], "answer": 0 }
+        { "q": "Trên nhiều viên gạch của tháp Phổ Minh còn khắc niên hiệu nào của nhà Trần?", "options": ["Thuận Thiên", "Hưng Long", "Thiệu Phong"], "answer": 1 },
+        { "q": "Các tầng trên của tháp Phổ Minh được xây chủ yếu bằng vật liệu gì?", "options": ["Gỗ lim chạm khắc", "Đá xanh nguyên khối", "Gạch để trần"], "answer": 2 }
       ],
-      "related": [],
-      "sources": ["TODO-HS"]
+      "related": ["TRAN-NV01", "TRAN-DT01"],
+      "sources": ["SGK Lịch sử và Địa lí 7 (CT GDPT 2018) – chủ đề Đại Việt thời Trần", "Cục Di sản văn hóa – Di tích lịch sử và kiến trúc nghệ thuật Đền Trần và Chùa Phổ Minh: https://dsvh.gov.vn/di-tich-lich-su-va-kien-truc-nghe-thuat-den-tran-va-chua-pho-minh-2959", "Bảo tàng Lịch sử quốc gia – Cánh cửa chùa Phổ Minh và khu di tích đền Trần: https://baotanglichsu.vn/vi/Articles/3096/19067/canh-cua-chua-pho-minh-va-khu-di-tich-djen-tran.html"]
     }
   ],
   "combos": [

@@ -4,7 +4,7 @@
   "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
   "version": "0.1.0",
   "sample": true,
-  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "note": "Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
   "reviewed_by": "",
   "combos": [],
   "cards": [
@@ -24,23 +24,50 @@
       "trust": "minh_hoa",
       "credit": "\"Trống đồng Đông Sơn - Việt Nam\" – ndnguyen3d, Sketchfab, CC BY 4.0; nhóm HistoBox tô lại màu đồng và gỉ",
       "narration": [
-        "TODO-HS"
+        "Trống đồng Đông Sơn là hiện vật tiêu biểu của văn hóa Đông Sơn, có niên đại khoảng 2.500 đến 2.000 năm trước.",
+        "Tên gọi Đông Sơn bắt nguồn từ làng Đông Sơn bên sông Mã ở Thanh Hóa, nơi phát hiện nhiều đồ đồng cổ năm 1924.",
+        "Giữa mặt trống thường có ngôi sao nhiều cánh tượng trưng cho mặt trời, xung quanh là hoa văn chim, hươu, nhà sàn và cảnh sinh hoạt.",
+        "Người Việt cổ dùng trống đồng làm nhạc khí trong lễ hội, nghi lễ cầu mùa và làm biểu tượng quyền lực của thủ lĩnh.",
+        "Trống đồng Ngọc Lũ là một chiếc trống tiêu biểu, đã được công nhận là Bảo vật quốc gia và đang lưu giữ tại Bảo tàng Lịch sử quốc gia."
       ],
-      "hotspots": [],
+      "hotspots": [
+        {
+          "label": "Ngôi sao mặt trời và hoa văn mặt trống",
+          "at": 2
+        },
+        {
+          "label": "Trống đồng Ngọc Lũ – Bảo vật quốc gia",
+          "at": 4
+        }
+      ],
       "quiz": [
         {
-          "q": "TODO-HS",
+          "q": "Chính giữa mặt trống đồng Đông Sơn thường đúc nổi hình gì?",
           "options": [
-            "a",
-            "b",
-            "c"
+            "Hình con rồng thời Lý",
+            "Hình ngôi sao nhiều cánh tượng trưng cho mặt trời",
+            "Hình hoa sen tám cánh"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "Tên gọi văn hóa Đông Sơn bắt nguồn từ địa danh thuộc tỉnh nào của nước ta?",
+          "options": [
+            "Thanh Hóa",
+            "Phú Thọ",
+            "Quảng Ninh"
           ],
           "answer": 0
         }
       ],
-      "related": [],
+      "related": [
+        "TL-DD01",
+        "TRAN-DT03"
+      ],
       "sources": [
-        "TODO-HS"
+        "SGK Lịch sử và Địa lí 6 (CT GDPT 2018) – chủ đề Nước Văn Lang, Âu Lạc",
+        "Bảo tàng Lịch sử quốc gia – Giới thiệu bảo vật quốc gia. 1. Trống đồng Ngọc Lũ – hiện vật tiêu biểu nhất của nền văn hóa Đông Sơn: https://baotanglichsu.vn/vi/Articles/1001/13602/gioi-thieu-bao-vat-quoc-gia-1-trong-djong-ngoc-lu-hien-vat-tieu-bieu-nhat-cua-nen-van-hoa-djong-son.html",
+        "Wikipedia tiếng Việt – bài \"Trống đồng Đông Sơn\": https://vi.wikipedia.org/wiki/Trống_đồng_Đông_Sơn"
       ]
     }
   ]

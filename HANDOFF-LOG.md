@@ -393,3 +393,9 @@ Mỗi việc một mục, mục mới nhất ở cuối. Mẫu:
 - Antigravity: khối chữ đầu trang thẳng mép logo, cột chữ ~47 % / cột thẻ ~53 %; tiêu đề `clamp(38px, 4.45vw, 84px)`; Chim Lạc 7 con (dưới 720 px còn 3), `z-index: 1` dưới chữ và mục Bộ thẻ.
 - Claude: phông tiêu đề `.h-title` đổi sang Playfair Display (`vendor/fonts/PlayfairDisplay-*.ttf`, khai báo trong `vendor/fonts/fonts.css`, giấy phép `OFL-PlayfairDisplay.txt`); thiếu phông thì về Noto Serif. Muốn quay lại phông cũ: xóa `"Playfair Display",` ở `.h-title` trong `css/home.css`.
 - Chưa thử điện thoại thật, Pi.
+
+## 23/12/2026 · Gói HL: Lê Lợi + sa bàn Chi Lăng (sản phẩm của thầy đồng hành) · Antigravity + Claude
+- Mới: `data/hau-le.json` (HL-NV01, HL-SK01), `assets/models/HL-NV01.glb` (từ `nguon/le-thai-to-goc.glb`, Meshopt, 48.477 tam giác, 1,95 MB), `trung-bay/chi-lang/` (+ GHI-CHU.md), ảnh thẻ web + file in trong `thiet-ke/the-moi/the-chuan-ntag215/HL-*`. Trường mới `scene_page` (docs/02, validate_pack).
+- QR 8,4 mm (3 px/mô-đun), nhỏ hơn thẻ cũ (11,2 mm) vì giữ nguyên bố cục ảnh của thầy; đã kiểm 0 mô-đun sai, chưa quét bằng điện thoại thật.
+- Chưa thử trên Pi 4 (sa bàn ~9 MB, mô hình 150 lưới). Ghi công chờ họ tên thầy đồng hành.
+- 23/12 (tối): AI soạn nháp narration/quiz/hotspots/related/sources cho 8 thẻ còn TODO-HS (ngoại lệ quy tắc 2, thầy Bằng yêu cầu trực tiếp). Các gói vẫn `sample: true`, `reviewed_by` rỗng, `note` ghi rõ AI soạn nháp. GV Sử cần duyệt.

@@ -4,7 +4,7 @@
   "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
   "version": "0.1.0",
   "sample": true,
-  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "note": "Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
   "reviewed_by": "",
   "combos": [],
   "cards": [
@@ -24,23 +24,50 @@
       "trust": "minh_hoa",
       "credit": "Nhóm HistoBox tự dựng bằng Blender, theo ảnh và tư liệu công khai",
       "narration": [
-        "TODO-HS"
+        "Đoan Môn là cổng chính phía Nam dẫn vào Cấm thành Thăng Long, nằm thẳng trục với nền Điện Kính Thiên.",
+        "Cổng có từ thời Lý – Trần, nhưng kiến trúc hiện còn chủ yếu xây dựng thời Lê sơ và tu bổ thời Nguyễn.",
+        "Tầng dưới gồm năm cửa vòm cuốn bằng gạch vồ và đá, cửa chính giữa lớn nhất xưa dành riêng cho nhà vua.",
+        "Các hố khai quật khảo cổ ở Đoan Môn đã phát hiện dấu tích đường lát gạch của nhiều thời Lý, Trần, Lê nằm chồng lên nhau.",
+        "Năm 2010, Khu trung tâm Hoàng thành Thăng Long cùng di tích Đoan Môn được UNESCO công nhận là Di sản văn hóa thế giới."
       ],
-      "hotspots": [],
-      "quiz": [
+      "hotspots": [
         {
-          "q": "TODO-HS",
-          "options": [
-            "a",
-            "b",
-            "c"
-          ],
-          "answer": 0
+          "label": "Năm cửa vòm cuốn và cửa giữa của vua",
+          "at": 2
+        },
+        {
+          "label": "Di sản văn hóa thế giới 2010",
+          "at": 4
         }
       ],
-      "related": [],
+      "quiz": [
+        {
+          "q": "Trong năm cửa vòm của Đoan Môn, cửa chính giữa lớn nhất xưa kia dành riêng cho ai?",
+          "options": [
+            "Nhà vua",
+            "Các quan võ",
+            "Sứ thần nước ngoài"
+          ],
+          "answer": 0
+        },
+        {
+          "q": "Khu trung tâm Hoàng thành Thăng Long được UNESCO công nhận là Di sản văn hóa thế giới vào năm nào?",
+          "options": [
+            "Năm 1993",
+            "Năm 2003",
+            "Năm 2010"
+          ],
+          "answer": 2
+        }
+      ],
+      "related": [
+        "HL-NV01",
+        "TRAN-DT03"
+      ],
       "sources": [
-        "TODO-HS"
+        "SGK Lịch sử và Địa lí 7 (CT GDPT 2018) – chủ đề Đại Việt thời Lý, Trần và thời Lê sơ",
+        "Cục Di sản văn hóa – Khu Trung tâm Hoàng thành Thăng Long - Hà Nội: https://dsvh.gov.vn/khu-trung-tam-hoang-thanh-thang-long-ha-noi-480",
+        "Wikipedia tiếng Việt – bài \"Đoan Môn\": https://vi.wikipedia.org/wiki/Đoan_Môn"
       ]
     }
   ]

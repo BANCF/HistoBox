@@ -1,0 +1,119 @@
+{
+  "pack": "HL",
+  "title": "Khởi nghĩa Lam Sơn – nhà Hậu Lê",
+  "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
+  "version": "0.1.0",
+  "sample": true,
+  "note": "Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
+  "reviewed_by": "",
+  "combos": [],
+  "cards": [
+    {
+      "card_id": "HL-NV01",
+      "type": "NV",
+      "title": "Lê Lợi",
+      "subtitle": "Nhân vật · Lê Thái Tổ",
+      "years": "1385–1433",
+      "era": "Hậu Lê",
+      "century": "XV",
+      "placeholder": "sword",
+      "model": "assets/models/HL-NV01.glb",
+      "card_image": "assets/img/cards/HL-NV01.webp",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Lê Thái Tổ – mô hình 3D do thầy giáo đồng hành của đội HistoBox tự dựng (Blender)",
+      "narration": [
+        "Lê Lợi là hào trưởng yêu nước ở vùng đất Lam Sơn, thuộc tỉnh Thanh Hóa ngày nay.",
+        "Đầu năm 1418, ông dựng cờ khởi nghĩa ở Lam Sơn, tự xưng là Bình Định Vương để chống ách đô hộ nhà Minh.",
+        "Cùng Nguyễn Trãi và các tướng tài, ông lãnh đạo nghĩa quân vượt qua mười năm gian khổ, giành lại độc lập cho đất nước.",
+        "Năm 1428, Lê Lợi lên ngôi hoàng đế ở Đông Kinh, khôi phục quốc hiệu Đại Việt, mở đầu triều Lê sơ.",
+        "Tương truyền sau khi thắng giặc, vua trả lại gươm thần cho Rùa Vàng, gắn với tên gọi Hồ Hoàn Kiếm ở Hà Nội."
+      ],
+      "hotspots": [
+        { "label": "Dựng cờ khởi nghĩa Lam Sơn (1418)", "at": 1 },
+        { "label": "Truyền thuyết trả gươm Hồ Hoàn Kiếm", "at": 4 }
+      ],
+      "quiz": [
+        {
+          "q": "Khi dựng cờ khởi nghĩa ở Lam Sơn đầu năm 1418, Lê Lợi tự xưng là gì?",
+          "options": [
+            "Quốc công Tiết chế",
+            "Bình Định Vương",
+            "Vạn Thắng Vương"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "Năm 1428, Lê Lợi lên ngôi hoàng đế ở Đông Kinh và khôi phục quốc hiệu nào?",
+          "options": [
+            "Đại Cồ Việt",
+            "Đại Ngu",
+            "Đại Việt"
+          ],
+          "answer": 2
+        }
+      ],
+      "related": ["HL-SK01", "TL-DD01"],
+      "sources": [
+        "SGK Lịch sử và Địa lí 7 (CT GDPT 2018) – chủ đề Khởi nghĩa Lam Sơn (1418–1427) và Đại Việt thời Lê sơ",
+        "Bảo tàng Lịch sử Quốc gia – Tài trí của vua Lê Thái Tổ trong mười năm kháng chiến chống quân Minh (https://baotanglichsu.vn/vi/Articles/3098/14470/tai-tri-cua-vua-le-thai-to-trong-muoi-nam-khang-chien-chong-quan-minh-1418-1427.html)",
+        "Wikipedia tiếng Việt – Lê Thái Tổ (https://vi.wikipedia.org/wiki/Lê_Thái_Tổ)"
+      ]
+    },
+    {
+      "card_id": "HL-SK01",
+      "type": "SK",
+      "title": "Trận Chi Lăng",
+      "subtitle": "Sự kiện · Ải Chi Lăng",
+      "years": "1427",
+      "era": "Hậu Lê",
+      "century": "XV",
+      "placeholder": "stakes",
+      "model": "",
+      "art_image": "assets/img/art/HL-SK01.webp",
+      "holo_image": "assets/img/art/HL-SK01.webp",
+      "card_image": "assets/img/cards/HL-SK01.webp",
+      "scene_page": "trung-bay/chi-lang/index.html",
+      "audio": "",
+      "trust": "minh_hoa",
+      "credit": "Sa bàn 3D Chi Lăng – Xương Giang do thầy giáo đồng hành của đội HistoBox dựng (three.js), theo lược đồ của Bảo tàng Lịch sử",
+      "narration": [
+        "Tháng 10 năm 1427, tướng nhà Minh là Liễu Thăng dẫn mười vạn viện binh tiến vào nước ta qua hướng Lạng Sơn.",
+        "Nghĩa quân Lam Sơn do Trần Lựu chỉ huy vừa đánh vừa rút, nhử quân địch vào trận địa mai phục tại ải Chi Lăng.",
+        "Ngày 10/10/1427, Liễu Thăng tiến đến chân núi Mã Yên thì lọt vào ổ phục kích của Lê Sát và Lưu Nhân Chú.",
+        "Quân địch bị dồn xuống đồng lầy, Liễu Thăng bị tiêu diệt tại sườn núi Mã Yên khiến viện binh nhà Minh rối loạn.",
+        "Thừa thắng, nghĩa quân liên tiếp đánh tan tàn quân địch ở Cần Trạm, Phố Cát và Xương Giang, buộc Vương Thông phải xin hòa và rút quân về nước."
+      ],
+      "hotspots": [
+        { "label": "Kế nhử địch vào ải Chi Lăng", "at": 1 },
+        { "label": "Diệt Liễu Thăng tại núi Mã Yên", "at": 3 }
+      ],
+      "quiz": [
+        {
+          "q": "Trong trận Chi Lăng ngày 10/10/1427, tướng nhà Minh là Liễu Thăng bị tiêu diệt ở ngọn núi nào?",
+          "options": [
+            "Núi Chí Linh",
+            "Núi Mã Yên",
+            "Núi Lam Sơn"
+          ],
+          "answer": 1
+        },
+        {
+          "q": "Sau trận Chi Lăng, nghĩa quân Lam Sơn tiếp tục đánh tan tàn quân địch ở các địa danh nào?",
+          "options": [
+            "Cần Trạm, Phố Cát và Xương Giang",
+            "Hàm Tử, Chương Dương và Tây Kết",
+            "Tốt Động, Chúc Động và Đông Bộ Đầu"
+          ],
+          "answer": 0
+        }
+      ],
+      "related": ["HL-NV01", "TRAN-SK01"],
+      "sources": [
+        "SGK Lịch sử và Địa lí 7 (CT GDPT 2018) – chủ đề Khởi nghĩa Lam Sơn (1418–1427)",
+        "Bảo tàng Lịch sử Quốc gia – Chiến thắng Chi Lăng – Xương Giang (8-10 đến 3-11-1427) (https://baotanglichsu.vn/vi/Articles/3097/15231/chien-thang-chi-lang-xuong-giang-8-10-djen-3-11-1427.html)",
+        "Wikipedia tiếng Việt – Trận Chi Lăng – Xương Giang (https://vi.wikipedia.org/wiki/Trận_Chi_Lăng_–_Xương_Giang)"
+      ]
+    }
+  ]
+}

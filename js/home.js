@@ -417,13 +417,14 @@ function initFlipCards() {
 }
 
 // ---------------- Phòng trưng bày 3D trực tiếp ngay trên Trang chủ ----------------
-// 5 gói thẻ chính thức dùng chung với Web App (js/app.js)
+// 6 gói thẻ chính thức dùng chung với Web App (js/app.js)
 const GALLERY_PACKS = [
   'data/tran.json',
   'data/thang-long.json',
   'data/dong-son.json',
   'data/dien-bien-phu.json',
   'data/ho-chi-minh.json',
+  'data/hau-le.json',
 ];
 const TYPE_LABEL = {
   NV: 'NHÂN VẬT',
@@ -438,6 +439,7 @@ const HINT_ACTIVE = 'Đang bật phóng to bằng cuộn chuột · Bấm ra ngo
 
 async function initLiveGallery() {
   const canvas = $('homeStageCanvas');
+  const iframe = $('homeStageIframe');
   const stageBox = $('homeStageBox') || canvas?.parentElement;
   const stageHint = $('homeStageHint');
   const section = $('phong-3d');
@@ -556,13 +558,37 @@ async function initLiveGallery() {
         credit: 'President Ho Chi Minh Statue – Mr. Mushi, Sketchfab, CC BY-NC-SA 4.0 (chỉ dùng minh họa, phi thương mại)',
       },
     },
+    'HL-NV01': {
+      tag: 'NHÂN VẬT · KHỞI NGHĨA LAM SƠN – NHÀ HẬU LÊ',
+      desc: 'Mô hình nhân vật 3D toàn thân dựng minh họa: áo giáp vảy xanh lam khoác ngoài vạt áo vàng, khăn vấn vàng cam, áo choàng cam, tay cầm thanh kiếm ánh vàng.',
+      card: {
+        card_id: 'HL-NV01',
+        type: 'NV',
+        title: 'Lê Lợi',
+        model: 'assets/models/HL-NV01.glb',
+        credit: 'Lê Thái Tổ – mô hình 3D do thầy giáo đồng hành của đội HistoBox tự dựng (Blender)',
+      },
+    },
+    'HL-SK01': {
+      tag: 'SỰ KIỆN · KHỞI NGHĨA LAM SƠN – NHÀ HẬU LÊ',
+      desc: 'Sa bàn 3D tương tác chiến dịch Chi Lăng – Xương Giang: núi đá vôi, khe ải, đồn lũy và hai đạo quân diễn lại theo 5 giai đoạn, có thuyết minh và tên địa danh. Kéo để xoay, hoặc mở toàn màn hình.',
+      card: {
+        card_id: 'HL-SK01',
+        type: 'SK',
+        title: 'Trận Chi Lăng',
+        art_image: 'assets/img/art/HL-SK01.webp',
+        holo_image: 'assets/img/art/HL-SK01.webp',
+        scene_page: 'trung-bay/chi-lang/index.html',
+        credit: 'Sa bàn 3D Chi Lăng – Xương Giang do thầy giáo đồng hành của đội HistoBox dựng (three.js), theo lược đồ của Bảo tàng Lịch sử',
+      },
+    },
   };
 
   let stage = null;
   let currentId = 'TRAN-NV01';
   let zoomActive = false;
 
-  // Đồng bộ dữ liệu thẻ thật (model, holo_scale, holo_elev, credit, title, type) từ 5 gói JSON
+  // Đồng bộ dữ liệu thẻ thật (model, holo_scale, holo_elev, scene_page, credit, title, type) từ 6 gói JSON
   const syncPacks = async () => {
     const ketQua = await Promise.allSettled(
       GALLERY_PACKS.map(path => fetch(path).then(r => {
@@ -580,7 +606,7 @@ async function initLiveGallery() {
         const item = items[c.card_id];
         if (!item) continue;
         const nextCard = { ...item.card };
-        for (const field of ['model', 'holo_scale', 'holo_elev', 'credit', 'title', 'type']) {
+        for (const field of ['model', 'holo_scale', 'holo_elev', 'credit', 'title', 'type', 'scene_page', 'art_image', 'holo_image']) {
           if (c[field] !== undefined) nextCard[field] = c[field];
         }
         item.card = nextCard;
@@ -611,10 +637,14 @@ async function initLiveGallery() {
 
   // Chuột bấm (hoặc kéo xoay) vào khung 3D sẽ bật chế độ phóng to bằng cuộn chuột
   stageBox.addEventListener('pointerdown', e => {
+    if (items[currentId]?.card?.scene_page) return;
     if (e.pointerType !== 'touch') setZoomActive(true);
   });
   // Trên màn hình cảm ứng chỉ bật khi chạm dứt khoát (click), tránh cản vuốt cuộn trang
-  stageBox.addEventListener('click', () => setZoomActive(true));
+  stageBox.addEventListener('click', () => {
+    if (items[currentId]?.card?.scene_page) return;
+    setZoomActive(true);
+  });
 
   // Bấm ra ngoài khung, nhấn Esc hoặc cuộn trang sẽ tắt phóng to để trả lại cuộn trang tự nhiên
   document.addEventListener('pointerdown', e => {
@@ -644,11 +674,22 @@ async function initLiveGallery() {
   function renderCopy(id) {
     const item = items[id];
     if (!item) return;
+    const scenePage = item.card?.scene_page || '';
     $('demoTag').textContent = item.tag;
     $('demoTitle').textContent = item.card?.title || '';
     $('demoDesc').textContent = item.desc;
     $('demoCredit').textContent = item.card?.credit ? 'Nguồn mô hình: ' + item.card.credit : '';
-    $('demoPhoneBtn').href = `?id=${encodeURIComponent(id)}`;
+    const sceneBtn = $('demoSceneBtn');
+    const phoneBtn = $('demoPhoneBtn');
+    if (sceneBtn) {
+      sceneBtn.hidden = !scenePage;
+      if (scenePage) sceneBtn.href = scenePage;
+    }
+    if (phoneBtn) {
+      phoneBtn.href = `?id=${encodeURIComponent(id)}`;
+      phoneBtn.classList.toggle('h-btn-gold', !scenePage);
+      phoneBtn.classList.toggle('h-btn-ghost', Boolean(scenePage));
+    }
     $('demoHoloBtn').href = `?mode=holo&ws=off&id=${encodeURIComponent(id)}`;
   }
 
@@ -657,7 +698,29 @@ async function initLiveGallery() {
     if (!item) return;
     currentId = id;
     renderCopy(id);
-    if (stage) stage.setCard(item.card);
+    const scenePage = item.card?.scene_page || '';
+    if (scenePage && iframe) {
+      // Ẩn canvas, chỉ gán src lần đầu chọn để không tải trang sa bàn (~9 MB) sớm
+      setZoomActive(false);
+      canvas.hidden = true;
+      if (stageHint) stageHint.hidden = true;
+      if (iframe.dataset.loadedSrc !== scenePage) {
+        iframe.src = scenePage;
+        iframe.dataset.loadedSrc = scenePage;
+      }
+      iframe.hidden = false;
+      if (stage) stage.setCard(null);
+    } else {
+      // Rời tab sa bàn: gỡ hẳn trang trong iframe (giải phóng bộ nhớ, dừng vòng lặp WebGL trên Pi 4) và hiện lại canvas
+      if (iframe && iframe.dataset.loadedSrc) {
+        iframe.hidden = true;
+        iframe.src = 'about:blank';
+        delete iframe.dataset.loadedSrc;
+      }
+      canvas.hidden = false;
+      if (stageHint) stageHint.hidden = false;
+      if (stage) stage.setCard(item.card);
+    }
   }
 
   const tabs = [...section.querySelectorAll('.h-tab')];
@@ -673,7 +736,7 @@ async function initLiveGallery() {
     });
   });
 
-  // Cập nhật ngay từ dữ liệu dự phòng, sau đó đồng bộ lại khi 5 gói JSON nạp xong
+  // Cập nhật ngay từ dữ liệu dự phòng, sau đó đồng bộ lại khi 6 gói JSON nạp xong
   renderCopy(currentId);
   const packsReady = syncPacks().then(() => renderCopy(currentId));
 
@@ -684,7 +747,9 @@ async function initLiveGallery() {
     const { Stage } = await import('./scene.js');
     stage = new Stage(canvas, { mode: 'orbit' });
     applyZoomState();
-    stage.setCard(items[currentId].card);
+    if (!items[currentId]?.card?.scene_page) {
+      stage.setCard(items[currentId].card);
+    }
   };
 
   if ('IntersectionObserver' in window) {

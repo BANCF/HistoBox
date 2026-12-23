@@ -4,7 +4,7 @@
   "curriculum": "Lịch sử và Địa lí (CT GDPT 2018)",
   "version": "0.1.0",
   "sample": true,
-  "note": "NỘI DUNG MẪU: lời thuyết minh, câu hỏi, nguồn còn TODO-HS. Học sinh viết, giáo viên Lịch sử duyệt trước khi dùng.",
+  "note": "Nội dung do AI (Antigravity/Gemini) soạn nháp 23/12/2026 theo yêu cầu thầy Bằng, Claude rà soát. GV Lịch sử cần duyệt trước khi dùng chính thức.",
   "reviewed_by": "",
   "combos": [],
   "cards": [
@@ -22,23 +22,41 @@
       "trust": "minh_hoa",
       "credit": "President Ho Chi Minh Statue – Mr. Mushi, Sketchfab, CC BY-NC-SA 4.0 (chỉ dùng minh họa, phi thương mại)",
       "narration": [
-        "TODO-HS: thuyết minh do học sinh viết."
+        "Chủ tịch Hồ Chí Minh sinh ngày 19/5/1890 tại xã Kim Liên, tỉnh Nghệ An, tên lúc nhỏ là Nguyễn Sinh Cung.",
+        "Ngày 5/6/1911, từ bến cảng Nhà Rồng, người thanh niên Nguyễn Tất Thành ra đi tìm đường cứu nước.",
+        "Đầu năm 1930, Người chủ trì hội nghị hợp nhất các tổ chức cộng sản, thành lập Đảng Cộng sản Việt Nam.",
+        "Ngày 2/9/1945, tại Quảng trường Ba Đình, Bác Hồ đọc Tuyên ngôn Độc lập, khai sinh nước Việt Nam Dân chủ Cộng hòa.",
+        "Suốt cuộc đời, Người cống hiến trọn vẹn cho độc lập dân tộc, tự do và hạnh phúc của nhân dân."
       ],
-      "hotspots": [],
+      "hotspots": [
+        { "label": "Bến cảng Nhà Rồng (1911)", "at": 1 },
+        { "label": "Tuyên ngôn Độc lập (2/9/1945)", "at": 3 }
+      ],
       "quiz": [
         {
-          "q": "TODO-HS",
+          "q": "Ngày 5/6/1911, Nguyễn Tất Thành rời Tổ quốc tìm đường cứu nước từ đâu?",
           "options": [
-            "a",
-            "b",
-            "c"
+            "Bến cảng Nhà Rồng",
+            "Cảng Hải Phòng",
+            "Cảng Đà Nẵng"
           ],
           "answer": 0
+        },
+        {
+          "q": "Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập vào ngày nào tại Quảng trường Ba Đình?",
+          "options": [
+            "Ngày 19/5/1945",
+            "Ngày 19/8/1945",
+            "Ngày 2/9/1945"
+          ],
+          "answer": 2
         }
       ],
-      "related": [],
+      "related": ["DB-DD01"],
       "sources": [
-        "TODO-HS"
+        "SGK Lịch sử và Địa lí 9 (CT GDPT 2018) – nội dung hoạt động của Nguyễn Ái Quốc và Cách mạng tháng Tám năm 1945",
+        "Bảo tàng Hồ Chí Minh (https://baotanghochiminh.vn/)",
+        "Wikipedia tiếng Việt – Hồ Chí Minh (https://vi.wikipedia.org/wiki/Hồ_Chí_Minh)"
       ]
     }
   ]
